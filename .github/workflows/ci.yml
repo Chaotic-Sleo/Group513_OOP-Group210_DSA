@@ -1,0 +1,42 @@
+name: Unified OOP & DSA CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build & Python tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ cmake make python3-pip
+          python3 -m pip install --upgrade pip pytest mypy
+
+      - name: Check OOP Domain boundary rules
+        run: python3 .agents/hooks/domain_boundary_guard.py --scan-all
+
+      - name: Configure & Build with ASan + UBSan + Werror
+        run: |
+          cmake --preset oop-sanitize
+          cmake --build --preset oop-sanitize
+
+      - name: Run C++ Unit Tests under Sanitizers
+        run: ctest --preset oop-sanitize --output-on-failure
+
+      - name: Verify Release Benchmark Build (-O2 -DNDEBUG)
+        run: |
+          cmake --preset dsa-benchmark
+          cmake --build --preset dsa-benchmark
+
+      - name: Run Python Translation Tests & Strict Type Check
+        run: |
+          python3 -m unittest discover -s translation_python -v
+          pytest translation_python
+          mypy --strict translation_python

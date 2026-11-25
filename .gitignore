@@ -1,0 +1,33 @@
+# Build & IDE artifacts
+build/
+out/
+*.exe
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.so
+*.dylib
+*.pdb
+.vscode/
+.idea/
+
+# Python artifacts
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Runtime logs & temporary benchmark outputs
+artifacts/logs/
+artifacts/benchmarks/*.tmp
+.agents/logs/
+
+# Large local reference PDFs (>100MB GitHub limit - keep local)
+/GiaoTrinhDSA.pdf
+/GiaoTrinhOOP.pdf
+/OOP_TARGET.pdf

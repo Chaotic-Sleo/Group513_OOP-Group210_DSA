@@ -1,0 +1,89 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "win-dev",
+      "displayName": "Windows MSYS2 Debug",
+      "generator": "MinGW Makefiles",
+      "binaryDir": "${sourceDir}/build/win-dev",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "g++",
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ENABLE_SANITIZERS": "OFF",
+        "ENABLE_WERROR": "OFF"
+      }
+    },
+    {
+      "name": "win-benchmark",
+      "displayName": "Windows MSYS2 Release Benchmark",
+      "generator": "MinGW Makefiles",
+      "binaryDir": "${sourceDir}/build/win-benchmark",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "g++",
+        "CMAKE_BUILD_TYPE": "Release",
+        "ENABLE_SANITIZERS": "OFF",
+        "ENABLE_WERROR": "OFF"
+      }
+    },
+    {
+      "name": "ubuntu-dev",
+      "displayName": "Ubuntu Debug",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/ubuntu-dev",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ENABLE_SANITIZERS": "OFF",
+        "ENABLE_WERROR": "OFF"
+      }
+    },
+    {
+      "name": "oop-sanitize",
+      "displayName": "Ubuntu ASan + UBSan + Werror",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/oop-sanitize",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ENABLE_SANITIZERS": "ON",
+        "ENABLE_WERROR": "ON"
+      }
+    },
+    {
+      "name": "dsa-benchmark",
+      "displayName": "Ubuntu Release Benchmark (-O2 -DNDEBUG)",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/dsa-benchmark",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "ENABLE_SANITIZERS": "OFF",
+        "ENABLE_WERROR": "OFF"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "win-dev", "configurePreset": "win-dev" },
+    { "name": "win-benchmark", "configurePreset": "win-benchmark" },
+    { "name": "ubuntu-dev", "configurePreset": "ubuntu-dev" },
+    { "name": "oop-sanitize", "configurePreset": "oop-sanitize" },
+    { "name": "dsa-benchmark", "configurePreset": "dsa-benchmark" }
+  ],
+  "testPresets": [
+    {
+      "name": "win-dev",
+      "configurePreset": "win-dev",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "ubuntu-dev",
+      "configurePreset": "ubuntu-dev",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "oop-sanitize",
+      "configurePreset": "oop-sanitize",
+      "output": { "outputOnFailure": true },
+      "environment": {
+        "ASAN_OPTIONS": "detect_leaks=1"
+      }
+    }
+  ]
+}
