@@ -27,8 +27,12 @@ if(ENABLE_SANITIZERS)
 endif()
 
 # Layer targets reflecting the 3-tier unified architecture
-add_library(domain_core INTERFACE)
-target_include_directories(domain_core INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+add_library(domain_core STATIC
+    src/domain/Product.cpp
+    src/domain/Inventory.cpp
+)
+target_include_directories(domain_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_link_libraries(domain_core PRIVATE project_warnings)
 
 add_library(dsa_core INTERFACE)
 target_include_directories(dsa_core INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src")
@@ -61,6 +65,36 @@ target_link_libraries(ecommerce_tests PRIVATE
 )
 add_test(NAME core_smoke_tests COMMAND ecommerce_tests)
 
+add_executable(test_inventory_invariants
+    tests/oop/test_inventory_invariants.cpp
+)
+target_include_directories(test_inventory_invariants PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/tests")
+target_link_libraries(test_inventory_invariants PRIVATE
+    project_warnings
+    domain_core
+)
+add_test(NAME test_inventory_invariants COMMAND test_inventory_invariants)
+
+add_executable(test_hashtable_ro5
+    tests/dsa/test_hashtable_ro5.cpp
+)
+target_link_libraries(test_hashtable_ro5 PRIVATE
+    project_warnings
+    domain_core
+    dsa_core
+)
+add_test(NAME test_hashtable_ro5 COMMAND test_hashtable_ro5)
+
+add_executable(test_batch_dedup
+    tests/dsa/test_batch_dedup.cpp
+)
+target_link_libraries(test_batch_dedup PRIVATE
+    project_warnings
+    domain_core
+    dsa_core
+)
+add_test(NAME test_batch_dedup COMMAND test_batch_dedup)
+
 # Performance benchmark runner (10k vs 100k+ records)
 add_executable(ecommerce_bench
     benchmarks/bench_main.cpp
@@ -70,4 +104,13 @@ target_link_libraries(ecommerce_bench PRIVATE
     domain_core
     dsa_core
     infrastructure_layer
+)
+
+add_executable(bench_lookup
+    benchmarks/bench_lookup.cpp
+)
+target_link_libraries(bench_lookup PRIVATE
+    project_warnings
+    domain_core
+    dsa_core
 )
