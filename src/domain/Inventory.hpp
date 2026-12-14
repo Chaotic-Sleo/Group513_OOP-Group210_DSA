@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cstddef>
-#include <cstdint>
 #include <memory>
 #include <string>
 #include <vector>
@@ -18,9 +17,9 @@ namespace domain {
 struct ProductImportRow {
     std::string rawSku;
     std::string name;
-    std::int64_t unitPriceAmount;
-    Currency currency;
-    std::int64_t initialStock;
+    long long unitPriceAmount;
+    std::string currency;
+    long long initialStock;
 };
 
 struct BatchImportReport {
@@ -58,6 +57,7 @@ public:
         ports::ISkuFrequencyCounter& counter);
 
 private:
+    bool keepsPromise() const;
     Product& requireMutableProduct(const Sku& sku);
 
     std::unique_ptr<ports::IProductIndex> index_;

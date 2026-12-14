@@ -1,6 +1,5 @@
 #include <chrono>
 #include <cstddef>
-#include <cstdint>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -32,7 +31,7 @@ struct ScaleBenchmarkResult {
     double sr2BatchDedupMs = 0.0;
     double hashLoadFactor = 0.0;
     std::size_t hashCapacity = 0;
-    std::uint64_t checksum = 0;
+    unsigned long long checksum = 0;
 };
 
 std::vector<domain::Product> generateProducts(std::size_t count) {
@@ -43,8 +42,8 @@ std::vector<domain::Product> generateProducts(std::size_t count) {
         products.emplace_back(
             domain::Sku(code),
             "Catalog Item " + std::to_string(i),
-            domain::Money(static_cast<std::int64_t>((i % 500 + 1) * 1000), domain::Currency::VND),
-            domain::Quantity(static_cast<std::int64_t>((i % 200) + 1)));
+            domain::Money(static_cast<long long>((i % 500 + 1) * 1000), "VND"),
+            domain::Quantity(static_cast<long long>((i % 200) + 1)));
     }
     return products;
 }
@@ -81,7 +80,7 @@ ScaleBenchmarkResult runScaleBenchmark(std::size_t recordCount, std::size_t quer
     const std::vector<domain::Product> dataset = generateProducts(recordCount);
     const std::vector<domain::Sku> queries = generateMixedQueries(recordCount, queryCount);
 
-    volatile std::uint64_t sink = 0;
+    volatile unsigned long long sink = 0;
     ScaleBenchmarkResult res;
     res.recordCount = recordCount;
     res.queryCount = queryCount;
@@ -99,12 +98,12 @@ ScaleBenchmarkResult runScaleBenchmark(std::size_t recordCount, std::size_t quer
     res.hashCapacity = table.capacity();
 
     // 2. HashTable exact lookup benchmark
-    std::uint64_t hashCheck = 0;
+    unsigned long long hashCheck = 0;
     const auto hashStart = Clock::now();
     for (const domain::Sku& q : queries) {
         const domain::Product* found = table.find(q);
         if (found != nullptr) {
-            hashCheck += static_cast<std::uint64_t>(found->unitPrice().amount());
+            hashCheck += static_cast<unsigned long long>(found->unitPrice().amount());
         }
     }
     const auto hashEnd = Clock::now();
@@ -113,12 +112,12 @@ ScaleBenchmarkResult runScaleBenchmark(std::size_t recordCount, std::size_t quer
         std::chrono::duration<double, std::milli>(hashEnd - hashStart).count();
 
     // 3. Naive Linear Scan lookup benchmark
-    std::uint64_t linearCheck = 0;
+    unsigned long long linearCheck = 0;
     const auto linearStart = Clock::now();
     for (const domain::Sku& q : queries) {
         const domain::Product* found = linearFind(dataset, q);
         if (found != nullptr) {
-            linearCheck += static_cast<std::uint64_t>(found->unitPrice().amount());
+            linearCheck += static_cast<unsigned long long>(found->unitPrice().amount());
         }
     }
     const auto linearEnd = Clock::now();
@@ -127,7 +126,7 @@ ScaleBenchmarkResult runScaleBenchmark(std::size_t recordCount, std::size_t quer
         std::chrono::duration<double, std::milli>(linearEnd - linearStart).count();
 
     res.speedup = (res.hashLookupMs > 0.0) ? (res.linearLookupMs / res.hashLookupMs) : 0.0;
-    res.checksum = static_cast<std::uint64_t>(sink);
+    res.checksum = sink;
 
     // 4. SR2 Batch deduplication benchmark (recordCount + 500 duplicate rows)
     std::vector<domain::ProductImportRow> batch;
@@ -136,9 +135,9 @@ ScaleBenchmarkResult runScaleBenchmark(std::size_t recordCount, std::size_t quer
         batch.push_back(domain::ProductImportRow{
             "SKU-" + std::to_string(1000000ULL + i),
             "Catalog Item " + std::to_string(i),
-            static_cast<std::int64_t>((i % 500 + 1) * 1000),
-            domain::Currency::VND,
-            static_cast<std::int64_t>((i % 200) + 1),
+            static_cast<long long>((i % 500 + 1) * 1000),
+            "VND",
+            static_cast<long long>((i % 200) + 1),
         });
     }
     for (std::size_t d = 0; d < 500; ++d) {
@@ -146,7 +145,7 @@ ScaleBenchmarkResult runScaleBenchmark(std::size_t recordCount, std::size_t quer
             "SKU-" + std::to_string(1000000ULL + (d % 50)),
             "Duplicate Row",
             1000,
-            domain::Currency::VND,
+            "VND",
             1,
         });
     }
@@ -160,7 +159,7 @@ ScaleBenchmarkResult runScaleBenchmark(std::size_t recordCount, std::size_t quer
     const auto batchEnd = Clock::now();
     res.sr2BatchDedupMs =
         std::chrono::duration<double, std::milli>(batchEnd - batchStart).count();
-    res.checksum += static_cast<std::uint64_t>(report.acceptedCount + report.duplicateCount);
+    res.checksum += static_cast<unsigned long long>(report.acceptedCount + report.duplicateCount);
 
     return res;
 }

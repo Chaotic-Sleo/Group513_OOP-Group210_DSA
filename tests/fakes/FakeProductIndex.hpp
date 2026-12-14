@@ -9,7 +9,7 @@
 namespace tests::fakes {
 
 // Hand-written in-memory fake for OOP unit testing without touching src/dsa/.
-class FakeProductIndex final : public domain::ports::IProductIndex {
+class FakeProductIndex : public domain::ports::IProductIndex {
 public:
     bool insert(domain::Product product) override {
         ++insertCalls;

@@ -43,20 +43,18 @@ void testSmallBatchEdgeCases() {
 
     // Seed existing product
     inv.addProduct(domain::Product(
-        domain::Sku("SKU-0001"), "Base Item", domain::Money(10000, domain::Currency::VND), domain::Quantity(5)));
+        domain::Sku("SKU-0001"), "Base Item", domain::Money(10000, "VND"), domain::Quantity(5)));
 
     const std::vector<domain::ProductImportRow> rows{
-        {"sku-0001", "Pre-existing Conflict", 99999, domain::Currency::VND, 1},
-        {"SKU-0002", "New Item A", 20000, domain::Currency::VND, 8},
-        {" sku-0002 ", "Dup Item A", 20000, domain::Currency::VND, 3},
-        {"SKU-0003", "Bad Empty Name", 20000, domain::Currency::VND, 1},
-        {"", "Empty SKU", 20000, domain::Currency::VND, 1},
-        {"SKU-0004", "Neg Stock", 20000, domain::Currency::VND, -1},
+        {"sku-0001", "Pre-existing Conflict", 99999, "VND", 1},
+        {"SKU-0002", "New Item A", 20000, "VND", 8},
+        {" sku-0002 ", "Dup Item A", 20000, "VND", 3},
+        {"SKU-0003", "   ", 20000, "VND", 1},
+        {"", "Empty SKU", 20000, "VND", 1},
+        {"SKU-0004", "Neg Stock", 20000, "VND", -1},
     };
-    std::vector<domain::ProductImportRow> adjusted = rows;
-    adjusted[3].name = "   ";
 
-    const domain::BatchImportReport report = inv.importBatch(adjusted, counter);
+    const domain::BatchImportReport report = inv.importBatch(rows, counter);
     CHECK_EQ(report.totalRows, std::size_t{6});
     CHECK_EQ(report.acceptedCount, std::size_t{1});
     CHECK_EQ(report.duplicateCount, std::size_t{2});
@@ -85,9 +83,9 @@ void testLargeScaleBatchDeduplication(std::size_t uniqueCount) {
         rows.push_back(domain::ProductImportRow{
             "SKU-" + std::to_string(i),
             "Product " + std::to_string(i),
-            static_cast<std::int64_t>((i + 1) * 100),
-            domain::Currency::VND,
-            static_cast<std::int64_t>((i % 50) + 1),
+            static_cast<long long>((i + 1) * 100),
+            "VND",
+            static_cast<long long>((i % 50) + 1),
         });
     }
     // Inject 200 duplicates + 50 invalid rows
@@ -96,7 +94,7 @@ void testLargeScaleBatchDeduplication(std::size_t uniqueCount) {
             "sku-" + std::to_string(i % 20),
             "Dup Row",
             1000,
-            domain::Currency::VND,
+            "VND",
             1,
         });
     }
@@ -105,7 +103,7 @@ void testLargeScaleBatchDeduplication(std::size_t uniqueCount) {
             "INVALID SKU " + std::to_string(i),
             "Bad",
             1000,
-            domain::Currency::VND,
+            "VND",
             1,
         });
     }

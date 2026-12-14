@@ -8,7 +8,7 @@
 namespace tests::fakes {
 
 // Hand-written in-memory fake frequency counter for OOP unit testing.
-class FakeSkuFrequencyCounter final : public domain::ports::ISkuFrequencyCounter {
+class FakeSkuFrequencyCounter : public domain::ports::ISkuFrequencyCounter {
 public:
     std::size_t increment(const domain::Sku& sku) override {
         ++incrementCalls;

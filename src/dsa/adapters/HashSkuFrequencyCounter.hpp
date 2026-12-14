@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <utility>
 #include <vector>
 
 #include "domain/ports/ISkuFrequencyCounter.hpp"
@@ -9,7 +10,7 @@
 
 namespace dsa::adapters {
 
-class HashSkuFrequencyCounter final : public domain::ports::ISkuFrequencyCounter {
+class HashSkuFrequencyCounter : public domain::ports::ISkuFrequencyCounter {
 public:
     explicit HashSkuFrequencyCounter(
         std::size_t initialCapacity = dsa::HashTable<domain::Sku, std::size_t, SkuHasher>::kDefaultCapacity)
@@ -37,11 +38,12 @@ public:
     std::vector<domain::ports::SkuFrequencyEntry> entriesWithCountAtLeast(
         std::size_t minCount) const override {
         std::vector<domain::ports::SkuFrequencyEntry> result;
-        counts_.forEach([&](const domain::Sku& sku, std::size_t count) {
-            if (count >= minCount) {
-                result.push_back(domain::ports::SkuFrequencyEntry{sku, count});
+        const std::vector<std::pair<domain::Sku, std::size_t>> all = counts_.entries();
+        for (const auto& item : all) {
+            if (item.second >= minCount) {
+                result.push_back(domain::ports::SkuFrequencyEntry{item.first, item.second});
             }
-        });
+        }
         return result;
     }
 

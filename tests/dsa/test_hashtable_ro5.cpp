@@ -1,6 +1,8 @@
 #include <cstddef>
 #include <iostream>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "domain/Money.hpp"
 #include "domain/Product.hpp"
@@ -27,7 +29,7 @@ void check(bool cond, const char* expr, const char* file, int line) {
 #define CHECK_EQ(a, b) check((a) == (b), #a " == " #b, __FILE__, __LINE__)
 
 struct ConstantZeroHasher {
-    std::size_t operator()(int) const noexcept {
+    std::size_t operator()(int) const {
         return 0U;
     }
 };
@@ -49,6 +51,7 @@ void testEmptyAndSingleEdgeCases() {
     CHECK_TRUE(table.find("missing") == nullptr);
     CHECK_TRUE(!table.contains("missing"));
     CHECK_TRUE(!table.remove("missing"));
+    CHECK_TRUE(table.entries().empty());
 
     CHECK_TRUE(table.insert("alpha", 10));
     CHECK_TRUE(!table.insert("alpha", 99));  // Duplicate keeps original value
@@ -60,11 +63,24 @@ void testEmptyAndSingleEdgeCases() {
     CHECK_TRUE(table.insertOrAssign("beta", 77));
     CHECK_EQ(table.size(), std::size_t{2});
 
+    const std::vector<std::pair<std::string, int>> allEntries = table.entries();
+    CHECK_EQ(allEntries.size(), std::size_t{2});
+
     CHECK_TRUE(table.remove("alpha"));
     CHECK_TRUE(!table.remove("alpha"));
     CHECK_TRUE(table.find("alpha") == nullptr);
     CHECK_EQ(*table.find("beta"), 77);
     CHECK_EQ(table.size(), std::size_t{1});
+
+    // Negative integer keys must hash safely as unsigned without out-of-bounds bucket index
+    dsa::HashTable<int, int> intTable;
+    for (int k = -25; k < 25; ++k) {
+        CHECK_TRUE(intTable.insert(k, k * 2));
+    }
+    CHECK_EQ(intTable.size(), std::size_t{50});
+    CHECK_EQ(*intTable.find(-25), -50);
+    CHECK_EQ(*intTable.find(-1), -2);
+    CHECK_EQ(*intTable.find(24), 48);
 }
 
 void testLinearProbingAndTombstoneReuse() {
@@ -114,13 +130,14 @@ void testTombstoneCleanupRehashAndScale() {
         }
     }
     CHECK_EQ(table.size(), std::size_t{0});
-    CHECK_TRUE(table.capacity() <= std::size_t{32});
+    CHECK_TRUE(table.capacity() <= std::size_t{64});
 
     // Scale test across multiple rehashes (20,000 entries)
     for (int i = 0; i < 20000; ++i) {
         CHECK_TRUE(table.insert(i, i * 3 + 1));
     }
     CHECK_EQ(table.size(), std::size_t{20000});
+    CHECK_TRUE(table.loadFactor() < 0.5);
     for (int i = 0; i < 20000; ++i) {
         const int* val = table.find(i);
         CHECK_TRUE(val != nullptr && *val == i * 3 + 1);
@@ -135,7 +152,6 @@ void testTombstoneCleanupRehashAndScale() {
 }
 
 void testRuleOfFiveLifecycle() {
-    using domain::Currency;
     using domain::Money;
     using domain::Product;
     using domain::Quantity;
@@ -146,7 +162,7 @@ void testRuleOfFiveLifecycle() {
     for (int i = 0; i < 200; ++i) {
         const Sku sku("SKU-" + std::to_string(i));
         CHECK_TRUE(original.insert(
-            sku, Product(sku, "Item " + std::to_string(i), Money(1000 + i, Currency::VND), Quantity(10))));
+            sku, Product(sku, "Item " + std::to_string(i), Money(1000 + i, "VND"), Quantity(10))));
     }
     CHECK_TRUE(original.remove(Sku("SKU-50")));
     CHECK_EQ(original.size(), std::size_t{199});
@@ -161,7 +177,7 @@ void testRuleOfFiveLifecycle() {
     // 2. Copy assignment overwrites existing state & handles self-assignment
     ProductTable copyAssigned(16);
     copyAssigned.insert(
-        Sku("OLD-1"), Product(Sku("OLD-1"), "Old", Money(50, Currency::USD), Quantity(1)));
+        Sku("OLD-1"), Product(Sku("OLD-1"), "Old", Money(50, "USD"), Quantity(1)));
     copyAssigned = original;
     CHECK_TRUE(!copyAssigned.contains(Sku("OLD-1")));
     CHECK_EQ(copyAssigned.size(), std::size_t{199});
@@ -175,13 +191,13 @@ void testRuleOfFiveLifecycle() {
     CHECK_TRUE(copyConstructed.empty());
     CHECK_TRUE(copyConstructed.find(Sku("SKU-0")) == nullptr);
     CHECK_TRUE(copyConstructed.insert(
-        Sku("REVIVED-1"), Product(Sku("REVIVED-1"), "Revived", Money(100, Currency::VND), Quantity(3))));
+        Sku("REVIVED-1"), Product(Sku("REVIVED-1"), "Revived", Money(100, "VND"), Quantity(3))));
     CHECK_EQ(copyConstructed.size(), std::size_t{1});
 
     // 4. Move assignment handles self-move and releases previous buffer cleanly
     ProductTable moveAssigned(16);
     moveAssigned.insert(
-        Sku("STALE-1"), Product(Sku("STALE-1"), "Stale", Money(200, Currency::VND), Quantity(2)));
+        Sku("STALE-1"), Product(Sku("STALE-1"), "Stale", Money(200, "VND"), Quantity(2)));
     moveAssigned = std::move(moveConstructed);
     CHECK_EQ(moveAssigned.size(), std::size_t{198});
     CHECK_TRUE(!moveAssigned.contains(Sku("STALE-1")));

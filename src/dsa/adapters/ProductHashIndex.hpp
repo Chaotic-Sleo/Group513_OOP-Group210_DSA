@@ -9,9 +9,10 @@
 
 namespace dsa::adapters {
 
-class ProductHashIndex final : public domain::ports::IProductIndex {
+class ProductHashIndex : public domain::ports::IProductIndex {
 public:
-    explicit ProductHashIndex(std::size_t initialCapacity = dsa::HashTable<domain::Sku, domain::Product, SkuHasher>::kDefaultCapacity)
+    explicit ProductHashIndex(
+        std::size_t initialCapacity = dsa::HashTable<domain::Sku, domain::Product, SkuHasher>::kDefaultCapacity)
         : table_(initialCapacity) {}
 
     bool insert(domain::Product product) override {
@@ -43,7 +44,7 @@ public:
         table_.reserve(expectedProducts);
     }
 
-    const dsa::HashTable<domain::Sku, domain::Product, SkuHasher>& rawTable() const noexcept {
+    const dsa::HashTable<domain::Sku, domain::Product, SkuHasher>& rawTable() const {
         return table_;
     }
 

@@ -14,11 +14,11 @@ class Product {
 public:
     Product(Sku sku, std::string name, Money unitPrice, Quantity initialPhysicalStock);
 
-    const Sku& sku() const noexcept;
-    const std::string& name() const noexcept;
-    const Money& unitPrice() const noexcept;
-    const Quantity& physicalStock() const noexcept;
-    const Quantity& reservedStock() const noexcept;
+    const Sku& sku() const;
+    const std::string& name() const;
+    const Money& unitPrice() const;
+    const Quantity& physicalStock() const;
+    const Quantity& reservedStock() const;
     Quantity availableStock() const;
 
     void restock(Quantity qty);
@@ -29,6 +29,7 @@ public:
     void rename(std::string newName);
 
 private:
+    bool keepsPromise() const;
     static std::string normalizeName(std::string raw);
 
     Sku sku_;

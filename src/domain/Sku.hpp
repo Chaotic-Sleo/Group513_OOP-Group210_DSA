@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cassert>
 #include <cstddef>
 #include <stdexcept>
 #include <string>
@@ -10,27 +11,36 @@ namespace domain {
 // Invariant: value_ is non-empty, trimmed, uppercase ASCII containing only [A-Z0-9_-] with no internal whitespace.
 class Sku {
 public:
-    explicit Sku(std::string raw) : value_(normalizeAndValidate(std::move(raw))) {}
+    explicit Sku(std::string raw) : value_(normalizeAndValidate(std::move(raw))) {
+        assert(keepsPromise());
+    }
 
-    const std::string& value() const noexcept {
+    const std::string& value() const {
         return value_;
     }
 
-    bool operator==(const Sku& other) const noexcept {
-        return value_ == other.value_;
-    }
-
-    bool operator!=(const Sku& other) const noexcept {
-        return value_ != other.value_;
-    }
-
-    bool operator<(const Sku& other) const noexcept {
-        return value_ < other.value_;
-    }
-
 private:
-    static bool isAsciiWhitespace(char ch) noexcept {
+    bool keepsPromise() const {
+        if (value_.empty()) {
+            return false;
+        }
+        for (char ch : value_) {
+            if (!isAllowedChar(ch)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    static bool isAsciiWhitespace(char ch) {
         return ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' || ch == '\v' || ch == '\f';
+    }
+
+    static bool isAllowedChar(char ch) {
+        const bool isUpper = (ch >= 'A' && ch <= 'Z');
+        const bool isDigit = (ch >= '0' && ch <= '9');
+        const bool isPunct = (ch == '-' || ch == '_');
+        return isUpper || isDigit || isPunct;
     }
 
     static std::string normalizeAndValidate(std::string raw) {
@@ -53,10 +63,7 @@ private:
             if (ch >= 'a' && ch <= 'z') {
                 ch = static_cast<char>(ch - ('a' - 'A'));
             }
-            const bool isUpper = (ch >= 'A' && ch <= 'Z');
-            const bool isDigit = (ch >= '0' && ch <= '9');
-            const bool isPunct = (ch == '-' || ch == '_');
-            if (!isUpper && !isDigit && !isPunct) {
+            if (!isAllowedChar(ch)) {
                 throw std::invalid_argument("SKU contains invalid characters or internal whitespace");
             }
             normalized.push_back(ch);
@@ -66,5 +73,17 @@ private:
 
     std::string value_;
 };
+
+inline bool operator==(const Sku& lhs, const Sku& rhs) {
+    return lhs.value() == rhs.value();
+}
+
+inline bool operator!=(const Sku& lhs, const Sku& rhs) {
+    return !(lhs == rhs);
+}
+
+inline bool operator<(const Sku& lhs, const Sku& rhs) {
+    return lhs.value() < rhs.value();
+}
 
 }  // namespace domain
