@@ -27,11 +27,17 @@ if(ENABLE_SANITIZERS)
 endif()
 
 # Layer targets reflecting the 3-tier unified architecture
-add_library(domain_core INTERFACE)
-target_include_directories(domain_core INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+add_library(domain_core STATIC
+    src/domain/Observers.cpp
+)
+target_include_directories(domain_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_link_libraries(domain_core PRIVATE project_warnings)
 
-add_library(dsa_core INTERFACE)
-target_include_directories(dsa_core INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+add_library(dsa_core STATIC
+    src/dsa/Trie.cpp
+)
+target_include_directories(dsa_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_link_libraries(dsa_core PRIVATE project_warnings)
 
 add_library(infrastructure_layer INTERFACE)
 target_include_directories(infrastructure_layer INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src")
@@ -61,6 +67,25 @@ target_link_libraries(ecommerce_tests PRIVATE
 )
 add_test(NAME core_smoke_tests COMMAND ecommerce_tests)
 
+add_executable(test_observers
+    tests/oop/test_observers.cpp
+)
+target_include_directories(test_observers PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/tests")
+target_link_libraries(test_observers PRIVATE
+    project_warnings
+    domain_core
+)
+add_test(NAME test_observers COMMAND test_observers)
+
+add_executable(test_trie_ro5
+    tests/dsa/test_trie_ro5.cpp
+)
+target_link_libraries(test_trie_ro5 PRIVATE
+    project_warnings
+    dsa_core
+)
+add_test(NAME test_trie_ro5 COMMAND test_trie_ro5)
+
 # Performance benchmark runner (10k vs 100k+ records)
 add_executable(ecommerce_bench
     benchmarks/bench_main.cpp
@@ -70,4 +95,12 @@ target_link_libraries(ecommerce_bench PRIVATE
     domain_core
     dsa_core
     infrastructure_layer
+)
+
+add_executable(bench_trie
+    benchmarks/bench_trie.cpp
+)
+target_link_libraries(bench_trie PRIVATE
+    project_warnings
+    dsa_core
 )
