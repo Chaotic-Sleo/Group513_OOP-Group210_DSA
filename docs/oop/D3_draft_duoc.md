@@ -1,7 +1,7 @@
 # D3_draft_duoc — Hồ sơ Thiết kế OOP (Phần của Đặng Thành Được)
 
 > **Chủ sở hữu:** Đặng Thành Được (`itsD4C`) · **Yêu cầu phụ trách:** `MC1` (Bất biến thực thể & Value Objects) + `SR2` (Chuẩn hóa giá trị & đối soát chống trùng lặp lô nhập hàng)  
-> **Phạm vi file mã nguồn:** `src/domain/Money.hpp`, `src/domain/Sku.hpp`, `src/domain/Quantity.hpp`, `src/domain/Product.hpp/.cpp`, `src/domain/Inventory.hpp/.cpp`, `src/domain/ports/IProductIndex.hpp`, `src/domain/ports/ISkuFrequencyCounter.hpp`  
+> **Phạm vi file mã nguồn:** `src/domain/Money.hpp/.cpp`, `src/domain/Sku.hpp/.cpp`, `src/domain/Quantity.hpp/.cpp`, `src/domain/Product.hpp/.cpp`, `src/domain/Inventory.hpp/.cpp`, `src/domain/ports/IProductIndex.hpp`, `src/domain/ports/ISkuFrequencyCounter.hpp`  
 > **Chuẩn C++ áp dụng:** C++17 (`-std=c++17 -Wall -Wextra -Wpedantic`), bám sát MINCLASS OOP Ch.01–14 (`keepsPromise()` + `assert(keepsPromise())`, Rule of Zero, `std::unique_ptr`, toán tử tự do) kết hợp Pure Abstract Interfaces (`ADR-004`).
 
 ---

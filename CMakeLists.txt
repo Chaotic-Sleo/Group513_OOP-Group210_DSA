@@ -28,6 +28,9 @@ endif()
 
 # Layer targets reflecting the 3-tier unified architecture
 add_library(domain_core STATIC
+    src/domain/Money.cpp
+    src/domain/Sku.cpp
+    src/domain/Quantity.cpp
     src/domain/Product.cpp
     src/domain/Inventory.cpp
 )

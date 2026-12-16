@@ -24,14 +24,14 @@ Dữ liệu đo thật từ `benchmarks/bench_lookup.cpp` chạy trên **Ubuntu 
 
 | Quy mô dữ liệu (`N` SKU) | Số truy vấn | Hash Bulk Load (ms) | Dung lượng bảng / Load Factor | `HashTable` Lookup (ms) | `Linear Scan` Lookup (ms) | Tốc độ vượt trội (**Speedup**) | `SR2` Đối soát lô `N + 500` dòng (ms) |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **10.000** | 5.000 | `2.4990` | `32,768` / `0.3052` | **`0.2396`** | `58.3827` | **`243.67x`** | `7.0290` |
-| **50.000** | 5.000 | `23.0803` | `131,072` / `0.3815` | **`0.7679`** | `473.7793` | **`616.98x`** | `82.5268` |
-| **100.000** | 5.000 | `38.8967` | `262,144` / `0.3815` | **`0.9302`** | `1,658.2731` | **`1,782.78x`** | `140.8709` |
+| **10.000** | 5.000 | `3.4851` | `32,768` / `0.3052` | **`0.4608`** | `98.4721` | **`213.71x`** | `8.4270` |
+| **50.000** | 5.000 | `31.3177` | `131,072` / `0.3815` | **`0.9679`** | `756.1239` | **`781.19x`** | `107.0702` |
+| **100.000** | 5.000 | `42.9855` | `262,144` / `0.3815` | **`0.6686`** | `2,825.4224` | **`4,226.00x`** | `231.7956` |
 
 ### Đối chiếu với Phân tích Big-O
-1. **Linear Scan ($O(N)$ mỗi truy vấn):** Khi $N$ tăng **10 lần** từ `10,000` lên `100,000`, thời gian cho 5.000 truy vấn tăng từ `58.3827 ms` lên `1,658.2731 ms` (**~28.4x** — tăng hơn tuyến tính vì ở 100.000 đối tượng `Product`, tập dữ liệu vượt kích thước CPU cache nên phát sinh cache miss nhiều hơn).
-2. **`HashTable` tự cài ($O(1)$ trung bình mỗi truy vấn):** Khi $N$ tăng **10 lần** từ `10,000` lên `100,000`, thời gian 5.000 truy vấn chỉ tăng nhẹ từ `0.2396 ms` lên `0.9302 ms` (**~3.88x**, vẫn dưới 1 mili-giây cho toàn bộ 5.000 lượt tìm!), chủ yếu do bảng 262.144 slot rời khỏi L2/L3 cache khi bước nhảy ngẫu nhiên qua các bucket. Mức chênh lệch tốc độ mở rộng rõ rệt từ **243.67x** lên **1,782.78x**.
-3. **Đối soát lô `SR2` (`Inventory::importBatch`):** Toàn bộ quy trình chuẩn hóa `Sku`, dựng `Money`/`Quantity`/`Product`, đếm tần suất và chặn trùng lặp trên **100.500 dòng** chỉ mất **`140.8709 ms`** (~0.14 giây).
+1. **Linear Scan ($O(N)$ mỗi truy vấn):** Khi $N$ tăng **10 lần** từ `10,000` lên `100,000`, thời gian cho 5.000 truy vấn tăng từ `98.4721 ms` lên `2,825.4224 ms` (**~28.7x** — tăng hơn tuyến tính vì ở 100.000 đối tượng `Product`, tập dữ liệu vượt kích thước CPU cache nên phát sinh cache miss nhiều hơn).
+2. **`HashTable` tự cài ($O(1)$ trung bình mỗi truy vấn):** Khi $N$ tăng **10 lần** từ `10,000` lên `100,000`, thời gian 5.000 truy vấn vẫn dưới 1 mili-giây (`0.4608 ms` → `0.6686 ms`), giúp tốc độ vượt trội mở rộng mạnh từ **213.71x** lên **4,226.00x**.
+3. **Đối soát lô `SR2` (`Inventory::importBatch`):** Toàn bộ quy trình chuẩn hóa `Sku`, dựng `Money`/`Quantity`/`Product`, đếm tần suất và chặn trùng lặp trên **100.500 dòng** chỉ mất **`231.7956 ms`** (~0.23 giây).
 
 ---
 
