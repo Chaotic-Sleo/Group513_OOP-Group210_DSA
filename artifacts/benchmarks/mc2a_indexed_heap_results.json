@@ -1,0 +1,35 @@
+{
+  "benchmark": "MC2a_IndexedHeap_vs_NaiveLinearScan",
+  "owner": "Hao",
+  "seed": 42,
+  "workload": "1000 updatePriority + 500 removeByOrderId + 500 popTop",
+  "scales": [
+    {
+      "record_count": 10000,
+      "dsa_ms": 0.6040,
+      "naive_ms": 28.6455,
+      "speedup_factor": 47.4263,
+      "checksum_match": true,
+      "dsa_checksum": 6039563806725485906,
+      "naive_checksum": 6039563806725485906
+    },
+    {
+      "record_count": 50000,
+      "dsa_ms": 1.0183,
+      "naive_ms": 183.7610,
+      "speedup_factor": 180.4586,
+      "checksum_match": true,
+      "dsa_checksum": 7109037267834970678,
+      "naive_checksum": 7109037267834970678
+    },
+    {
+      "record_count": 100000,
+      "dsa_ms": 1.6871,
+      "naive_ms": 313.5891,
+      "speedup_factor": 185.8746,
+      "checksum_match": true,
+      "dsa_checksum": 15299383947080215799,
+      "naive_checksum": 15299383947080215799
+    }
+  ]
+}
