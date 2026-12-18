@@ -1,0 +1,32 @@
+{
+  "project": "E-Commerce Inventory & Order Processing (Unified OOP + DSA Capstone)",
+  "generated_by": "Dat (SR5 Visualization & Benchmark Pack)",
+  "benchmarks": [
+    {
+      "id": "sr5_circular_buffer",
+      "title": "SR5: CircularBuffer<T> O(1) vs Naive Vector Shift O(K)",
+      "owner": "Dat",
+      "source_file": "artifacts/benchmarks/sr5_circular_buffer_results.json",
+      "dsa_label": "dsa::CircularBuffer<T> (ms)",
+      "naive_label": "Naive std::vector::erase(begin) (ms)",
+      "scales": [
+        { "record_count": 10000, "dsa_ms": 0.1535, "naive_ms": 35.0922, "speedup_factor": 228.6137, "checksum_match": true, "note": "K=500 window" },
+        { "record_count": 50000, "dsa_ms": 1.1465, "naive_ms": 186.3419, "speedup_factor": 162.5311, "checksum_match": true, "note": "K=500 window" },
+        { "record_count": 100000, "dsa_ms": 2.2374, "naive_ms": 375.1263, "speedup_factor": 167.6617, "checksum_match": true, "note": "K=500 window" }
+      ]
+    },
+    {
+      "id": "sr4_trie",
+      "title": "SR4: Trie Top-K Prefix O(L+K) vs Linear Prefix Scan O(N*L)",
+      "owner": "Long",
+      "source_file": "artifacts/benchmarks/sr4_trie_results.json",
+      "dsa_label": "dsa::Trie Top-10 (ms)",
+      "naive_label": "Linear Prefix Scan Top-10 (ms)",
+      "scales": [
+        { "record_count": 10000, "dsa_ms": 0.7712, "naive_ms": 27.7744, "speedup_factor": 36.0145, "checksum_match": true, "note": "1000 queries, K=10" },
+        { "record_count": 50000, "dsa_ms": 1.4335, "naive_ms": 122.5722, "speedup_factor": 85.5055, "checksum_match": true, "note": "1000 queries, K=10" },
+        { "record_count": 100000, "dsa_ms": 1.4431, "naive_ms": 249.3508, "speedup_factor": 172.7883, "checksum_match": true, "note": "1000 queries, K=10" }
+      ]
+    }
+  ]
+}

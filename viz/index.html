@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA Performance &amp; Structure Visualization — E-Commerce Capstone</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-alt: #0b1324;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, #0f172a 0%, #172554 100%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: 0.2px;
+    }
+    header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .badge.ok {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--green);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+    nav {
+      display: flex;
+      gap: 8px;
+      padding: 12px 28px;
+      background: var(--panel-alt);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 28px 48px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card h2, .card h3 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+    }
+    .kpi-label { font-size: 0.82rem; color: var(--muted); }
+    .kpi-value { font-size: 1.7rem; font-weight: 700; margin-top: 4px; color: var(--accent); }
+    .kpi-sub { font-size: 0.8rem; color: var(--green); margin-top: 2px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    select, button.action, input[type="file"] {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+    }
+    button.action {
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+    button.action.primary { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    button.action.warn { background: rgba(245, 158, 11, 0.2); border-color: var(--amber); color: var(--amber); }
+    button.action.danger { background: rgba(244, 63, 94, 0.2); border-color: var(--rose); color: var(--rose); }
+    button.action:hover { filter: brightness(1.1); }
+    .chart-box {
+      position: relative;
+      height: 360px;
+      width: 100%;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { color: var(--muted); font-weight: 600; background: var(--panel-alt); }
+    .ring-layout {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 860px) {
+      .ring-layout { grid-template-columns: 1fr; }
+    }
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .slot {
+      background: var(--panel-alt);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      position: relative;
+    }
+    .slot.occupied { border-color: var(--accent); }
+    .slot.is-head { border-color: var(--green); box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.25); }
+    .slot.is-tail { border-style: dashed; border-color: var(--amber); }
+    .slot-idx { font-size: 0.75rem; color: var(--muted); }
+    .slot-val { font-weight: 700; font-size: 0.95rem; margin: 4px 0; }
+    .slot-tag { font-size: 0.7rem; font-weight: 700; }
+    .log-list {
+      max-height: 220px;
+      overflow-y: auto;
+      font-family: Consolas, monospace;
+      font-size: 0.82rem;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .mono { font-family: Consolas, "Courier New", monospace; }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>E-Commerce Inventory &amp; Order Engine — DSA Visualization</h1>
+      <p>Unified OOPR230279 + DASA230179 Capstone · Offline-Ready Defense Deck (Owner: Đạt — SR5)</p>
+    </div>
+    <div>
+      <span class="badge ok" id="modeBadge">Offline Data Ready</span>
+      <span class="badge">Scale: 10k → 50k → 100k</span>
+    </div>
+  </header>
+
+  <nav>
+    <button class="tab-btn active" data-tab="benchmarks">1. Benchmark 10k vs 100k</button>
+    <button class="tab-btn" data-tab="ring">2. CircularBuffer&lt;T&gt; Ring Simulator (SR5)</button>
+    <button class="tab-btn" data-tab="structures">3. DSA Engine Snapshot (Trie / Heap / Hash)</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: BENCHMARKS -->
+    <section id="tab-benchmarks" class="tab-panel active">
+      <div class="controls">
+        <label for="benchSelect">Chọn bộ Benchmark:</label>
+        <select id="benchSelect"></select>
+        <label for="jsonFileInput" style="margin-left:auto;color:var(--muted);font-size:0.85rem;">
+          Nạp thêm file JSON (`artifacts/benchmarks/*.json`):
+        </label>
+        <input type="file" id="jsonFileInput" accept=".json" />
+      </div>
+
+      <div class="grid" id="kpiCards"></div>
+
+      <div class="card">
+        <h2 id="chartTitle">So sánh Hiệu năng (ms)</h2>
+        <div class="chart-box" id="chartContainer">
+          <canvas id="benchChart"></canvas>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Quy mô (N bản ghi)</th>
+              <th id="thDsa">Custom DSA (ms)</th>
+              <th id="thNaive">Naive Baseline (ms)</th>
+              <th>Tốc độ vượt trội (Speedup)</th>
+              <th>Ghi chú &amp; Checksum</th>
+            </tr>
+          </thead>
+          <tbody id="benchTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: INTERACTIVE CIRCULAR BUFFER SIMULATOR -->
+    <section id="tab-ring" class="tab-panel">
+      <div class="card" style="margin-bottom:18px;">
+        <h2>Trình mô phỏng Vòng tròn <code>dsa::CircularBuffer&lt;T&gt;</code> (SR5 — Cửa sổ FIFO cố định K)</h2>
+        <p style="color:var(--muted);margin-top:0;">
+          Minh họa cơ chế <code>(head_, count_, capacity_)</code> không nhập nhằng rỗng/đầy và ghi đè phần tử cũ nhất trong <strong>O(1)</strong> — khác hoàn toàn <em>LRU Cache</em> vì không có thao tác truy cập ngẫu nhiên để đẩy phần tử lên đầu.
+        </p>
+        <div class="controls">
+          <label for="ringCap">Dung lượng K:</label>
+          <select id="ringCap">
+            <option value="4">K = 4</option>
+            <option value="6" selected>K = 6</option>
+            <option value="8">K = 8</option>
+          </select>
+          <button class="action primary" id="btnPushOne">+ Push 1 Biến động kho</button>
+          <button class="action warn" id="btnPushBurst">+ Burst 5 Biến động</button>
+          <button class="action" id="btnPopOldest">Pop Oldest (FIFO)</button>
+          <button class="action danger" id="btnResetRing">Reset</button>
+        </div>
+        <div class="grid" id="ringKpis"></div>
+      </div>
+
+      <div class="ring-layout">
+        <div class="card">
+          <h3>Mảng vật lý <code>T* data_[0..K-1]</code></h3>
+          <p style="font-size:0.84rem;color:var(--muted);margin:0;">
+            Viền xanh lá = <code>head_</code> (cũ nhất) · Viền vàng nét đứt = vị trí ghi tiếp theo <code>(head_ + count_) % K</code>.
+          </p>
+          <div class="slots-grid" id="ringSlots"></div>
+          <div style="margin-top:14px;">
+            <strong>Thứ tự logic (Cũ nhất → Mới nhất):</strong>
+            <div id="logicalOrder" class="mono" style="margin-top:6px;color:var(--accent);"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Nhật ký thao tác &amp; Trace công thức Modulo</h3>
+          <div class="log-list" id="ringLog"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TEAM DSA ENGINE SNAPSHOT -->
+    <section id="tab-structures" class="tab-panel">
+      <div class="card" style="margin-bottom:18px;">
+        <h2>Bản đồ 5 Cấu trúc Dữ liệu Tự cài đặt (From Scratch — Rule of Five)</h2>
+        <p style="color:var(--muted);margin-top:0;">
+          Toàn bộ tầng <code>src/dsa/</code> tách biệt hoàn toàn với <code>src/domain/</code> thông qua Pure Abstract Interfaces tại <code>src/domain/ports/</code> và không phụ thuộc truy vấn của tầng Persistence (<code>CsvStorage</code>).
+        </p>
+      </div>
+      <div class="arch-grid">
+        <div class="card">
+          <span class="badge">MC1 + SR2 · Được</span>
+          <h3 style="margin-top:8px;">HashTable&lt;K, V&gt;</h3>
+          <p style="color:var(--muted);font-size:0.88rem;">Open Addressing Linear Probing + Tombstone + Load-factor Rehash. Tra cứu SKU/OrderId và đối soát trùng lặp lô 100k dòng trong <strong>O(1)</strong> trung bình.</p>
+        </div>
+        <div class="card">
+          <span class="badge">MC2a + Conflict · Hào</span>
+          <h3 style="margin-top:8px;">IndexedHeap&lt;K, V, Comp&gt; + DualStack</h3>
+          <p style="color:var(--muted);font-size:0.88rem;">Kết hợp đồng bộ <code>BinaryHeap</code> + <code>HashTable</code> giải quyết xung đột thật DSA 5.4: vừa lấy đơn gấp cực trị <strong>O(log N)</strong>, vừa hủy/đổi ưu tiên theo ID bất kỳ <strong>O(log N)</strong>.</p>
+        </div>
+        <div class="card">
+          <span class="badge">MC2b + SR3 · Hân</span>
+          <h3 style="margin-top:8px;">MergeSort + BinarySearchRange + PrefixSum</h3>
+          <p style="color:var(--muted);font-size:0.88rem;">Sắp xếp ổn định <strong>O(N log N)</strong> lúc bulk load, lọc khoảng giá/thời gian <strong>O(log N + M)</strong> và tính tổng doanh thu đoạn <strong>O(1)</strong>.</p>
+        </div>
+        <div class="card">
+          <span class="badge">SR4 · Long</span>
+          <h3 style="margin-top:8px;">Trie (38-char Alphabet)</h3>
+          <p style="color:var(--muted);font-size:0.88rem;">Node con trỏ thô + <code>passCount</code> + xóa thu hồi nhánh an toàn. Gợi ý top-K theo tiền tố <strong>O(L + K)</strong>, nhanh gấp <strong>172.79x</strong> so với Linear Scan ở 100k SKU.</p>
+        </div>
+        <div class="card">
+          <span class="badge ok">SR5 · Đạt</span>
+          <h3 style="margin-top:8px;">CircularBuffer&lt;T&gt; (Rule of Five)</h3>
+          <p style="color:var(--muted);font-size:0.88rem;">Mảng động vòng dung lượng cố định <code>K</code>, ghi đè FIFO <strong>O(1)</strong> không cấp phát lại bộ nhớ, nhanh gấp <strong>167.66x</strong> so với dịch mảng <code>std::vector::erase(begin)</code> ở 100k biến động.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Unified OOP &amp; DSA Capstone — Team: Hào · Được · Hân · Long · Đạt | Built for Offline Defense Presentation
+  </footer>
+
+  <script>
+    // Embedded real measured benchmark snapshots so viz/index.html works 100% offline.
+    const EMBEDDED_BENCHMARKS = [
+      {
+        id: "sr5_circular_buffer",
+        title: "SR5: dsa::CircularBuffer<T> O(1) vs Naive Vector Shift O(K) [K=500]",
+        owner: "Đạt",
+        dsaLabel: "dsa::CircularBuffer<T> (ms)",
+        naiveLabel: "Naive vector::erase(begin) (ms)",
+        scales: [
+          { record_count: 10000, dsa_ms: 0.1535, naive_ms: 35.0922, speedup_factor: 228.6137, note: "K=500 · Checksum MATCH" },
+          { record_count: 50000, dsa_ms: 1.1465, naive_ms: 186.3419, speedup_factor: 162.5311, note: "K=500 · Checksum MATCH" },
+          { record_count: 100000, dsa_ms: 2.2374, naive_ms: 375.1263, speedup_factor: 167.6617, note: "K=500 · Checksum MATCH" }
+        ]
+      },
+      {
+        id: "sr4_trie",
+        title: "SR4: dsa::Trie Top-10 Prefix O(L+K) vs Linear Prefix Scan O(N·L)",
+        owner: "Long",
+        dsaLabel: "dsa::Trie Top-10 (ms)",
+        naiveLabel: "Linear Prefix Scan (ms)",
+        scales: [
+          { record_count: 10000, dsa_ms: 0.7712, naive_ms: 27.7744, speedup_factor: 36.0145, note: "1000 queries · Checksum MATCH" },
+          { record_count: 50000, dsa_ms: 1.4335, naive_ms: 122.5722, speedup_factor: 85.5055, note: "1000 queries · Checksum MATCH" },
+          { record_count: 100000, dsa_ms: 1.4431, naive_ms: 249.3508, speedup_factor: 172.7883, note: "1000 queries · Checksum MATCH" }
+        ]
+      }
+    ];
+
+    let activeDatasets = [...EMBEDDED_BENCHMARKS];
+    let chartInstance = null;
+
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function populateSelector() {
+      const sel = document.getElementById("benchSelect");
+      sel.innerHTML = "";
+      activeDatasets.forEach((ds, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = ds.title;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderFallbackSvg(ds) {
+      const container = document.getElementById("chartContainer");
+      const maxVal = Math.max(...ds.scales.map(s => Math.max(s.dsa_ms, s.naive_ms)), 1);
+      const w = 900, h = 320, padL = 70, padB = 45, padT = 25, padR = 30;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const groupW = plotW / ds.scales.length;
+      const barW = Math.min(64, groupW * 0.28);
+
+      let bars = "";
+      ds.scales.forEach((s, i) => {
+        const gx = padL + i * groupW + groupW / 2;
+        const hDsa = Math.max(3, (s.dsa_ms / maxVal) * plotH);
+        const hNaive = Math.max(3, (s.naive_ms / maxVal) * plotH);
+        const yDsa = padT + plotH - hDsa;
+        const yNaive = padT + plotH - hNaive;
+        bars += `
+          <rect x="${gx - barW - 4}" y="${yDsa}" width="${barW}" height="${hDsa}" fill="#38bdf8" rx="4" />
+          <text x="${gx - barW / 2 - 4}" y="${yDsa - 6}" fill="#38bdf8" font-size="11" text-anchor="middle">${s.dsa_ms.toFixed(2)}</text>
+          <rect x="${gx + 4}" y="${yNaive}" width="${barW}" height="${hNaive}" fill="#f43f5e" rx="4" />
+          <text x="${gx + barW / 2 + 4}" y="${yNaive - 6}" fill="#f43f5e" font-size="11" text-anchor="middle">${s.naive_ms.toFixed(2)}</text>
+          <text x="${gx}" y="${h - 14}" fill="#cbd5e1" font-size="12" text-anchor="middle">N = ${s.record_count.toLocaleString()}</text>
+        `;
+      });
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:100%;">
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#475569" />
+          <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="#475569" />
+          <text x="16" y="${padT + plotH / 2}" fill="#94a3b8" font-size="12" transform="rotate(-90 16 ${padT + plotH / 2})">Latency (ms)</text>
+          ${bars}
+          <rect x="${w - 280}" y="8" width="12" height="12" fill="#38bdf8" />
+          <text x="${w - 262}" y="18" fill="#e2e8f0" font-size="12">${ds.dsaLabel}</text>
+          <rect x="${w - 280}" y="26" width="12" height="12" fill="#f43f5e" />
+          <text x="${w - 262}" y="36" fill="#e2e8f0" font-size="12">${ds.naiveLabel}</text>
+        </svg>
+      `;
+    }
+
+    function renderBenchmark(index) {
+      const ds = activeDatasets[index];
+      if (!ds) return;
+
+      document.getElementById("chartTitle").textContent = ds.title;
+      document.getElementById("thDsa").textContent = ds.dsaLabel;
+      document.getElementById("thNaive").textContent = ds.naiveLabel;
+
+      const last = ds.scales[ds.scales.length - 1];
+      const first = ds.scales[0];
+      const scaleRatioNaive = first.naive_ms > 0 ? (last.naive_ms / first.naive_ms).toFixed(2) : "-";
+      const scaleRatioDsa = first.dsa_ms > 0 ? (last.dsa_ms / first.dsa_ms).toFixed(2) : "-";
+
+      document.getElementById("kpiCards").innerHTML = `
+        <div class="card">
+          <div class="kpi-label">Speedup tại N = ${last.record_count.toLocaleString()}</div>
+          <div class="kpi-value">${last.speedup_factor.toFixed(2)}x</div>
+          <div class="kpi-sub">Custom DSA nhanh hơn Baseline</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">${ds.dsaLabel} @ ${last.record_count.toLocaleString()}</div>
+          <div class="kpi-value">${last.dsa_ms.toFixed(4)} ms</div>
+          <div class="kpi-sub">Tăng trưởng 10k→100k: ${scaleRatioDsa}x</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">${ds.naiveLabel} @ ${last.record_count.toLocaleString()}</div>
+          <div class="kpi-value" style="color:var(--rose);">${last.naive_ms.toFixed(2)} ms</div>
+          <div class="kpi-sub" style="color:var(--amber);">Tăng trưởng 10k→100k: ${scaleRatioNaive}x</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Chủ sở hữu &amp; Kiểm chứng</div>
+          <div class="kpi-value" style="color:var(--green);">${ds.owner}</div>
+          <div class="kpi-sub">Release -O2 -DNDEBUG · Checksum MATCH</div>
+        </div>
+      `;
+
+      const tbody = document.getElementById("benchTableBody");
+      tbody.innerHTML = ds.scales.map(s => `
+        <tr>
+          <td><strong>${s.record_count.toLocaleString()}</strong></td>
+          <td style="color:var(--accent);font-weight:700;">${s.dsa_ms.toFixed(4)}</td>
+          <td style="color:var(--rose);">${s.naive_ms.toFixed(4)}</td>
+          <td><span class="badge ok">${s.speedup_factor.toFixed(2)}x</span></td>
+          <td style="color:var(--muted);">${s.note || "Checksum MATCH"}</td>
+        </tr>
+      `).join("");
+
+      if (typeof Chart !== "undefined") {
+        const container = document.getElementById("chartContainer");
+        if (!document.getElementById("benchChart")) {
+          container.innerHTML = '<canvas id="benchChart"></canvas>';
+        }
+        const ctx = document.getElementById("benchChart").getContext("2d");
+        if (chartInstance) chartInstance.destroy();
+        chartInstance = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: ds.scales.map(s => "N = " + s.record_count.toLocaleString()),
+            datasets: [
+              {
+                label: ds.dsaLabel,
+                data: ds.scales.map(s => s.dsa_ms),
+                backgroundColor: "rgba(56, 189, 248, 0.8)",
+                borderColor: "#38bdf8",
+                borderWidth: 1,
+                borderRadius: 6
+              },
+              {
+                label: ds.naiveLabel,
+                data: ds.scales.map(s => s.naive_ms),
+                backgroundColor: "rgba(244, 63, 94, 0.75)",
+                borderColor: "#f43f5e",
+                borderWidth: 1,
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: "#e2e8f0" } }
+            },
+            scales: {
+              x: { ticks: { color: "#cbd5e1" }, grid: { color: "#334155" } },
+              y: {
+                beginAtZero: true,
+                title: { display: true, text: "Thời gian thực thi (ms)", color: "#94a3b8" },
+                ticks: { color: "#cbd5e1" },
+                grid: { color: "#334155" }
+              }
+            }
+          }
+        });
+      } else {
+        document.getElementById("modeBadge").textContent = "Offline SVG Mode";
+        renderFallbackSvg(ds);
+      }
+    }
+
+    // Parse any team benchmark JSON format (SR5, SR4 Trie, MC1 HashTable, etc.)
+    function parseUploadedBenchmark(json, filename) {
+      if (!Array.isArray(json.scales) || json.scales.length === 0) {
+        throw new Error("File JSON không có mảng scales[] hợp lệ.");
+      }
+      const first = json.scales[0];
+      let dsaKey = "dsa_ms", naiveKey = "naive_ms", dsaLabel = "Custom DSA (ms)", naiveLabel = "Linear Scan (ms)";
+      if ("circular_buffer_ms" in first) {
+        dsaKey = "circular_buffer_ms"; naiveKey = "vector_shift_ms";
+        dsaLabel = "dsa::CircularBuffer<T> (ms)"; naiveLabel = "Naive Vector Shift (ms)";
+      } else if ("trie_query_ms" in first) {
+        dsaKey = "trie_query_ms"; naiveKey = "linear_query_ms";
+        dsaLabel = "dsa::Trie Top-K (ms)"; naiveLabel = "Linear Prefix Scan (ms)";
+      } else if ("hash_lookup_ms" in first) {
+        dsaKey = "hash_lookup_ms"; naiveKey = "linear_lookup_ms";
+        dsaLabel = "dsa::HashTable<K,V> (ms)"; naiveLabel = "Linear Lookup Scan (ms)";
+      }
+      return {
+        id: "uploaded_" + Date.now(),
+        title: (json.benchmark || filename) + " (Imported JSON)",
+        owner: "Team",
+        dsaLabel,
+        naiveLabel,
+        scales: json.scales.map(s => ({
+          record_count: s.record_count,
+          dsa_ms: Number(s[dsaKey] ?? 0),
+          naive_ms: Number(s[naiveKey] ?? 0),
+          speedup_factor: Number(s.speedup_factor ?? 0),
+          note: "Imported from " + filename
+        }))
+      };
+    }
+
+    document.getElementById("jsonFileInput").addEventListener("change", (ev) => {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = parseUploadedBenchmark(JSON.parse(reader.result), file.name);
+          activeDatasets.push(parsed);
+          populateSelector();
+          const newIdx = activeDatasets.length - 1;
+          document.getElementById("benchSelect").value = String(newIdx);
+          renderBenchmark(newIdx);
+        } catch (err) {
+          alert("Lỗi đọc JSON: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("benchSelect").addEventListener("change", (ev) => {
+      renderBenchmark(Number(ev.target.value));
+    });
+
+    // --- TAB 2: INTERACTIVE CIRCULAR BUFFER SIMULATOR ---
+    const SKUS = ["LAP-1001", "MOU-1002", "KEY-1003", "MON-1004", "SSD-1005", "RAM-1006"];
+    let ring = { capacity: 6, data: [], head: 0, count: 0, totalPushed: 0, overwritten: 0, seq: 1 };
+
+    function resetRing(cap) {
+      ring = { capacity: cap, data: Array(cap).fill(null), head: 0, count: 0, totalPushed: 0, overwritten: 0, seq: 1 };
+      document.getElementById("ringLog").innerHTML = `[INIT] Allocated new T[${cap}], head_=0, count_=0<br>`;
+      renderRing();
+    }
+
+    function pushRingEvent() {
+      const sku = SKUS[(ring.seq - 1) % SKUS.length];
+      const delta = ring.seq % 2 === 0 ? -((ring.seq % 5) + 1) : ((ring.seq % 7) + 2);
+      const item = `#${ring.seq} ${sku} (${delta > 0 ? "+" : ""}${delta})`;
+      let msg = "";
+      if (ring.count < ring.capacity) {
+        const tail = (ring.head + ring.count) % ring.capacity;
+        ring.data[tail] = item;
+        ring.count++;
+        msg = `[PUSH] slot[(${ring.head}+${ring.count - 1})%${ring.capacity}=${tail}] = "${item}" (count=${ring.count})`;
+      } else {
+        const evicted = ring.data[ring.head];
+        const slot = ring.head;
+        ring.data[slot] = item;
+        ring.head = (ring.head + 1) % ring.capacity;
+        ring.overwritten++;
+        msg = `[OVERWRITE] slot[${slot}] evicted "${evicted}" -> "${item}", head_=${ring.head}`;
+      }
+      ring.totalPushed++;
+      ring.seq++;
+      appendRingLog(msg);
+      renderRing();
+    }
+
+    function popRingOldest() {
+      if (ring.count === 0) {
+        appendRingLog("[UNDERFLOW] Buffer rỗng — popOldest() ném std::underflow_error!");
+        return;
+      }
+      const popped = ring.data[ring.head];
+      const slot = ring.head;
+      ring.data[slot] = null;
+      ring.head = (ring.head + 1) % ring.capacity;
+      ring.count--;
+      appendRingLog(`[POP] slot[${slot}] -> "${popped}", head_=${ring.head}, count_=${ring.count}`);
+      renderRing();
+    }
+
+    function appendRingLog(line) {
+      const log = document.getElementById("ringLog");
+      log.innerHTML = line + "<br>" + log.innerHTML;
+    }
+
+    function renderRing() {
+      const nextWrite = (ring.head + ring.count) % ring.capacity;
+      document.getElementById("ringKpis").innerHTML = `
+        <div class="card"><div class="kpi-label">size() / capacity()</div><div class="kpi-value">${ring.count} / ${ring.capacity}</div></div>
+        <div class="card"><div class="kpi-label">head_ (Oldest Index)</div><div class="kpi-value" style="color:var(--green);">${ring.head}</div></div>
+        <div class="card"><div class="kpi-label">totalPushed()</div><div class="kpi-value">${ring.totalPushed}</div></div>
+        <div class="card"><div class="kpi-label">overwrittenCount()</div><div class="kpi-value" style="color:var(--amber);">${ring.overwritten}</div></div>
+      `;
+
+      const slotsEl = document.getElementById("ringSlots");
+      slotsEl.innerHTML = "";
+      for (let i = 0; i < ring.capacity; i++) {
+        const val = ring.data[i];
+        const isHead = ring.count > 0 && i === ring.head;
+        const isNext = i === nextWrite;
+        const classes = ["slot"];
+        if (val !== null) classes.push("occupied");
+        if (isHead) classes.push("is-head");
+        else if (isNext) classes.push("is-tail");
+
+        let tag = "";
+        if (isHead && isNext) tag = "HEAD & NEXT WRITE";
+        else if (isHead) tag = "HEAD (Oldest)";
+        else if (isNext) tag = "NEXT WRITE";
+
+        slotsEl.innerHTML += `
+          <div class="${classes.join(" ")}">
+            <div class="slot-idx">data_[${i}]</div>
+            <div class="slot-val">${val ?? "<span style='color:var(--muted)'>empty</span>"}</div>
+            <div class="slot-tag" style="color:${isHead ? "var(--green)" : "var(--amber)"}">${tag}</div>
+          </div>
+        `;
+      }
+
+      const logical = [];
+      for (let i = 0; i < ring.count; i++) {
+        logical.push(ring.data[(ring.head + i) % ring.capacity]);
+      }
+      document.getElementById("logicalOrder").textContent =
+        logical.length ? logical.join("  →  ") : "(trống)";
+    }
+
+    document.getElementById("ringCap").addEventListener("change", (ev) => resetRing(Number(ev.target.value)));
+    document.getElementById("btnPushOne").addEventListener("click", pushRingEvent);
+    document.getElementById("btnPushBurst").addEventListener("click", () => { for (let i = 0; i < 5; i++) pushRingEvent(); });
+    document.getElementById("btnPopOldest").addEventListener("click", popRingOldest);
+    document.getElementById("btnResetRing").addEventListener("click", () => resetRing(Number(document.getElementById("ringCap").value)));
+
+    window.addEventListener("load", () => {
+      populateSelector();
+      renderBenchmark(0);
+      resetRing(6);
+    });
+  </script>
+</body>
+</html>

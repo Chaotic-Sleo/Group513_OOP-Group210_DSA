@@ -1,0 +1,42 @@
+{
+  "benchmark": "SR4_Trie_vs_LinearPrefixScan",
+  "seed": 42,
+  "scales": [
+    {
+      "record_count": 10000,
+      "query_count": 1000,
+      "top_k": 10,
+      "trie_build_ms": 2.4265,
+      "trie_query_ms": 0.7712,
+      "linear_query_ms": 27.7744,
+      "speedup_factor": 36.0145,
+      "trie_nodes": 21157,
+      "trie_checksum": 4678799628369611906,
+      "linear_checksum": 4678799628369611906
+    },
+    {
+      "record_count": 50000,
+      "query_count": 1000,
+      "top_k": 10,
+      "trie_build_ms": 12.3282,
+      "trie_query_ms": 1.4335,
+      "linear_query_ms": 122.5722,
+      "speedup_factor": 85.5055,
+      "trie_nodes": 105597,
+      "trie_checksum": 2736664308240204488,
+      "linear_checksum": 2736664308240204488
+    },
+    {
+      "record_count": 100000,
+      "query_count": 1000,
+      "top_k": 10,
+      "trie_build_ms": 24.4260,
+      "trie_query_ms": 1.4431,
+      "linear_query_ms": 249.3508,
+      "speedup_factor": 172.7883,
+      "trie_nodes": 211147,
+      "trie_checksum": 10817649301382334958,
+      "linear_checksum": 10817649301382334958
+    }
+  ]
+}
