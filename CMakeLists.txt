@@ -29,6 +29,7 @@ endif()
 # Layer targets reflecting the 3-tier unified architecture
 add_library(domain_core STATIC
     src/domain/Observers.cpp
+    src/domain/PolicyFactory.cpp
 )
 target_include_directories(domain_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(domain_core PRIVATE project_warnings)
@@ -39,8 +40,13 @@ add_library(dsa_core STATIC
 target_include_directories(dsa_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(dsa_core PRIVATE project_warnings)
 
-add_library(infrastructure_layer INTERFACE)
-target_include_directories(infrastructure_layer INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+add_library(infrastructure_layer STATIC
+    src/infrastructure/CsvStorage.cpp
+    src/infrastructure/FileAuditLogger.cpp
+    src/infrastructure/SystemClock.cpp
+)
+target_include_directories(infrastructure_layer PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_link_libraries(infrastructure_layer PRIVATE project_warnings)
 
 # Main CLI application (Composition Root)
 add_executable(ecommerce_app
@@ -86,10 +92,41 @@ target_link_libraries(test_trie_ro5 PRIVATE
 )
 add_test(NAME test_trie_ro5 COMMAND test_trie_ro5)
 
+add_executable(test_raii_storage
+    tests/oop/test_raii_storage.cpp
+)
+target_include_directories(test_raii_storage PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/tests")
+target_link_libraries(test_raii_storage PRIVATE
+    project_warnings
+    domain_core
+    infrastructure_layer
+)
+add_test(NAME test_raii_storage COMMAND test_raii_storage)
+
+add_executable(test_reservation_expiry_fake
+    tests/oop/test_reservation_expiry_fake.cpp
+)
+target_include_directories(test_reservation_expiry_fake PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/tests")
+target_link_libraries(test_reservation_expiry_fake PRIVATE
+    project_warnings
+    domain_core
+)
+add_test(NAME test_reservation_expiry_fake COMMAND test_reservation_expiry_fake)
+
+add_executable(test_circular_buffer_ro5
+    tests/dsa/test_circular_buffer_ro5.cpp
+)
+target_link_libraries(test_circular_buffer_ro5 PRIVATE
+    project_warnings
+    dsa_core
+)
+add_test(NAME test_circular_buffer_ro5 COMMAND test_circular_buffer_ro5)
+
 # Performance benchmark runner (10k vs 100k+ records)
 add_executable(ecommerce_bench
     benchmarks/bench_main.cpp
 )
+target_include_directories(ecommerce_bench PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(ecommerce_bench PRIVATE
     project_warnings
     domain_core
@@ -103,4 +140,16 @@ add_executable(bench_trie
 target_link_libraries(bench_trie PRIVATE
     project_warnings
     dsa_core
+)
+
+add_executable(bench_circular_buffer
+    benchmarks/bench_circular_buffer.cpp
+    benchmarks/DataGenerator.cpp
+)
+target_include_directories(bench_circular_buffer PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(bench_circular_buffer PRIVATE
+    project_warnings
+    domain_core
+    dsa_core
+    infrastructure_layer
 )

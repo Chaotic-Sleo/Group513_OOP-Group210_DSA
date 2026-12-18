@@ -1,0 +1,33 @@
+{
+  "benchmark": "SR5_CircularBuffer_vs_VectorShift",
+  "seed": 42,
+  "scales": [
+    {
+      "record_count": 10000,
+      "window_k": 500,
+      "circular_buffer_ms": 0.1535,
+      "vector_shift_ms": 35.0922,
+      "speedup_factor": 228.6137,
+      "circular_checksum": 4189937446504962649,
+      "vector_checksum": 4189937446504962649
+    },
+    {
+      "record_count": 50000,
+      "window_k": 500,
+      "circular_buffer_ms": 1.1465,
+      "vector_shift_ms": 186.3419,
+      "speedup_factor": 162.5311,
+      "circular_checksum": 4963161889437435283,
+      "vector_checksum": 4963161889437435283
+    },
+    {
+      "record_count": 100000,
+      "window_k": 500,
+      "circular_buffer_ms": 2.2374,
+      "vector_shift_ms": 375.1263,
+      "speedup_factor": 167.6617,
+      "circular_checksum": 3014825998261340434,
+      "vector_checksum": 3014825998261340434
+    }
+  ]
+}
