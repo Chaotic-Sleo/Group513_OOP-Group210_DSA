@@ -1,0 +1,6 @@
+sku,name,price_cents,currency,physical_stock,reserved_stock
+LAP-100001,"Laptop Pro 16, Silver",35000000,VND,40,5
+MOU-100002,Wireless Mouse Silent,450000,VND,120,12
+KEY-100003,Mechanical Keyboard 75%,1850000,VND,65,8
+MON-100004,27-inch 4K IPS Monitor,8900000,VND,25,3
+SSD-100005,NVMe Gen4 SSD 1TB,2300000,VND,90,0

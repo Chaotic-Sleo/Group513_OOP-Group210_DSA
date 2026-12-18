@@ -9,11 +9,11 @@
 
 | Quy mô (`N`) | `dsa::IndexedHeap` (ms) | `Naive Vector Scan` (ms) | Hệ số tăng tốc (`Speedup`) | Khớp Checksum (`uint64`) |
 | :---: | :---: | :---: | :---: | :---: |
-| **10,000** | `0.6040` ms | `28.6455` ms | **47.43x** | `true` (`6039563806725485906`) |
-| **50,000** | `1.0183` ms | `183.7610` ms | **180.46x** | `true` (`7109037267834970678`) |
-| **100,000** | `1.6871` ms | `313.5891` ms | **185.87x** | `true` (`15299383947080215799`) |
+| **10,000** | `0.4725` ms | `26.6066` ms | **56.31x** | `true` (`6039563806725485906`) |
+| **50,000** | `0.9604` ms | `133.1292` ms | **138.62x** | `true` (`7109037267834970678`) |
+| **100,000** | `1.4265` ms | `284.1035` ms | **199.16x** | `true` (`15299383947080215799`) |
 
-**Nhận xét tăng trưởng thực nghiệm:** Khi dữ liệu tăng **10 lần** (10k $\rightarrow$ 100k), thời gian của `Naive Vector` tăng gần **11 lần** (`28.65 ms` $\rightarrow$ `313.59 ms`, hành vi $\Theta(N)$ trên mỗi thao tác tìm/sửa/xóa), trong khi `IndexedHeap` chỉ tăng từ `0.604 ms` lên `1.687 ms` ($\Theta(\log N)$ rất nông nhờ kết hợp `TableSlot*` băm tuyến tính $O(1)$ + binary heap).
+**Nhận xét tăng trưởng thực nghiệm:** Khi dữ liệu tăng **10 lần** (10k $\rightarrow$ 100k), thời gian của `Naive Vector` tăng gần **10.7 lần** (`26.61 ms` $\rightarrow$ `284.10 ms`, hành vi $\Theta(N)$ trên mỗi thao tác tìm/sửa/xóa), trong khi `IndexedHeap` chỉ tăng từ `0.4725 ms` lên `1.4265 ms` ($\Theta(\log N)$ rất nông nhờ kết hợp `TableSlot*` băm tuyến tính $O(1)$ + binary heap).
 
 ---
 

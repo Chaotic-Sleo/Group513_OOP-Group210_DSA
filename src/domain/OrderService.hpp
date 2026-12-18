@@ -4,14 +4,13 @@
 #include <cstdint>
 #include <memory>
 #include <string>
-#include <utility>
 #include <vector>
 
+#include "domain/Inventory.hpp"
 #include "domain/Order.hpp"
 #include "domain/StockReservation.hpp"
 #include "domain/ports/IAuditLogger.hpp"
 #include "domain/ports/IClock.hpp"
-#include "domain/ports/IInventoryPort.hpp"
 #include "domain/ports/IOrderDispatchIndex.hpp"
 #include "domain/ports/IOrderEventListener.hpp"
 #include "domain/ports/IPricingPolicy.hpp"
@@ -19,19 +18,18 @@
 namespace domain {
 
 struct OrderItemRequest {
-    std::string sku;
-    std::int64_t quantity = 0;
+    std::string rawSku;
+    long long quantity = 0;
 };
 
-// Domain Service orchestrating order lifecycle, atomic MC2 reservations, 15-min TTL expiry,
-// dispatch priority synchronization (MC2a), and domain event / audit emission.
-// Rule of Zero: owns Orders and StockReservations exclusively via std::unique_ptr.
-// Dependency Injection: borrows all external ports via Constructor Injection.
+// Domain Service orchestrating Order lifecycle, atomic MC2 StockReservations on Inventory,
+// 15-min (900s) hold TTL expiry via IClock, priority queue sync (MC2a), and Audit/Event emission.
+// Rule of Zero: owns Orders & StockReservations via std::unique_ptr; borrows collaborators via DI.
 class OrderService {
 public:
     static constexpr std::int64_t kDefaultHoldTtlSeconds = 900;
 
-    OrderService(ports::IInventoryPort& inventory,
+    OrderService(Inventory& inventory,
                  ports::IOrderDispatchIndex& dispatchIndex,
                  const ports::IClock& clock,
                  ports::IAuditLogger& auditLogger,
@@ -76,7 +74,7 @@ private:
                        const std::string& orderId,
                        const std::string& detail);
 
-    ports::IInventoryPort& inventory_;
+    Inventory& inventory_;
     ports::IOrderDispatchIndex& dispatchIndex_;
     const ports::IClock& clock_;
     ports::IAuditLogger& auditLogger_;

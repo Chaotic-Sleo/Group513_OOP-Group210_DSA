@@ -6,27 +6,22 @@
 
 namespace domain {
 
-StockIntakeCommand::StockIntakeCommand(ports::IInventoryPort& inventory,
-                                       std::string sku,
-                                       std::int64_t quantity)
+StockIntakeCommand::StockIntakeCommand(Inventory& inventory, Sku sku, Quantity quantity)
     : inventory_(inventory),
       sku_(std::move(sku)),
       quantity_(quantity) {
-    if (sku_.empty()) {
-        throw std::invalid_argument("StockIntakeCommand SKU cannot be empty");
-    }
-    if (quantity_ <= 0) {
+    if (quantity_.isZero()) {
         throw std::invalid_argument("StockIntakeCommand quantity must be positive");
     }
     assert(keepsPromise());
 }
 
 bool StockIntakeCommand::keepsPromise() const {
-    return !sku_.empty() && quantity_ > 0;
+    return !sku_.value().empty() && !quantity_.isZero();
 }
 
 std::string StockIntakeCommand::description() const {
-    return "Restock(" + sku_ + ", +" + std::to_string(quantity_) + ")";
+    return "Restock(" + sku_.value() + ", +" + std::to_string(quantity_.value()) + ")";
 }
 
 void StockIntakeCommand::execute() {
@@ -34,51 +29,43 @@ void StockIntakeCommand::execute() {
 }
 
 void StockIntakeCommand::undo() {
-    if (inventory_.availableStock(sku_) < quantity_) {
-        throw std::logic_error("Cannot undo restock safely: stock is already reserved for SKU " + sku_);
+    const Product& product = inventory_.requireProduct(sku_);
+    if (product.availableStock() < quantity_) {
+        throw std::logic_error(
+            "Cannot undo restock safely: stock is already reserved for SKU " + sku_.value());
     }
     inventory_.deductAvailableStock(sku_, quantity_);
 }
 
-PriceChangeCommand::PriceChangeCommand(ports::IInventoryPort& inventory,
-                                       std::string sku,
-                                       std::int64_t newPriceCents)
+PriceChangeCommand::PriceChangeCommand(Inventory& inventory, Sku sku, Money newPrice)
     : inventory_(inventory),
       sku_(std::move(sku)),
-      newPriceCents_(newPriceCents),
-      oldPriceCents_(0),
-      hasExecutedOnce_(false) {
-    if (sku_.empty()) {
-        throw std::invalid_argument("PriceChangeCommand SKU cannot be empty");
-    }
-    if (newPriceCents_ < 0) {
-        throw std::invalid_argument("PriceChangeCommand price cannot be negative");
-    }
+      newPrice_(std::move(newPrice)),
+      oldPrice_(std::nullopt) {
     assert(keepsPromise());
 }
 
 bool PriceChangeCommand::keepsPromise() const {
-    return !sku_.empty() && newPriceCents_ >= 0 && oldPriceCents_ >= 0;
+    return !sku_.value().empty() && newPrice_.amount() >= 0;
 }
 
 std::string PriceChangeCommand::description() const {
-    return "ChangePrice(" + sku_ + " -> " + std::to_string(newPriceCents_) + ")";
+    return "ChangePrice(" + sku_.value() + " -> " + newPrice_.format() + ")";
 }
 
 void PriceChangeCommand::execute() {
-    if (!hasExecutedOnce_) {
-        oldPriceCents_ = inventory_.unitPriceCents(sku_);
-        hasExecutedOnce_ = true;
+    if (!oldPrice_.has_value()) {
+        oldPrice_ = inventory_.requireProduct(sku_).unitPrice();
     }
-    inventory_.updateUnitPrice(sku_, newPriceCents_);
+    inventory_.updatePrice(sku_, newPrice_);
     assert(keepsPromise());
 }
 
 void PriceChangeCommand::undo() {
-    if (!hasExecutedOnce_) {
+    if (!oldPrice_.has_value()) {
         throw std::logic_error("PriceChangeCommand::undo called before execute");
     }
-    inventory_.updateUnitPrice(sku_, oldPriceCents_);
+    inventory_.updatePrice(sku_, *oldPrice_);
     assert(keepsPromise());
 }
 

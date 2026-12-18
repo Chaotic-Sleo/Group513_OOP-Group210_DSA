@@ -5,35 +5,38 @@
 #include <string>
 #include <vector>
 
+#include "domain/Money.hpp"
+#include "domain/Quantity.hpp"
+#include "domain/Sku.hpp"
 #include "domain/ports/IOrderEventListener.hpp"
 #include "domain/ports/IPricingPolicy.hpp"
 
 namespace domain {
 
-// Invariant: !sku_.empty() && quantity_ > 0 && unitPriceCents_ >= 0.
+// Invariant: quantity_.value() > 0 && unitPrice_ is valid Money.
 class OrderLine {
 public:
-    OrderLine(std::string sku, std::int64_t quantity, std::int64_t unitPriceCents);
+    OrderLine(Sku sku, Quantity quantity, Money unitPrice);
 
     bool keepsPromise() const;
 
-    const std::string& sku() const { return sku_; }
-    std::int64_t quantity() const { return quantity_; }
-    std::int64_t unitPriceCents() const { return unitPriceCents_; }
-    std::int64_t lineSubtotalCents() const { return quantity_ * unitPriceCents_; }
+    const Sku& sku() const { return sku_; }
+    const Quantity& quantity() const { return quantity_; }
+    const Money& unitPrice() const { return unitPrice_; }
+    Money lineSubtotal() const { return unitPrice_.multiply(quantity_.value()); }
 
 private:
-    std::string sku_;
-    std::int64_t quantity_;
-    std::int64_t unitPriceCents_;
+    Sku sku_;
+    Quantity quantity_;
+    Money unitPrice_;
 };
 
 // Invariant:
 //   !orderId_.empty() && !customerId_.empty() && priorityScore_ >= 0 && createdAtEpoch_ >= 0 &&
-//   !lines_.empty() (with unique SKUs) &&
+//   !lines_.empty() (unique SKUs, single consistent currency) &&
 //   rawSubtotalCents_ >= 0 && discountCents_ >= 0 && shippingFeeCents_ >= 0 &&
-//   finalTotalCents_ == (rawSubtotalCents_ - discountCents_) + shippingFeeCents_ &&
-//   discountCents_ <= rawSubtotalCents_.
+//   discountCents_ <= rawSubtotalCents_ &&
+//   finalTotalCents_ == (rawSubtotalCents_ - discountCents_) + shippingFeeCents_.
 class Order {
 public:
     Order(std::string orderId,
@@ -50,11 +53,13 @@ public:
     std::int64_t createdAtEpoch() const { return createdAtEpoch_; }
     ports::OrderStatus status() const { return status_; }
     const std::vector<OrderLine>& lines() const { return lines_; }
+    const std::string& currency() const { return currency_; }
 
     std::int64_t rawSubtotalCents() const { return rawSubtotalCents_; }
     std::int64_t discountCents() const { return discountCents_; }
     std::int64_t shippingFeeCents() const { return shippingFeeCents_; }
     std::int64_t finalTotalCents() const { return finalTotalCents_; }
+    Money finalTotalMoney() const { return Money(finalTotalCents_, currency_); }
     int totalItemCount() const;
 
     bool isTerminal() const;
@@ -76,7 +81,7 @@ public:
     void markReturnedFromShipping();
 
 private:
-    bool hasUniqueLineSkus() const;
+    bool hasValidConsistentLines() const;
     std::int64_t computeRawSubtotal() const;
 
     std::string orderId_;
@@ -85,6 +90,7 @@ private:
     std::int64_t createdAtEpoch_;
     ports::OrderStatus status_;
     std::vector<OrderLine> lines_;
+    std::string currency_;
     std::int64_t rawSubtotalCents_;
     std::int64_t discountCents_;
     std::int64_t shippingFeeCents_;

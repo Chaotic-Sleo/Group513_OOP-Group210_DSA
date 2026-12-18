@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <string>
 
+#include "domain/Quantity.hpp"
+#include "domain/Sku.hpp"
 #include "domain/ports/IAuditLogger.hpp"
 #include "domain/ports/IClock.hpp"
 
@@ -20,15 +22,15 @@ enum class ReservationState {
 // Non-copyable and non-movable because each hold belongs to a single reservation token
 // tracked on the timeline and logged via non-owning IAuditLogger* + IClock*.
 // Invariant:
-//   !reservationId_.empty() && !orderId_.empty() && !sku_.empty() &&
-//   quantity_ > 0 && createdAtEpoch_ >= 0 && expiresAtEpoch_ >= createdAtEpoch_ &&
+//   !reservationId_.empty() && !orderId_.empty() && !sku_.value().empty() &&
+//   !quantity_.isZero() && createdAtEpoch_ >= 0 && expiresAtEpoch_ >= createdAtEpoch_ &&
 //   clock_ != nullptr && auditLogger_ != nullptr.
 class StockReservation {
 public:
     StockReservation(std::string reservationId,
                      std::string orderId,
-                     std::string sku,
-                     std::int64_t quantity,
+                     Sku sku,
+                     Quantity quantity,
                      std::int64_t createdAtEpoch,
                      std::int64_t expiresAtEpoch,
                      const ports::IClock& clock,
@@ -45,8 +47,8 @@ public:
 
     const std::string& reservationId() const { return reservationId_; }
     const std::string& orderId() const { return orderId_; }
-    const std::string& sku() const { return sku_; }
-    std::int64_t quantity() const { return quantity_; }
+    const Sku& sku() const { return sku_; }
+    const Quantity& quantity() const { return quantity_; }
     std::int64_t createdAtEpoch() const { return createdAtEpoch_; }
     std::int64_t expiresAtEpoch() const { return expiresAtEpoch_; }
     ReservationState state() const { return state_; }
@@ -66,8 +68,8 @@ private:
 
     std::string reservationId_;
     std::string orderId_;
-    std::string sku_;
-    std::int64_t quantity_;
+    Sku sku_;
+    Quantity quantity_;
     std::int64_t createdAtEpoch_;
     std::int64_t expiresAtEpoch_;
     ReservationState state_;

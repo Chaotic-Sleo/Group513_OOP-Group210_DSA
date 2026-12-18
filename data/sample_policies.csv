@@ -1,0 +1,6 @@
+policy_id,type,param_name,param_value,extra_value
+PROMO-10PCT,percentage_discount,percent,10,
+PROMO-50K,fixed_discount,amount,50000,300000
+PROMO-BULK5,bulk_tier_discount,min_items,5,15
+SHIP-STD,flat_shipping,fee,30000,
+SHIP-FREE500K,free_shipping_threshold,base_fee,35000,500000

@@ -14,7 +14,7 @@ enum class OrderStatus {
     Shipped,
     Delivered,
     Cancelled,
-    Expired  // [Hao integration]: Reservation hold TTL expired before payment confirmation (MC2).
+    Expired  // [Hao integration]: Hold TTL expired before payment confirmation (MC2).
 };
 
 inline std::string orderStatusToString(OrderStatus status) {
@@ -31,7 +31,7 @@ inline std::string orderStatusToString(OrderStatus status) {
             return "Delivered";
         case OrderStatus::Cancelled:
             return "Cancelled";
-        case OrderStatus::Expired:
+        case OrderStatus::Expired:  // [Hao integration]: String mapping for Expired status.
             return "Expired";
     }
     return "Unknown";
@@ -42,7 +42,7 @@ inline bool isImportantOrderStatus(OrderStatus status) {
            status == OrderStatus::Shipped ||
            status == OrderStatus::Delivered ||
            status == OrderStatus::Cancelled ||
-           status == OrderStatus::Expired;
+           status == OrderStatus::Expired;  // [Hao integration]: Notify listeners on hold expiry.
 }
 
 // Invariant: !orderId_.empty() && oldStatus_ != newStatus_.
@@ -73,10 +73,9 @@ private:
     OrderStatus newStatus_;
 };
 
+// Free-function operators: reuse public getters without needing friend.
 inline bool operator==(const OrderEvent& lhs, const OrderEvent& rhs) {
-    return lhs.orderId() == rhs.orderId() &&
-           lhs.oldStatus() == rhs.oldStatus() &&
-           lhs.newStatus() == rhs.newStatus();
+    return lhs.orderId() == rhs.orderId() && lhs.oldStatus() == rhs.oldStatus() && lhs.newStatus() == rhs.newStatus();
 }
 
 inline bool operator!=(const OrderEvent& lhs, const OrderEvent& rhs) {

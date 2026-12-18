@@ -1,57 +1,124 @@
+#include <filesystem>
 #include <iostream>
 #include <memory>
 #include <string>
+#include <vector>
 
+#include "domain/Inventory.hpp"
+#include "domain/Money.hpp"
+#include "domain/Observers.hpp"
 #include "domain/Order.hpp"
 #include "domain/OrderService.hpp"
+#include "domain/PolicyFactory.hpp"
+#include "domain/Product.hpp"
+#include "domain/Quantity.hpp"
+#include "domain/Sku.hpp"
 #include "domain/UndoCommand.hpp"
-#include "domain/ports/IAuditLogger.hpp"
-#include "domain/ports/IClock.hpp"
-#include "domain/ports/IInventoryPort.hpp"
-#include "domain/ports/IOrderEventListener.hpp"
-#include "domain/ports/IPricingPolicy.hpp"
+#include "domain/ports/INotifier.hpp"
+#include "dsa/CircularBuffer.hpp"
+#include "dsa/Trie.hpp"
 #include "dsa/adapters/DualStackCommandHistory.hpp"
+#include "dsa/adapters/HashSkuFrequencyCounter.hpp"
 #include "dsa/adapters/OrderDispatchHeapAdapter.hpp"
+#include "dsa/adapters/ProductHashIndex.hpp"
+#include "infrastructure/FileAuditLogger.hpp"
+#include "infrastructure/SystemClock.hpp"
 
-// Lightweight inline adapters for standalone Composition Root demonstration (feat/hao_pre).
-#include "../tests/fakes/HaoStandaloneFakes.hpp"
+namespace {
+
+class ConsoleNotifier final : public domain::ports::INotifier {
+public:
+    void send(const std::string& recipient, const std::string& message) override {
+        std::cout << "  [Notify -> " << recipient << "] " << message << "\n";
+    }
+};
+
+}  // namespace
 
 int main() {
-    tests::fakes::FakeClock clock(1700000000);
-    tests::fakes::SpyAuditLogger audit;
-    tests::fakes::SpyOrderListener listener;
-    tests::fakes::FakeInventory inventory;
-    inventory.seedItem("LAPTOP-01", 15000000, 10);
-    inventory.seedItem("MOUSE-02", 450000, 25);
+    std::cout << "=== Unified E-Commerce Inventory & Order Engine (OOP + DSA Capstone) ===\n";
 
-    tests::fakes::FlatDiscountPromoPolicy promo("VIP-500K", 500000);
-    tests::fakes::FlatShippingPolicy ship("STD-30K", 30000);
+    std::error_code fsErr;
+    std::filesystem::create_directories("artifacts/logs", fsErr);
 
+    // 1. Infrastructure & Policies (Dat: SystemClock, FileAuditLogger RAII, PolicyFactory, CircularBuffer)
+    infrastructure::SystemClock clock;
+    infrastructure::FileAuditLogger auditLogger("artifacts/logs/ecommerce_app_audit.log");
+    domain::PolicyFactory policyFactory;
+    auto promoPolicy = policyFactory.createFromLine("PROMO-10,percentage_discount,percent,10,");
+    auto shippingPolicy = policyFactory.createFromLine(
+        "SHIP-THRESHOLD,free_shipping_threshold,base_fee,30000,10000000");
+    dsa::CircularBuffer<std::string> stockMovementWindow(8);
+
+    // 2. Inventory & Hash Indexing (Duoc: Inventory + ProductHashIndex + HashSkuFrequencyCounter)
+    domain::Inventory inventory(std::make_unique<dsa::adapters::ProductHashIndex>(32));
+    dsa::adapters::HashSkuFrequencyCounter dedupCounter;
+    const auto batchReport = inventory.importBatch(
+        {
+            {"LAPTOP-PRO16", "Laptop Pro 16\"", 25000000, "VND", 6},
+            {"LAPTOP-AIR14", "Laptop Air 14\"", 18000000, "VND", 10},
+            {"MOUSE-MX3", "Wireless Mouse MX3", 2200000, "VND", 20},
+            {"LAPTOP-PRO16", "Duplicate SKU", 25000000, "VND", 2},
+        },
+        dedupCounter);
+
+    // 3. Prefix Search & Observers (Long: Trie Top-K + EventDispatcher + Observers)
+    dsa::Trie skuTrie;
+    skuTrie.insert("LAPTOP-PRO16");
+    skuTrie.insert("LAPTOP-AIR14");
+    skuTrie.insert("MOUSE-MX3");
+
+    ConsoleNotifier consoleNotifier;
+    domain::LowStockAlertObserver lowStockObserver(consoleNotifier, "PROCUREMENT", 5);
+    domain::OrderLogObserver orderObserver(consoleNotifier, "DISPATCH-OPS", true);
+    domain::EventDispatcher eventDispatcher;
+    eventDispatcher.addInventoryObserver(lowStockObserver);
+    eventDispatcher.addOrderListener(orderObserver);
+
+    // 4. Order Lifecycle, Priority Dispatch & Admin Undo/Redo (Hao: OrderService + IndexedHeap + DualStack)
     dsa::adapters::OrderDispatchHeapAdapter dispatchIndex;
-    dsa::adapters::DualStackCommandHistory history;
-    domain::OrderService orderService(inventory, dispatchIndex, clock, audit, &listener, 900);
+    dsa::adapters::DualStackCommandHistory adminHistory;
+    domain::OrderService orderService(inventory, dispatchIndex, clock, auditLogger, &orderObserver, 900);
 
-    // 1. Admin command via SR1 DualStack history
-    history.executeAndPush(std::make_unique<domain::StockIntakeCommand>(inventory, "LAPTOP-01", 5));
+    // SR1: Admin restocks LAPTOP-PRO16 (+2) via DualStack Undo/Redo history
+    adminHistory.executeAndPush(
+        std::make_unique<domain::StockIntakeCommand>(inventory, domain::Sku("LAPTOP-PRO16"), domain::Quantity(2)));
+    stockMovementWindow.pushOverwrite("RESTOCK LAPTOP-PRO16 +2");
 
-    // 2. Customer creates Draft order (atomic hold + separate promo/shipping)
-    const domain::Order& order = orderService.createDraftOrder(
-        "ORD-1001", "CUST-VIP", 10, {{"LAPTOP-01", 2}, {"MOUSE-02", 1}}, &promo, &ship);
+    // MC2 + MC3 + MC2a: Create 2 Draft orders, confirm payment, update priority in IndexedHeap, dispatch & ship
+    const domain::Order& ordA = orderService.createDraftOrder(
+        "ORD-1001", "CUST-ALPHA", 5, {{"LAPTOP-PRO16", 3}}, promoPolicy.get(), shippingPolicy.get());
+    orderService.createDraftOrder(
+        "ORD-1002", "CUST-BETA", 9, {{"MOUSE-MX3", 2}}, promoPolicy.get(), shippingPolicy.get());
 
-    // 3. Payment confirmation before 15-min TTL -> enqueue into IndexedHeap (MC2a)
     orderService.confirmPayment("ORD-1001");
-    orderService.updateOrderPriority("ORD-1001", 20);
-    const std::string nextDispatch = orderService.dispatchNextOrder();
+    orderService.confirmPayment("ORD-1002");
+    orderService.updateOrderPriority("ORD-1001", 20);  // Escalate ORD-1001 above ORD-1002
 
-    orderService.packOrder(nextDispatch);
-    orderService.shipOrder(nextDispatch);
-    orderService.deliverOrder(nextDispatch);
+    const std::string urgentOrderId = orderService.dispatchNextOrder();
+    orderService.packOrder(urgentOrderId);
+    orderService.shipOrder(urgentOrderId);
+    stockMovementWindow.pushOverwrite("SHIP " + urgentOrderId);
 
-    std::cout << "[Hao Standalone Demo]\n"
-              << "  Dispatched Order : " << nextDispatch << "\n"
-              << "  Final Total (VND): " << order.finalTotalCents() << "\n"
-              << "  LAPTOP-01 Stock  : " << inventory.availableStock("LAPTOP-01") << "\n"
-              << "  Audit Entries    : " << audit.entries().size() << "\n"
-              << "  Order Events     : " << listener.events().size() << "\n";
+    const auto& laptopAfterShip = inventory.requireProduct(domain::Sku("LAPTOP-PRO16"));
+    if (laptopAfterShip.availableStock().value() <= lowStockObserver.threshold()) {
+        eventDispatcher.notifyLowStock(domain::ports::LowStockEvent(
+            laptopAfterShip.sku().value(),
+            static_cast<int>(laptopAfterShip.availableStock().value()),
+            lowStockObserver.threshold()));
+    }
+    orderService.deliverOrder(urgentOrderId);
+
+    const auto suggestions = skuTrie.suggestTopK("LAP", 5);
+    std::cout << "[Summary]\n"
+              << "  Batch Accepted / Duplicates : " << batchReport.acceptedCount << " / " << batchReport.duplicateCount << "\n"
+              << "  Trie Prefix 'LAP' Matches   : " << suggestions.size() << "\n"
+              << "  Dispatched First (MC2a Heap): " << urgentOrderId << " (Total: " << ordA.finalTotalCents() << " VND)\n"
+              << "  LAPTOP-PRO16 Available/Phys : " << laptopAfterShip.availableStock().value()
+              << " / " << laptopAfterShip.physicalStock().value() << "\n"
+              << "  Recent Movements Window     : " << stockMovementWindow.size() << "\n"
+              << "  Admin Undo Stack Depth      : " << adminHistory.undoCount() << "\n";
+
+    auditLogger.flush();
     return 0;
 }

@@ -1,0 +1,42 @@
+{
+  "benchmark": "MC1_HashTable_vs_LinearScan_and_SR2_BatchDedup",
+  "seed": 42,
+  "scales": [
+    {
+      "record_count": 10000,
+      "query_count": 5000,
+      "hash_bulk_load_ms": 3.4851,
+      "hash_lookup_ms": 0.4608,
+      "linear_lookup_ms": 98.4721,
+      "speedup_factor": 213.7134,
+      "sr2_batch_dedup_ms": 8.4270,
+      "hash_capacity": 32768,
+      "hash_load_factor": 0.3052,
+      "checksum": 1236924500
+    },
+    {
+      "record_count": 50000,
+      "query_count": 5000,
+      "hash_bulk_load_ms": 31.3177,
+      "hash_lookup_ms": 0.9679,
+      "linear_lookup_ms": 756.1239,
+      "speedup_factor": 781.1859,
+      "sr2_batch_dedup_ms": 107.0702,
+      "hash_capacity": 131072,
+      "hash_load_factor": 0.3815,
+      "checksum": 1242326500
+    },
+    {
+      "record_count": 100000,
+      "query_count": 5000,
+      "hash_bulk_load_ms": 42.9855,
+      "hash_lookup_ms": 0.6686,
+      "linear_lookup_ms": 2825.4224,
+      "speedup_factor": 4225.9986,
+      "sr2_batch_dedup_ms": 231.7956,
+      "hash_capacity": 262144,
+      "hash_load_factor": 0.3815,
+      "checksum": 1285066500
+    }
+  ]
+}

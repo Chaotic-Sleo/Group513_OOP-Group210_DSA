@@ -1,6 +1,6 @@
 # D5_draft_hao — Bằng chứng Kiểm thử & Nhật ký Debug OOP (Hào)
 
-> **Nhánh kiểm chứng:** `feat/hao_pre` · **Compiler:** `g++ 15.2.0` (`-std=c++17 -Wall -Wextra -Wpedantic -Wshadow -Werror`) · **Trạng thái Domain Guard:** `0 violations`.
+> **Nhánh kiểm chứng:** `feat/hao-sr1` (tích hợp Được + Long + Đạt + Hào) · **Compiler:** `g++ 15.2.0` (`-std=c++17 -Wall -Wextra -Wpedantic -Wshadow -Werror`) · **Trạng thái Domain Guard:** `0 violations`.
 
 ---
 
@@ -8,10 +8,10 @@
 
 | Test Target | Phạm vi kiểm chứng | Lệnh chạy | Kết quả |
 | :--- | :--- | :--- | :--- |
-| `test_lifecycle_mc2` | Tách Promo/Shipping, atomic rollback 2 pha, TTL 900s (`FakeClock`), `sweepExpiredReservations`, trừ vật lý khi `Shipped`, hoàn tồn giao lỗi, `StockReservation` chống double-release + log `DESTROYED`, `SR1` Undo/Redo từ chối an toàn | `ctest --preset win-dev --output-on-failure` | **PASSED** (`1.02 sec`, exit `0`) |
-| `core_smoke_tests` | Smoke assertions nền tảng | `ctest --preset win-dev --output-on-failure` | **PASSED** (`1.03 sec`, exit `0`) |
+| **Toàn bộ CTest (12/12 targets)** | Hợp nhất `Được (3) + Long (2) + Đạt (3) + Hào (3) + Core Smoke (1)` | `ctest --preset win-dev --output-on-failure` | **100% PASSED (12/12)** (`2.67 sec`, exit `0`) |
+| `test_lifecycle_mc2` | Tách Promo/Shipping qua `PolicyFactory`, atomic rollback trên `Inventory` + `ProductHashIndex`, TTL 900s (`FakeClock`), `sweepExpiredReservations` phát sự kiện tới `OrderLogObserver`, trừ vật lý khi `Shipped`, hoàn tồn giao lỗi, `StockReservation` chống double-release + log `DESTROYED` qua `SpyLogger`, `SR1` Undo/Redo từ chối an toàn | `ctest --preset win-dev --output-on-failure` | **PASSED** (`1.02 sec`, exit `0`) |
 | `domain_boundary_guard` | Quét `<iostream>`, `<fstream>`, `<chrono>`, `<random>`, `dynamic_cast`, `new`/`delete` trong `src/domain/` | `python .agents/hooks/domain_boundary_guard.py --scan-all` | **0 violations** (exit `0`) |
-| Demo End-to-End | Luồng đặt đơn + giữ chỗ + thanh toán + nâng ưu tiên + điều phối + xuất kho + giao thành công | `.\build\win-dev\ecommerce_app.exe` | **PASSED** (`Final Total: 29980000`, `LAPTOP-01 Stock: 13`, `Audit Entries: 11`, `Order Events: 4`) |
+| Demo End-to-End 4 thành viên | Chạy Composition Root hợp nhất `Inventory` + `OrderService` + `IndexedHeap` + `DualStack` + `Trie` + `CircularBuffer` + `FileAuditLogger` + `EventDispatcher` | `.\build\win-dev\ecommerce_app.exe` | **PASSED** (`ORD-1001`, `Total: 67500000 VND`, `Available/Phys: 5/5`, exit `0`) |
 
 > **Lưu ý về ASan/UBSan:** Bộ compiler MSYS2 Windows (`g++ 15.2.0`) không kèm sẵn thư viện runtime `libasan`/`libubsan`. Kiểm thử `-fsanitize=address,undefined` theo preset `oop-sanitize` được thực thi trên GitHub Actions CI (`ubuntu-latest`) / môi trường Ubuntu ngay sau khi push nhánh.
 

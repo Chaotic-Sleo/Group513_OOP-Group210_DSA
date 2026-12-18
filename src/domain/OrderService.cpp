@@ -6,7 +6,7 @@
 
 namespace domain {
 
-OrderService::OrderService(ports::IInventoryPort& inventory,
+OrderService::OrderService(Inventory& inventory,
                            ports::IOrderDispatchIndex& dispatchIndex,
                            const ports::IClock& clock,
                            ports::IAuditLogger& auditLogger,
@@ -55,26 +55,25 @@ const Order& OrderService::createDraftOrder(const std::string& orderId,
         throw std::invalid_argument("Order must contain at least one item");
     }
 
-    // Pass 1: Validate all requested items, uniqueness, and stock availability before mutating inventory.
+    // Pass 1: Normalize SKUs & validate stock availability across all items before reserving.
     std::vector<OrderLine> lines;
     lines.reserve(items.size());
     for (std::size_t i = 0; i < items.size(); ++i) {
-        if (items[i].sku.empty() || items[i].quantity <= 0) {
-            throw std::invalid_argument("Invalid SKU or non-positive quantity in order request");
+        Sku sku(items[i].rawSku);
+        Quantity qty(items[i].quantity);
+        if (qty.isZero()) {
+            throw std::invalid_argument("Order line quantity must be positive");
         }
-        for (std::size_t j = i + 1; j < items.size(); ++j) {
-            if (items[i].sku == items[j].sku) {
-                throw std::invalid_argument("Duplicate SKU in order request: " + items[i].sku);
+        for (const auto& existingLine : lines) {
+            if (existingLine.sku() == sku) {
+                throw std::invalid_argument("Duplicate SKU in order request: " + sku.value());
             }
         }
-        if (!inventory_.exists(items[i].sku)) {
-            throw std::out_of_range("Requested SKU does not exist: " + items[i].sku);
+        const Product& product = inventory_.requireProduct(sku);
+        if (product.availableStock() < qty) {
+            throw std::logic_error("Insufficient available stock for SKU: " + sku.value());
         }
-        if (inventory_.availableStock(items[i].sku) < items[i].quantity) {
-            throw std::logic_error("Insufficient available stock for SKU: " + items[i].sku);
-        }
-        const std::int64_t unitPrice = inventory_.unitPriceCents(items[i].sku);
-        lines.emplace_back(items[i].sku, items[i].quantity, unitPrice);
+        lines.emplace_back(std::move(sku), qty, product.unitPrice());
     }
 
     const std::int64_t nowEpoch = clock_.nowEpochSeconds();
@@ -86,8 +85,8 @@ const Order& OrderService::createDraftOrder(const std::string& orderId,
     auto order = std::make_unique<Order>(orderId, customerId, priorityScore, nowEpoch, std::move(lines));
     order->recalculateTotals(promoPolicy, shippingPolicy);
 
-    // Pass 2: Atomically reserve inventory and issue unique StockReservations; rollback on failure.
-    std::vector<std::pair<std::string, std::int64_t>> reservedSoFar;
+    // Pass 2: Atomically reserve on Inventory + construct StockReservations with rollback on failure.
+    std::vector<std::pair<Sku, Quantity>> reservedSoFar;
     std::vector<std::unique_ptr<StockReservation>> createdReservations;
     try {
         for (const auto& line : order->lines()) {
@@ -106,9 +105,9 @@ const Order& OrderService::createDraftOrder(const std::string& orderId,
                 auditLogger_));
         }
     } catch (...) {
-        for (const auto& pair : reservedSoFar) {
+        for (const auto& held : reservedSoFar) {
             try {
-                inventory_.releaseReservation(pair.first, pair.second);
+                inventory_.releaseReservation(held.first, held.second);
             } catch (...) {
             }
         }

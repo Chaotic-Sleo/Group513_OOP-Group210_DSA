@@ -8,8 +8,8 @@ namespace domain {
 
 StockReservation::StockReservation(std::string reservationId,
                                    std::string orderId,
-                                   std::string sku,
-                                   std::int64_t quantity,
+                                   Sku sku,
+                                   Quantity quantity,
                                    std::int64_t createdAtEpoch,
                                    std::int64_t expiresAtEpoch,
                                    const ports::IClock& clock,
@@ -29,10 +29,7 @@ StockReservation::StockReservation(std::string reservationId,
     if (orderId_.empty()) {
         throw std::invalid_argument("Reservation orderId cannot be empty");
     }
-    if (sku_.empty()) {
-        throw std::invalid_argument("Reservation SKU cannot be empty");
-    }
-    if (quantity_ <= 0) {
+    if (quantity_.isZero()) {
         throw std::invalid_argument("Reservation quantity must be positive");
     }
     if (createdAtEpoch_ < 0 || expiresAtEpoch_ < createdAtEpoch_) {
@@ -41,7 +38,7 @@ StockReservation::StockReservation(std::string reservationId,
     assert(keepsPromise());
     logLifecycleEvent(
         "RESERVATION_CREATED",
-        "order=" + orderId_ + ",sku=" + sku_ + ",qty=" + std::to_string(quantity_));
+        "order=" + orderId_ + ",sku=" + sku_.value() + ",qty=" + std::to_string(quantity_.value()));
 }
 
 StockReservation::~StockReservation() {
@@ -56,7 +53,7 @@ StockReservation::~StockReservation() {
         }
         logLifecycleEvent(
             "RESERVATION_DESTROYED",
-            "order=" + orderId_ + ",sku=" + sku_ + ",state=" + finalStateStr);
+            "order=" + orderId_ + ",sku=" + sku_.value() + ",state=" + finalStateStr);
     } catch (...) {
         // Destructors must never throw exceptions.
     }
@@ -65,8 +62,8 @@ StockReservation::~StockReservation() {
 bool StockReservation::keepsPromise() const {
     return !reservationId_.empty() &&
            !orderId_.empty() &&
-           !sku_.empty() &&
-           quantity_ > 0 &&
+           !sku_.value().empty() &&
+           !quantity_.isZero() &&
            createdAtEpoch_ >= 0 &&
            expiresAtEpoch_ >= createdAtEpoch_ &&
            clock_ != nullptr &&
@@ -80,7 +77,7 @@ void StockReservation::commit() {
     state_ = ReservationState::Committed;
     logLifecycleEvent(
         "RESERVATION_COMMITTED",
-        "order=" + orderId_ + ",sku=" + sku_ + ",qty=" + std::to_string(quantity_));
+        "order=" + orderId_ + ",sku=" + sku_.value() + ",qty=" + std::to_string(quantity_.value()));
     assert(keepsPromise());
 }
 
@@ -91,7 +88,7 @@ void StockReservation::release() {
     state_ = ReservationState::Released;
     logLifecycleEvent(
         "RESERVATION_RELEASED",
-        "order=" + orderId_ + ",sku=" + sku_ + ",qty=" + std::to_string(quantity_));
+        "order=" + orderId_ + ",sku=" + sku_.value() + ",qty=" + std::to_string(quantity_.value()));
     assert(keepsPromise());
 }
 
@@ -102,7 +99,7 @@ void StockReservation::expire() {
     state_ = ReservationState::Expired;
     logLifecycleEvent(
         "RESERVATION_EXPIRED",
-        "order=" + orderId_ + ",sku=" + sku_ + ",qty=" + std::to_string(quantity_));
+        "order=" + orderId_ + ",sku=" + sku_.value() + ",qty=" + std::to_string(quantity_.value()));
     assert(keepsPromise());
 }
 
