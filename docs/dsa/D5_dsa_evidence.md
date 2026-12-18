@@ -11,8 +11,8 @@
 | :--- | :--- | :--- | :--- |
 | **`dsa::Trie` (Long — SR4)** | `test_trie_ro5` | **1,594/1,594 PASS** ([D5_draft_long_sr4.md](D5_draft_long_sr4.md)) | Đủ 5 hàm + `passCount` + Ubuntu ASan/UBSan 0 leak |
 | **`dsa::CircularBuffer<T>` (Đạt — SR5)** | `test_circular_buffer_ro5` | **10,204/10,204 PASS** (`-Wall -Wextra -Wpedantic -Wshadow -Werror`) | Đủ 5 hàm + bộ đếm `StockMovement::liveInstances == 0` + đã nối CI Ubuntu `oop-sanitize` |
-| **`dsa::HashTable<K, V>` (Được — MC1/SR2)** | `test_hashtable_ro5` | *(Chờ merge `feat/duoc-core-sr2`)* | *(Cập nhật sau khi merge)* |
-| **`dsa::IndexedHeap` & `DualStack` (Hào — MC2a/SR1)** | `test_indexed_heap_ro5` | *(Chờ PR của Hào)* | *(Cập nhật sau PR)* |
+| **`dsa::HashTable<K, V>` (Được — MC1/SR2)** | `test_hashtable_ro5`, `test_batch_dedup` | **PASSED** (`100% PASS` trên bản tích hợp `feat/hao-sr1`) | Đủ 5 hàm Rule of Five + batch dedup 10k |
+| **`dsa::IndexedHeap` & `DualStack` (Hào — MC2a/SR1)** | `test_indexed_heap_ro5`, `test_dual_stack_ro5` | **PASSED** (Rule of Five + Self-copy/Self-move + **5,000 phép đối chiếu STL Oracle**) | Đủ 5 hàm + `verifyIntegrity()` + smart tombstone rehash ([D5_draft_hao.md](D5_draft_hao.md)) |
 | **`dsa::MergeSort`, `BinarySearchRange`, `PrefixSum` (Hân — MC2b/SR3)** | `test_sort_range` | *(Chờ PR của Hân)* | *(Cập nhật sau PR)* |
 
 ### Chi tiết ca kiểm thử `test_circular_buffer_ro5.cpp` (10,204 assertions của Đạt)
@@ -46,9 +46,12 @@
   - `N = 50,000`: `Trie = 1.4335 ms` vs `Linear = 122.5722 ms` (**85.51x**)
   - `N = 100,000`: `Trie = 1.4431 ms` vs `Linear = 249.3508 ms` (**172.79x**)
 
-### 2.3 Khu vực tích hợp Benchmark `MC1`, `MC2a`, `MC2b`
-- **MC1 (`HashTable` vs Linear Scan — Được):** *(Sẽ tích hợp từ `artifacts/benchmarks/mc1_results.json` sau khi merge `feat/duoc-core-sr2`)*.
-- **MC2a (`IndexedHeap` updatePriority/pop — Hào):** *(Sẽ tích hợp sau PR của Hào)*.
+### 2.3 Benchmark `MC1` (Được) & `MC2a` (Hào) đã tích hợp (`results.json`)
+- **MC1 (`HashTable` vs Linear Scan — Được):** Đọc từ [mc1_results.json](../../artifacts/benchmarks/mc1_results.json): `10,000`: `0.4608 ms` vs `98.4721 ms` (**213.71x**); `50,000`: `0.9679 ms` vs `756.1239 ms` (**781.19x**); `100,000`: `0.6686 ms` vs `2825.4224 ms` (**4,226.00x**).
+- **MC2a (`IndexedHeap` vs Naive Vector — Hào):** Đọc từ [mc2a_indexed_heap_results.json](../../artifacts/benchmarks/mc2a_indexed_heap_results.json) (`1000 updatePriority + 500 remove + 500 popTop`, `seed=42`):
+  - `N = 10,000`: `0.4725 ms` vs `26.6066 ms` (**56.31x**, checksum MATCH)
+  - `N = 50,000`: `0.9604 ms` vs `133.1292 ms` (**138.62x**, checksum MATCH)
+  - `N = 100,000`: `1.4265 ms` vs `284.1035 ms` (**199.16x**, checksum MATCH)
 - **MC2b (`MergeSort` + `BinarySearchRange` vs Linear Scan — Hân):** *(Sẽ tích hợp sau PR của Hân)*.
 
 ---
@@ -61,5 +64,5 @@
 | **DBG-DSA-02** | **Đạt** | `CircularBuffer<T>` | Nguy cơ nhầm lẫn trạng thái rỗng/đầy và hành vi không xác định nếu người dùng gọi `pushOverwrite()` trên đối tượng vừa bị `std::move`. | Dùng `(head, tail)` dễ nhập nhằng khi `head == tail`; đối tượng sau move có `data_ == nullptr, capacity_ == 0` sẽ chia cho 0 (`% capacity_`) nếu không chặn. | Chuyển sang bộ ba bất biến `(head_, count_, capacity_)` và thêm hàm bảo vệ `ensureAllocated()` ném `std::logic_error` khi `capacity_ == 0` (kiểm chứng trong `testRuleOfFiveLifecycle()`). |
 | **DBG-DSA-03** | **Long** | `Trie` | `passCount` tăng kép khi chèn trùng, nguy cơ rò rỉ node mồ côi khi `remove()`, và bẫy Debug $O(N^2)$ nếu `keepsPromise()` duyệt toàn cây. | Quên check trùng trước khi tăng `passCount`; không tách kiểm tra bất biến $O(1)$ khỏi `verifyIntegrity()`. | Chặn trùng ở đầu `insert()`, cắt nhánh khi `passCount == 0`, tách `keepsPromise()` $O(1)$ ([D5_draft_long_sr4.md](D5_draft_long_sr4.md)). |
 | **DBG-DSA-04** | **Được** | `HashTable<K, V>` | *(Sẽ cập nhật từ nhật ký debug Tombstone / Rehash sau khi merge `feat/duoc-core-sr2`)* | *(Chờ merge)* | *(Chờ merge)* |
-| **DBG-DSA-05** | **Hào** | `IndexedHeap` | *(Sẽ cập nhật nhật ký debug đồng bộ `HashTable ↔ BinaryHeap` sau PR của Hào)* | *(Chờ PR)* | *(Chờ PR)* |
+| **DBG-DSA-05** | **Hào** | `IndexedHeap` | Lỗi desync mất khóa khi gọi `popTopEntry()` (bảng băm báo thiếu khóa `""`) và `-Werror=self-move` trên GCC 15. | `std::move(heap_[0])` chạy trước `findOccupiedSlot(heap_[0].key)` làm chuỗi khóa bị rỗng; self-move trực tiếp vi phạm cảnh báo tĩnh GCC 15. | Tra cứu `topSlot` **trước** khi `std::move(heap_[0])`, thêm `verifyIntegrity()` và dùng helper alias template trong `test_indexed_heap_ro5` / `test_dual_stack_ro5`. |
 | **DBG-DSA-06** | **Hân** | `MergeSort` / `Range` | *(Sẽ cập nhật nhật ký debug biên khoảng đóng/mở sau PR của Hân)* | *(Chờ PR)* | *(Chờ PR)* |

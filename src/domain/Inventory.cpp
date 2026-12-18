@@ -60,6 +60,12 @@ void Inventory::restock(const Sku& sku, Quantity qty) {
     assert(keepsPromise());
 }
 
+// [Hao integration]: Delegates unreserved physical deduction while preserving Inventory invariants.
+void Inventory::deductAvailableStock(const Sku& sku, Quantity qty) {
+    requireMutableProduct(sku).deductAvailableStock(qty);
+    assert(keepsPromise());
+}
+
 void Inventory::reserveStock(const Sku& sku, Quantity qty) {
     requireMutableProduct(sku).reserve(qty);
     assert(keepsPromise());

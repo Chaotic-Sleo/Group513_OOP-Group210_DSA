@@ -98,8 +98,8 @@ Xây dựng hệ thống lõi quản lý tồn kho sản phẩm và xử lý vò
 
 > *(Ghi chú cộng tác: Hào và Hân dùng chung tài khoản GitHub khi đẩy mã nguồn/tài liệu, nhưng mỗi cá nhân chịu trách nhiệm rà soát và ký tên độc lập cho yêu cầu được phân công.)*
 
-- [ ] **Hào** *(Nhóm trưởng — MC2, SR1)*: Đã đối chiếu D1 cá nhân và xác nhận phạm vi.
+- [x] **Hào** *(Nhóm trưởng — MC2, SR1)*: Đã đối chiếu D1 cá nhân và xác nhận phạm vi.
 - [x] **Được** *(Biên tập chính D2 — MC1, SR2)*: Đã tổng hợp và kiểm tra không lộ thuật ngữ thiết kế.
 - [ ] **Hân** *(MC3, SR3)*: Đã đối chiếu phần chính sách đa biến thể, báo cáo và phạm vi dịch Python.
-- [ ] **Long** *(SR4)*: Đã đối chiếu phần gợi ý tiền tố, thông báo ngưỡng và bảng edge cases.
-- [ ] **Đạt** *(SR5)*: Đã đối chiếu phần nhật ký $K$ lượt gần nhất và các phụ thuộc bên ngoài.
+- [x] **Long** *(SR4)*: Đã đối chiếu phần gợi ý tiền tố, thông báo ngưỡng và bảng edge cases.
+- [x] **Đạt** *(SR5)*: Đã đối chiếu phần nhật ký $K$ lượt gần nhất và các phụ thuộc bên ngoài.

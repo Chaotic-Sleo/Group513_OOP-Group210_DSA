@@ -1,18 +1,31 @@
 {
   "project": "E-Commerce Inventory & Order Processing (Unified OOP + DSA Capstone)",
-  "generated_by": "Dat (SR5 Visualization & Benchmark Pack)",
+  "generated_by": "Unified 4-Member Benchmark Pack (Duoc, Hao, Long, Dat)",
   "benchmarks": [
     {
-      "id": "sr5_circular_buffer",
-      "title": "SR5: CircularBuffer<T> O(1) vs Naive Vector Shift O(K)",
-      "owner": "Dat",
-      "source_file": "artifacts/benchmarks/sr5_circular_buffer_results.json",
-      "dsa_label": "dsa::CircularBuffer<T> (ms)",
-      "naive_label": "Naive std::vector::erase(begin) (ms)",
+      "id": "mc1_hashtable",
+      "title": "MC1: HashTable<K,V> O(1) Avg Lookup vs Linear Scan O(N)",
+      "owner": "Duoc",
+      "source_file": "artifacts/benchmarks/mc1_results.json",
+      "dsa_label": "dsa::HashTable<K,V> (ms)",
+      "naive_label": "Linear Scan Lookup (ms)",
       "scales": [
-        { "record_count": 10000, "dsa_ms": 0.1535, "naive_ms": 35.0922, "speedup_factor": 228.6137, "checksum_match": true, "note": "K=500 window" },
-        { "record_count": 50000, "dsa_ms": 1.1465, "naive_ms": 186.3419, "speedup_factor": 162.5311, "checksum_match": true, "note": "K=500 window" },
-        { "record_count": 100000, "dsa_ms": 2.2374, "naive_ms": 375.1263, "speedup_factor": 167.6617, "checksum_match": true, "note": "K=500 window" }
+        { "record_count": 10000, "dsa_ms": 0.4608, "naive_ms": 98.4721, "speedup_factor": 213.7134, "checksum_match": true, "note": "5000 queries, load=0.31" },
+        { "record_count": 50000, "dsa_ms": 0.9679, "naive_ms": 756.1239, "speedup_factor": 781.1859, "checksum_match": true, "note": "5000 queries, load=0.38" },
+        { "record_count": 100000, "dsa_ms": 0.6686, "naive_ms": 2825.4224, "speedup_factor": 4225.9986, "checksum_match": true, "note": "5000 queries, load=0.38" }
+      ]
+    },
+    {
+      "id": "mc2a_indexed_heap",
+      "title": "MC2a: IndexedHeap<K,V> O(log N) Dispatch/Update/Cancel vs Naive Vector O(N)",
+      "owner": "Hao",
+      "source_file": "artifacts/benchmarks/mc2a_indexed_heap_results.json",
+      "dsa_label": "dsa::IndexedHeap<K,V> (ms)",
+      "naive_label": "Naive Vector Scan (ms)",
+      "scales": [
+        { "record_count": 10000, "dsa_ms": 0.4725, "naive_ms": 26.6066, "speedup_factor": 56.3103, "checksum_match": true, "note": "1000 upd + 500 del + 500 pop" },
+        { "record_count": 50000, "dsa_ms": 0.9604, "naive_ms": 133.1292, "speedup_factor": 138.6185, "checksum_match": true, "note": "1000 upd + 500 del + 500 pop" },
+        { "record_count": 100000, "dsa_ms": 1.4265, "naive_ms": 284.1035, "speedup_factor": 199.1612, "checksum_match": true, "note": "1000 upd + 500 del + 500 pop" }
       ]
     },
     {
@@ -26,6 +39,19 @@
         { "record_count": 10000, "dsa_ms": 0.7712, "naive_ms": 27.7744, "speedup_factor": 36.0145, "checksum_match": true, "note": "1000 queries, K=10" },
         { "record_count": 50000, "dsa_ms": 1.4335, "naive_ms": 122.5722, "speedup_factor": 85.5055, "checksum_match": true, "note": "1000 queries, K=10" },
         { "record_count": 100000, "dsa_ms": 1.4431, "naive_ms": 249.3508, "speedup_factor": 172.7883, "checksum_match": true, "note": "1000 queries, K=10" }
+      ]
+    },
+    {
+      "id": "sr5_circular_buffer",
+      "title": "SR5: CircularBuffer<T> O(1) vs Naive Vector Shift O(K)",
+      "owner": "Dat",
+      "source_file": "artifacts/benchmarks/sr5_circular_buffer_results.json",
+      "dsa_label": "dsa::CircularBuffer<T> (ms)",
+      "naive_label": "Naive std::vector::erase(begin) (ms)",
+      "scales": [
+        { "record_count": 10000, "dsa_ms": 0.1535, "naive_ms": 35.0922, "speedup_factor": 228.6137, "checksum_match": true, "note": "K=500 window" },
+        { "record_count": 50000, "dsa_ms": 1.1465, "naive_ms": 186.3419, "speedup_factor": 162.5311, "checksum_match": true, "note": "K=500 window" },
+        { "record_count": 100000, "dsa_ms": 2.2374, "naive_ms": 375.1263, "speedup_factor": 167.6617, "checksum_match": true, "note": "K=500 window" }
       ]
     }
   ]

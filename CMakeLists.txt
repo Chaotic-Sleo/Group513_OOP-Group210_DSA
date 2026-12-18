@@ -35,6 +35,10 @@ add_library(domain_core STATIC
     src/domain/Inventory.cpp
     src/domain/Observers.cpp
     src/domain/PolicyFactory.cpp
+    src/domain/Order.cpp
+    src/domain/StockReservation.cpp
+    src/domain/OrderService.cpp
+    src/domain/UndoCommand.cpp
 )
 target_include_directories(domain_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(domain_core PRIVATE project_warnings)
@@ -78,6 +82,7 @@ target_link_libraries(ecommerce_tests PRIVATE
 )
 add_test(NAME core_smoke_tests COMMAND ecommerce_tests)
 
+# --- Duoc (MC1 / SR2) ---
 add_executable(test_inventory_invariants
     tests/oop/test_inventory_invariants.cpp
 )
@@ -108,6 +113,7 @@ target_link_libraries(test_batch_dedup PRIVATE
 )
 add_test(NAME test_batch_dedup COMMAND test_batch_dedup)
 
+# --- Long (SR4) ---
 add_executable(test_observers
     tests/oop/test_observers.cpp
 )
@@ -127,6 +133,7 @@ target_link_libraries(test_trie_ro5 PRIVATE
 )
 add_test(NAME test_trie_ro5 COMMAND test_trie_ro5)
 
+# --- Dat (SR5 / MC2 RAII & Fakes) ---
 add_executable(test_raii_storage
     tests/oop/test_raii_storage.cpp
 )
@@ -157,7 +164,37 @@ target_link_libraries(test_circular_buffer_ro5 PRIVATE
 )
 add_test(NAME test_circular_buffer_ro5 COMMAND test_circular_buffer_ro5)
 
-# Performance benchmark runner (10k vs 100k+ records)
+# --- Hao (MC2 / MC2a / SR1) ---
+add_executable(test_lifecycle_mc2
+    tests/oop/test_lifecycle_mc2.cpp
+)
+target_include_directories(test_lifecycle_mc2 PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/tests")
+target_link_libraries(test_lifecycle_mc2 PRIVATE
+    project_warnings
+    domain_core
+    dsa_core
+)
+add_test(NAME test_lifecycle_mc2 COMMAND test_lifecycle_mc2)
+
+add_executable(test_dual_stack_ro5
+    tests/dsa/test_dual_stack_ro5.cpp
+)
+target_link_libraries(test_dual_stack_ro5 PRIVATE
+    project_warnings
+    dsa_core
+)
+add_test(NAME test_dual_stack_ro5 COMMAND test_dual_stack_ro5)
+
+add_executable(test_indexed_heap_ro5
+    tests/dsa/test_indexed_heap_ro5.cpp
+)
+target_link_libraries(test_indexed_heap_ro5 PRIVATE
+    project_warnings
+    dsa_core
+)
+add_test(NAME test_indexed_heap_ro5 COMMAND test_indexed_heap_ro5)
+
+# Performance benchmark runners (10k vs 50k vs 100k+ records)
 add_executable(ecommerce_bench
     benchmarks/bench_main.cpp
 )
@@ -196,4 +233,13 @@ target_link_libraries(bench_circular_buffer PRIVATE
     domain_core
     dsa_core
     infrastructure_layer
+)
+
+add_executable(bench_heap
+    benchmarks/bench_heap.cpp
+)
+target_link_libraries(bench_heap PRIVATE
+    project_warnings
+    domain_core
+    dsa_core
 )

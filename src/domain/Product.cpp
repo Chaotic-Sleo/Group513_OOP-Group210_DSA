@@ -75,6 +75,18 @@ void Product::restock(Quantity qty) {
     assert(keepsPromise());
 }
 
+// [Hao integration]: Deducts unreserved physical stock safely for SR1 StockIntakeCommand::undo().
+void Product::deductAvailableStock(Quantity qty) {
+    if (qty.isZero()) {
+        throw std::invalid_argument("Deduct quantity must be positive");
+    }
+    if (qty > availableStock()) {
+        throw std::runtime_error("Insufficient available stock to deduct");
+    }
+    physicalStock_ = physicalStock_ - qty;
+    assert(keepsPromise());
+}
+
 void Product::reserve(Quantity qty) {
     if (qty.isZero()) {
         throw std::invalid_argument("Reserve quantity must be positive");

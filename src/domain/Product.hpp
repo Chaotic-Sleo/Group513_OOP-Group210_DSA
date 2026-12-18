@@ -22,6 +22,7 @@ public:
     Quantity availableStock() const;
 
     void restock(Quantity qty);
+    void deductAvailableStock(Quantity qty);  // [Hao integration]: Safe unreserved deduction for SR1 Undo.
     void reserve(Quantity qty);
     void releaseReservation(Quantity qty);
     void commitReservation(Quantity qty);

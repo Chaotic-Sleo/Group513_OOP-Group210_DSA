@@ -46,6 +46,7 @@ public:
 
     void removeProduct(const Sku& sku);
     void restock(const Sku& sku, Quantity qty);
+    void deductAvailableStock(const Sku& sku, Quantity qty);  // [Hao integration]: Unreserved stock rollback for SR1 Undo.
     void reserveStock(const Sku& sku, Quantity qty);
     void releaseReservation(const Sku& sku, Quantity qty);
     void commitReservation(const Sku& sku, Quantity qty);

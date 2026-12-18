@@ -13,8 +13,8 @@
 | **SR5 / MC2 — RAII Storage & PolicyFactory (`Đạt`)** | `test_raii_storage` (`CsvStorage`, `FileAuditLogger`, `PolicyFactory`) | `-std=c++17 -Wall -Wextra -Wpedantic -Wshadow -Werror` | **75/75 assertions PASS**, 0 errors, 0 warnings | Hoàn tất (Win) / Chờ CI Ubuntu |
 | **SR5 / MC2 — Fakes & 15m Expiry (`Đạt`)** | `test_reservation_expiry_fake` (`FakeClock`, `InMemoryStorage`, `SpyLogger`) | `-std=c++17 -Wall -Wextra -Wpedantic -Wshadow -Werror` | **42/42 assertions PASS**, 0 errors, 0 warnings | Hoàn tất (Win) / Chờ CI Ubuntu |
 | **Kiểm tra Ranh giới Domain Core** | `.agents/hooks/domain_boundary_guard.py --scan-all` | Python 3.13 | **Exit code 0 — 0 violations** | Hoàn tất |
-| **MC1 / SR2 — Product, Inventory, Money (`Được`)** | `test_inventory_invariants` | Chờ merge nhánh `feat/duoc-core-sr2` | *(Sẽ cập nhật sau khi merge)* | Đang tích hợp |
-| **MC2 / SR1 — Order, StockReservation (`Hào`)** | `test_lifecycle_mc2` | Chờ PR của Hào | *(Sẽ cập nhật kèm Lifetime Log MC2)* | Chờ PR |
+| **MC1 / SR2 — Product, Inventory, Money (`Được`)** | `test_inventory_invariants` | `-std=c++17 -Wall -Wextra -Wpedantic -Werror` | **PASSED** trên bản tích hợp CTest (`feat/hao-sr1`) | Hoàn tất (Win) / Chờ CI Ubuntu |
+| **MC2 / SR1 — Order, StockReservation (`Hào`)** | `test_lifecycle_mc2` | `-std=c++17 -Wall -Wextra -Wpedantic -Werror` (`-Wshadow` check riêng 0 warnings) | **PASSED** (kèm Lifetime Log `RESERVATION_CREATED/COMMITTED/RELEASED/EXPIRED/DESTROYED`, chi tiết tại [D5_draft_hao.md](D5_draft_hao.md)) | Hoàn tất (Win) / Chờ CI Ubuntu |
 | **MC3 / SR3 — Policies & Python (`Hân`)** | `test_mc3_policies`, `pytest`, `mypy --strict` | Chờ PR của Hân | *(Sẽ cập nhật)* | Chờ PR |
 
 ---
@@ -63,7 +63,14 @@ Domain boundary scan passed (0 violations).
 
 ## 3. Khung Nhật ký Vòng đời MC2 (Lifetime Log — Hào chủ trì)
 
-> *(Khu vực dành cho Hào dán output thực tế của `test_lifecycle_mc2` chứng minh thứ tự tạo → chuyển giao `std::unique_ptr` → hết hạn/hủy của `Order` & `StockReservation` khớp 100% Ownership Map).*
+Toàn bộ ca kiểm thử `test_lifecycle_mc2` nối trực tiếp `OrderService` $\rightarrow$ `domain::Inventory` (`Được`) $\rightarrow$ `FakeClock` / `SpyLogger` (`Đạt`) $\rightarrow$ `OrderLogObserver` / `FakeNotifier` (`Long`) đều phát đầy đủ chuỗi sự kiện kiểm toán vòng đời:
+- Khởi tạo giữ chỗ $\rightarrow$ `RESERVATION_CREATED` (`order=...,sku=...,qty=...`).
+- Xuất kho (`Shipped`) $\rightarrow$ `RESERVATION_COMMITTED` (trừ dứt điểm `physicalStock_` và `reservedStock_`).
+- Hủy trước giao (`cancelOrder`) $\rightarrow$ `RESERVATION_RELEASED` (chặn giải phóng lần 2).
+- Hết hạn 15 phút (`900s`) khi `confirmPayment()` hoặc `sweepExpiredReservations()` $\rightarrow$ `RESERVATION_EXPIRED`.
+- Hủy đối tượng khi thoát scope (`~StockReservation`) $\rightarrow$ `RESERVATION_DESTROYED` (bao bọc `try/catch` không ném ngoại lệ).
+
+Xem bảng chi tiết tại [D5_draft_hao.md](D5_draft_hao.md).
 
 ---
 
@@ -74,6 +81,6 @@ Domain boundary scan passed (0 violations).
 | **DBG-OOP-01** | **Đạt** | Tuần 6–8 | Rủi ro vi phạm ranh giới `src/domain/` khi muốn dùng `std::istringstream` để tách dòng cấu hình trong `PolicyFactory.cpp`. | Hook `domain_boundary_guard.py` cấm toàn bộ `<iostream|fstream|sstream|chrono|random>` trong `src/domain/` để giữ Domain Core hoàn toàn thuần khiết. | Tự viết bộ tách chuỗi thuần trên `std::string::find`/`substr` + `parseStrictInt64` dùng `std::stoll` kiểm tra ký tự thừa (`processed == trimmed.size()`); chạy `domain_boundary_guard.py --scan-all` đạt **0 violations**. |
 | **DBG-OOP-02** | **Đạt** | Tuần 8 | Trên Windows, nếu tệp CSV bị lỗi định dạng giữa lúc đọc mà stream chưa đóng trước khi ném ngoại lệ hoặc kiểm thử xóa tệp tạm ngay trong khối `catch`, `std::remove()` có thể thất bại do OS vẫn khóa file handle. | Nếu dùng con trỏ tệp thô hoặc đóng thủ công ở cuối hàm, đường đi `throw` sẽ bỏ qua lệnh `close()`. | Đóng gói `ScopedInputFile` / `ScopedOutputFile` (RAII non-copyable) + bộ đếm `activeOpenHandles()`, xác minh bằng `testCsvStorageRaiiOnExceptions()` (`activeOpenHandles() == 0` và `std::remove() == 0` ngay sau `catch`). |
 | **DBG-OOP-03** | **Long** | Tuần 8 | Bộ đếm `alertCount_`/`notifiedCount_` tăng sai lệch khi kênh gửi `INotifier::send()` ném `std::runtime_error` giữa chừng. | Tăng bộ đếm trước khi gọi `send()` làm phá Strong Exception Safety. | Đảo thứ tự: gọi `notifier_->send(...)` trước, chỉ tăng bộ đếm sau khi gửi thành công (`testExceptionSafety()` trong `test_observers.cpp`). |
-| **DBG-OOP-04** | **Hào** | *(Chờ cập nhật)* | *(Bế tắc thực tế về ownership/lifetime `StockReservation`)* | *(Sẽ bổ sung khi merge SR1/MC2)* | *(Sẽ bổ sung)* |
+| **DBG-OOP-04** | **Hào** | Tuần 8–10 | Khi từ chối `Undo` thao tác nhập kho vì tồn kho đã bị khách giữ chỗ, nếu pop lệnh trước khi gọi `undo()` thì lệnh bị mất khỏi Undo stack. | Gọi `popUndoToRedo()` trước bước kiểm tra bất biến `availableStock >= qty`. | Thực thi `stacks_.topUndo()->undo()` trước trong `DualStackCommandHistory::undo()`, chỉ dịch sang `Redo` sau khi thành công (`testSr1UndoRedoAndSafeInvariantRejection`). |
 | **DBG-OOP-05** | **Được** | *(Chờ cập nhật)* | *(Bế tắc thực tế về Value Object `Money`/`Sku`/`Inventory`)* | *(Sẽ bổ sung khi merge SR2)* | *(Sẽ bổ sung)* |
 | **DBG-OOP-06** | **Hân** | *(Chờ cập nhật)* | *(Bế tắc thực tế về đa hình MC3 / dịch Python `mypy --strict`)* | *(Sẽ bổ sung khi merge SR3)* | *(Sẽ bổ sung)* |
