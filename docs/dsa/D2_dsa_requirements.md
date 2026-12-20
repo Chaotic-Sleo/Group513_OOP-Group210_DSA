@@ -60,5 +60,5 @@ Hệ thống lưu trữ và cập nhật liên tục tập bản ghi sản phẩ
 - [x] **Hào** *(MC2a, SR1, Cặp xung đột)*: Đã đối chiếu phạm vi và yêu cầu xung đột.
 - [x] **Được** *(Biên tập chính D2 — MC1, SR2)*: Đã mô hình hóa Input/Output/Ràng buộc và rà soát không nhắc tên CTDL.
 - [ ] **Hân** *(MC2b, SR3)*: Đã đối chiếu phần lọc khoảng, sắp xếp nạp hàng loạt và tổng doanh thu đoạn.
-- [ ] **Long** *(SR4)*: Đã đối chiếu phần gợi ý tiền tố và edge cases.
+- [x] **Long** *(SR4)*: Đã đối chiếu phần gợi ý tiền tố và edge cases.
 - [ ] **Đạt** *(SR5)*: Đã đối chiếu phần cửa sổ $K$ biến động gần nhất và quy mô dữ liệu giả lập.

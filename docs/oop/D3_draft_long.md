@@ -16,7 +16,7 @@
 | **`OrderEvent`** *(Value Object)* | Gói dữ liệu chuyển trạng thái đơn hàng (`orderId`, `oldStatus`, `newStatus`); chặn chuyển trạng thái giả sang chính nó. | `OrderStatus`, `IOrderEventListener`, `OrderLogObserver` | [IOrderEventListener.hpp](../../src/domain/ports/IOrderEventListener.hpp) |
 | **`IOrderEventListener`** *(Interface)* | Hợp đồng nhận thông báo khi đơn hàng đổi trạng thái. | `OrderEvent`, `EventDispatcher` | [IOrderEventListener.hpp](../../src/domain/ports/IOrderEventListener.hpp) |
 | **`LowStockAlertObserver`** | Kiểm tra `availableQty <= threshold_`, gửi cảnh báo qua `INotifier` và chỉ tăng `alertCount_` khi gửi thành công. | `IInventoryObserver`, `INotifier`, `LowStockEvent` | [Observers.hpp](../../src/domain/Observers.hpp) |
-| **`OrderLogObserver`** | Lọc theo `onlyImportant_` (`Confirmed`, `Shipped`, `Delivered`, `Cancelled`) qua `isImportantOrderStatus` và gửi thông báo qua `INotifier`. | `IOrderEventListener`, `INotifier`, `OrderEvent` | [Observers.hpp](../../src/domain/Observers.hpp) |
+| **`OrderLogObserver`** | Lọc theo `onlyImportant_` (`Confirmed`, `Shipped`, `Delivered`, `Cancelled`, `Expired`) qua `isImportantOrderStatus` và gửi thông báo qua `INotifier`. | `IOrderEventListener`, `INotifier`, `OrderEvent` | [Observers.hpp](../../src/domain/Observers.hpp) |
 | **`EventDispatcher`** | Quản lý đăng ký / hủy đăng ký không trùng lặp và phát sự kiện tới danh sách observer. | `IInventoryObserver`, `IOrderEventListener` | [Observers.hpp](../../src/domain/Observers.hpp) |
 | **`FakeNotifier`** *(Test Fake)* | Lưu lịch sử `SentRecord` trong RAM và giả lập lỗi `setShouldFail` phục vụ unit test tự động. | `INotifier`, `SentRecord` | [FakeNotifier.hpp](../../tests/fakes/FakeNotifier.hpp) |
 
@@ -60,6 +60,7 @@ classDiagram
             Shipped
             Delivered
             Cancelled
+            Expired
         }
 
         class OrderEvent {
@@ -155,7 +156,7 @@ classDiagram
 ## 3. Xác định Vấn đề Thực sự Trước Khi Chọn Pattern (`P5` Problem-First)
 
 Vấn đề nghiệp vụ phát sinh trực tiếp từ `SR4`:
-1. Khi tồn kho giảm xuống dưới ngưỡng hoặc đơn hàng đổi trạng thái, **người nhận và ngưỡng cảnh báo thay đổi liên tục**: bộ phận nhập hàng cần cảnh báo khi tồn $\le 5$, quản lý kho chỉ muốn báo khi tồn $\le 3$, bộ phận vận hành chỉ cần các mốc quan trọng (`Confirmed`, `Shipped`, `Delivered`, `Cancelled`), còn kiểm toán cần ghi lại mọi thay đổi.
+1. Khi tồn kho giảm xuống dưới ngưỡng hoặc đơn hàng đổi trạng thái, **người nhận và ngưỡng cảnh báo thay đổi liên tục**: bộ phận nhập hàng cần cảnh báo khi tồn $\le 5$, quản lý kho chỉ muốn báo khi tồn $\le 3$, bộ phận vận hành chỉ cần các mốc quan trọng (`Confirmed`, `Shipped`, `Delivered`, `Cancelled`, `Expired`), còn kiểm toán cần ghi lại mọi thay đổi.
 2. Nếu `Inventory` hoặc `Order` tự in ra `std::cout` hay mở file log trực tiếp, `Domain Core` sẽ vi phạm kiến trúc 3 tầng và không thể unit test tự động bằng fake.
 
 **Giải pháp:** Tách ranh giới bằng 3 Pure Abstract Interfaces (`domain::ports::INotifier`, `IInventoryObserver`, `IOrderEventListener`) và bộ điều phối `domain::EventDispatcher`.

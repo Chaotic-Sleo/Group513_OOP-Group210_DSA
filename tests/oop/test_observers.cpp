@@ -49,11 +49,18 @@ void testEventInvariants() {
     ASSERT_TRUE(o1.keepsPromise());
     ASSERT_EQ(o1, o2);
     ASSERT_EQ(orderStatusToString(o1.newStatus()), std::string("Confirmed"));
+    ASSERT_EQ(orderStatusToString(OrderStatus::Expired), std::string("Expired"));
     ASSERT_TRUE(isImportantOrderStatus(OrderStatus::Shipped));
+    ASSERT_TRUE(isImportantOrderStatus(OrderStatus::Expired));
     ASSERT_TRUE(!isImportantOrderStatus(OrderStatus::Packed));
+
+    OrderEvent expiredEvt("ORD-11", OrderStatus::Draft, OrderStatus::Expired);
+    ASSERT_TRUE(expiredEvt.keepsPromise());
+    ASSERT_TRUE(expiredEvt != o1);
 
     ASSERT_THROWS(OrderEvent("", OrderStatus::Draft, OrderStatus::Confirmed), std::invalid_argument);
     ASSERT_THROWS(OrderEvent("ORD-01", OrderStatus::Shipped, OrderStatus::Shipped), std::invalid_argument);
+    ASSERT_THROWS(OrderEvent("ORD-11", OrderStatus::Expired, OrderStatus::Expired), std::invalid_argument);
 }
 
 // 2. Test LowStockAlertObserver voi FakeNotifier (truong hop bien = nguong, = 0, > nguong)
@@ -100,6 +107,19 @@ void testOrderLogObserver() {
     opsObs.onOrderStatusChanged(shipped);   // Shipped quan trong -> bao
     ASSERT_EQ(opsObs.notifiedCount(), 1);
     ASSERT_EQ(fake.count(), 2);
+
+    OrderEvent expired("ORD-11", OrderStatus::Draft, OrderStatus::Expired);
+    opsObs.onOrderStatusChanged(expired);   // Expired quan trong (het han giu cho) -> bao
+    ASSERT_EQ(opsObs.notifiedCount(), 2);
+    ASSERT_EQ(fake.count(), 3);
+    ASSERT_EQ(fake.lastRecipient(), std::string("VanHanh"));
+    ASSERT_EQ(fake.lastMessage(), std::string("[DON HANG] ORD-11: Draft -> Expired"));
+
+    auditObs.onOrderStatusChanged(expired); // Audit bao het -> nhan
+    ASSERT_EQ(auditObs.notifiedCount(), 2);
+    ASSERT_EQ(fake.count(), 4);
+    ASSERT_EQ(fake.lastRecipient(), std::string("KiemToan"));
+    ASSERT_EQ(fake.lastMessage(), std::string("[DON HANG] ORD-11: Draft -> Expired"));
 }
 
 // 4. Test an toan ngoai le: gui loi thi khong tang bo dem
