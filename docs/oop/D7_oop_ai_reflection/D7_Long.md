@@ -6,8 +6,9 @@
 | :-: | :--- | :--- | :--- | :--- |
 | 1 | Antigravity AI | Phân tích yêu cầu `SR4` từ đề bài nhóm và đối chiếu kiến trúc 3 tầng | Phần `SR4` trong `D2_oop_requirements.md`, `D3_draft_long.md` | Tự rà lại bảng bất biến và bỏ các thuật ngữ thiết kế khỏi `D1`/`D2` để giữ thuần ngôn ngữ nghiệp vụ. |
 | 2 | Antigravity AI | Xây dựng Pure Abstract Interfaces, Value Objects sự kiện và `Observers` theo chuẩn Kmin OOP | `src/domain/ports/INotifier.hpp`, `IInventoryObserver.hpp`, `IOrderEventListener.hpp`, `src/domain/Observers.hpp/.cpp` | Tự rà bất biến `keepsPromise()`, kiểm tra không chứa `<iostream>/<fstream>` trong `src/domain/`, chạy `domain_boundary_guard.py` (0 vi phạm) và biên dịch `-std=c++17 -Wall -Wextra -Wpedantic -Wshadow -Werror` (0 cảnh báo). |
-| 3 | Antigravity AI | Viết `FakeNotifier` và bộ unit test kiểm thử biên, ngoại lệ, đa hình | `tests/fakes/FakeNotifier.hpp`, `tests/oop/test_observers.cpp` | Tự đọc từng ca test, chạy `test_observers.exe` đạt **51/51 assertions PASS** và đối chiếu kịch bản `FakeNotifier` ném lỗi giữa chừng. |
+| 3 | Antigravity AI | Viết `FakeNotifier` và bộ unit test kiểm thử biên, ngoại lệ, đa hình | `tests/fakes/FakeNotifier.hpp`, `tests/oop/test_observers.cpp` | Tự đọc từng ca test, chạy `test_observers.exe` đạt **64/64 assertions PASS** và đối chiếu kịch bản `FakeNotifier` ném lỗi giữa chừng. |
 | 4 | Antigravity AI | Chuẩn hóa tên gọi, `namespace domain` / `domain::ports`, vẽ Mermaid Focused Class Diagram & Thẻ CRC | `D3_draft_long.md` | Đối chiếu trực tiếp nhánh `feat/duoc-core-sr2` của Được để thống nhất namespace, thông báo lỗi và chữ ký hàm giữa 2 module. |
+| 5 | Antigravity AI | Rà soát & đồng bộ tích hợp sau merge của Hào (`feat/hao-sr1` $\rightarrow$ `origin/main` `32bfd61`) | `src/domain/ports/IOrderEventListener.hpp`, `tests/oop/test_observers.cpp`, `D3_draft_long.md`, `D5_draft_long.md`, `D6_draft_long.md` | Đối chiếu `integration_changes_hao.md`, cập nhật `OrderStatus::Expired`, bổ sung assertion kiểm chứng (`64/64 PASS`) và chạy kiểm chứng tương thích cùng `test_lifecycle_mc2`. |
 
 ---
 

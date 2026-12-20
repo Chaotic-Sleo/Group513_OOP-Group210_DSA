@@ -99,5 +99,5 @@ Xây dựng hệ thống lõi quản lý tồn kho sản phẩm và xử lý vò
 - [x] **Hào** *(Nhóm trưởng — MC2, SR1)*: Đã đối chiếu D1 cá nhân và xác nhận phạm vi.
 - [x] **Được** *(Biên tập chính D2 — MC1, SR2)*: Đã tổng hợp và kiểm tra không lộ thuật ngữ thiết kế.
 - [ ] **Hân** *(MC3, SR3)*: Đã đối chiếu phần chính sách đa biến thể, báo cáo và phạm vi dịch Python.
-- [ ] **Long** *(SR4)*: Đã đối chiếu phần gợi ý tiền tố, thông báo ngưỡng và bảng edge cases.
+- [x] **Long** *(SR4)*: Đã đối chiếu phần gợi ý tiền tố, thông báo ngưỡng và bảng edge cases.
 - [ ] **Đạt** *(SR5)*: Đã đối chiếu phần nhật ký $K$ lượt gần nhất và các phụ thuộc bên ngoài.

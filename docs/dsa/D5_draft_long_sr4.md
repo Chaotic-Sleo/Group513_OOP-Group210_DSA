@@ -54,6 +54,10 @@
 
 - **Phân tích định lượng:** Khi $N$ tăng gấp **10 lần** ($10{,}000 \rightarrow 100{,}000$), thời gian truy vấn của **Linear Prefix Scan** tăng tuyến tính ~9–10 lần, trong khi **`dsa::Trie`** giữ thời gian ổn định (~1.3–1.4 ms ở mốc 100k), đạt tốc độ vượt trội **154x–172x** đúng với lý thuyết $O(L + K)$.
 
+### 2.3 Xác nhận Tích hợp Sau Hợp nhất (`32bfd61`) & Đối chứng Checksum
+- Trên nhánh chính đã hợp nhất 4/5 thành viên (`CMakeLists.txt` dùng `dsa_core STATIC` chứa `src/dsa/Trie.cpp`), toàn bộ `test_trie_ro5` (`1594/1594 PASS`) và số liệu `sr4_trie_results.json` (`36.01x / 85.51x / 172.79x`) được tích hợp nguyên vẹn vào `artifacts/benchmarks/results.json` bên cạnh `mc1_hashtable`, `mc2a_indexed_heap` (`56.31x / 138.62x / 199.16x`) và `sr5_circular_buffer`.
+- Lần chạy kiểm chứng lại trên Windows (`g++ 16.1.0 -O2 -DNDEBUG`, không thay đổi số liệu JSON gốc) khớp 100% số lượng node (`21,157 / 105,597 / 211,147`) và 3/3 checksum (`4678799628369611906`, `2736664308240204488`, `10817649301382334958`), đạt `41.11x / 85.82x / 137.46x`.
+
 ---
 
 ## 3. Nhật ký Debug DSA (3 Lỗi/Bẫy Thực tế Đã Kiểm soát)
