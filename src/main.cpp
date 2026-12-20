@@ -10,8 +10,10 @@
 #include "domain/Order.hpp"
 #include "domain/OrderService.hpp"
 #include "domain/PolicyFactory.hpp"
+#include "domain/PricingPolicies.hpp"
 #include "domain/Product.hpp"
 #include "domain/Quantity.hpp"
+#include "domain/ReportExporter.hpp"
 #include "domain/Sku.hpp"
 #include "domain/UndoCommand.hpp"
 #include "domain/ports/INotifier.hpp"
@@ -21,6 +23,7 @@
 #include "dsa/adapters/HashSkuFrequencyCounter.hpp"
 #include "dsa/adapters/OrderDispatchHeapAdapter.hpp"
 #include "dsa/adapters/ProductHashIndex.hpp"
+#include "dsa/adapters/SortedRangeAdapters.hpp"
 #include "infrastructure/FileAuditLogger.hpp"
 #include "infrastructure/SystemClock.hpp"
 
@@ -45,7 +48,8 @@ int main() {
     infrastructure::SystemClock clock;
     infrastructure::FileAuditLogger auditLogger("artifacts/logs/ecommerce_app_audit.log");
     domain::PolicyFactory policyFactory;
-    auto promoPolicy = policyFactory.createFromLine("PROMO-10,percentage_discount,percent,10,");
+    domain::registerExtendedPolicies(policyFactory);  // [Han integration]: MC3 policies
+    auto promoPolicy = policyFactory.createFromLine("PROMO-CAP,capped_percentage_promo,percent,10,3000000");
     auto shippingPolicy = policyFactory.createFromLine(
         "SHIP-THRESHOLD,free_shipping_threshold,base_fee,30000,10000000");
     dsa::CircularBuffer<std::string> stockMovementWindow(8);
@@ -109,6 +113,33 @@ int main() {
     }
     orderService.deliverOrder(urgentOrderId);
 
+    // 5. Range Analytics & Multi-Format Reporting (Han: MC2b + SR3)
+    dsa::adapters::SortedProductPriceIndex priceRangeIndex;
+    priceRangeIndex.bulkLoad({
+        {"LAPTOP-PRO16", "Laptop Pro 16\"", 25000000, static_cast<int>(laptopAfterShip.availableStock().value())},
+        {"LAPTOP-AIR14", "Laptop Air 14\"", 18000000, 10},
+        {"MOUSE-MX3", "Wireless Mouse MX3", 2200000, 20},
+    });
+    const auto midPriceItems = priceRangeIndex.queryByPriceRange(2000000, 20000000);
+
+    dsa::adapters::PrefixSumRevenueAdapter revenueQuery;
+    revenueQuery.build({
+        {ordA.createdAtEpoch(), ordA.finalTotalCents()},
+        {ordA.createdAtEpoch() + 86400, 4400000},
+    });
+    domain::ReportRequest reportReq;
+    reportReq.reportTitle = "Unified Capstone Operations Report";
+    reportReq.periodStartEpoch = ordA.createdAtEpoch();
+    reportReq.periodEndEpoch = ordA.createdAtEpoch() + 86400;
+    reportReq.inventoryItems = midPriceItems;
+    reportReq.orders = {
+        {ordA.orderId(), ordA.createdAtEpoch(), ordA.finalTotalCents(), ordA.status()},
+    };
+    domain::PlainTextReportExporter reportExporter;
+    const std::string reportText = reportExporter.exportReport(reportReq, &revenueQuery);
+    const std::int64_t periodRevenue =
+        revenueQuery.queryTotalRevenue(reportReq.periodStartEpoch, reportReq.periodEndEpoch);
+
     const auto suggestions = skuTrie.suggestTopK("LAP", 5);
     std::cout << "[Summary]\n"
               << "  Batch Accepted / Duplicates : " << batchReport.acceptedCount << " / " << batchReport.duplicateCount << "\n"
@@ -117,7 +148,11 @@ int main() {
               << "  LAPTOP-PRO16 Available/Phys : " << laptopAfterShip.availableStock().value()
               << " / " << laptopAfterShip.physicalStock().value() << "\n"
               << "  Recent Movements Window     : " << stockMovementWindow.size() << "\n"
-              << "  Admin Undo Stack Depth      : " << adminHistory.undoCount() << "\n";
+              << "  Admin Undo Stack Depth      : " << adminHistory.undoCount() << "\n"
+              << "  Price Range [2M..20M] Hits  : " << midPriceItems.size() << "\n"
+              << "  PrefixSum Period Revenue    : " << periodRevenue << " VND\n"
+              << "  Report Format Exported      : " << reportExporter.formatName()
+              << " (" << reportText.size() << " bytes)\n";
 
     auditLogger.flush();
     return 0;

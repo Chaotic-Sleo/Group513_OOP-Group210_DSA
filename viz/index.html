@@ -319,9 +319,9 @@
           <p style="color:var(--muted);font-size:0.88rem;">Kết hợp đồng bộ <code>BinaryHeap</code> + <code>HashTable</code> giải quyết xung đột thật DSA 5.4: vừa lấy đơn gấp cực trị <strong>O(log N)</strong>, vừa hủy/đổi ưu tiên theo ID bất kỳ <strong>O(log N)</strong>.</p>
         </div>
         <div class="card">
-          <span class="badge">MC2b + SR3 · Hân</span>
+          <span class="badge ok">MC2b + SR3 · Hân</span>
           <h3 style="margin-top:8px;">MergeSort + BinarySearchRange + PrefixSum</h3>
-          <p style="color:var(--muted);font-size:0.88rem;">Sắp xếp ổn định <strong>O(N log N)</strong> lúc bulk load, lọc khoảng giá/thời gian <strong>O(log N + M)</strong> và tính tổng doanh thu đoạn <strong>O(1)</strong>.</p>
+          <p style="color:var(--muted);font-size:0.88rem;">Sắp xếp ổn định <strong>O(N log N)</strong> lúc bulk load, lọc khoảng giá/thời gian <strong>O(log N + M)</strong> (nhanh gấp <strong>1212.98x</strong> ở 100k) và tổng doanh thu đoạn <strong>O(1)</strong> bằng <code>PrefixSum</code> (Rule of Five).</p>
         </div>
         <div class="card">
           <span class="badge">SR4 · Long</span>
@@ -366,6 +366,30 @@
           { record_count: 10000, dsa_ms: 0.7712, naive_ms: 27.7744, speedup_factor: 36.0145, note: "1000 queries · Checksum MATCH" },
           { record_count: 50000, dsa_ms: 1.4335, naive_ms: 122.5722, speedup_factor: 85.5055, note: "1000 queries · Checksum MATCH" },
           { record_count: 100000, dsa_ms: 1.4431, naive_ms: 249.3508, speedup_factor: 172.7883, note: "1000 queries · Checksum MATCH" }
+        ]
+      },
+      {
+        id: "mc2b_range_query",
+        title: "MC2b: MergeSort + BinarySearchRange O(log N) vs Linear Scan O(N)",
+        owner: "Hân",
+        dsaLabel: "dsa::BinarySearchRange (ms)",
+        naiveLabel: "Linear Range Scan (ms)",
+        scales: [
+          { record_count: 10000, dsa_ms: 0.2404, naive_ms: 61.3190, speedup_factor: 255.0389, note: "1000 queries · bulkSort=3.00ms · Checksum MATCH" },
+          { record_count: 50000, dsa_ms: 0.2816, naive_ms: 170.1270, speedup_factor: 604.2193, note: "1000 queries · bulkSort=11.00ms · Checksum MATCH" },
+          { record_count: 100000, dsa_ms: 0.3595, naive_ms: 436.0770, speedup_factor: 1212.9760, note: "1000 queries · bulkSort=16.72ms · Checksum MATCH" }
+        ]
+      },
+      {
+        id: "sr3_prefix_sum",
+        title: "SR3: PrefixSum O(1) Range Revenue vs Linear Sum O(N)",
+        owner: "Hân",
+        dsaLabel: "dsa::PrefixSum O(1) (ms)",
+        naiveLabel: "Naive Linear Range Sum (ms)",
+        scales: [
+          { record_count: 10000, dsa_ms: 0.0099, naive_ms: 19.9600, speedup_factor: 2016.1616, note: "10000 O(1) queries · Checksum MATCH" },
+          { record_count: 50000, dsa_ms: 0.0150, naive_ms: 137.9800, speedup_factor: 9183.3611, note: "10000 O(1) queries · Checksum MATCH" },
+          { record_count: 100000, dsa_ms: 0.0150, naive_ms: 199.9200, speedup_factor: 13283.7209, note: "10000 O(1) queries · Checksum MATCH" }
         ]
       }
     ];
