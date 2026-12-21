@@ -42,8 +42,18 @@ Chế độ tương tác `.\build\win-dev\ecommerce_app.exe --interactive` đã 
 
 ## 3. Bằng chứng Ubuntu ASan / UBSan (`-fsanitize=address,undefined -Werror`)
 
-- Ảnh chụp lịch sử hiện lưu tại [images/ubuntu_asan_screenshot.png](images/ubuntu_asan_screenshot.png) ghi nhận phiên chạy trên **Ubuntu 26.04.1 LTS** tại nhánh `feat/long-sr4` (`3/3` test khi đó: `core_smoke_tests`, `test_observers` 51/51, `test_trie_ro5` 1,594/1,594 — **0 warnings, 0 leaks, 0 UB**).
-- Toàn bộ **14/14** test của 5/5 thành viên cùng `pytest` và `mypy --strict` được chạy tự động trên GitHub Actions `ubuntu-latest` qua [.github/workflows/ci.yml](../../.github/workflows/ci.yml) mỗi khi push lên `main` *(sẽ cập nhật ảnh chụp mới nhất sau khi pipeline CI hoàn tất)*.
+- **Bằng chứng CI Ubuntu `14/14` mới nhất trên `main` (GitHub Actions `Unified OOP & DSA CI` — Run #18, commit `8e023e2`, `ubuntu-latest`, GCC 15.2.0):**
+  - Ảnh chụp lưu tại [images/ubuntu_ci_14_of_14.png](images/ubuntu_ci_14_of_14.png) (workflow [.github/workflows/ci.yml](../../.github/workflows/ci.yml)):
+    1. `Check OOP Domain boundary rules`: **0 violations** (`0s`).
+    2. `Configure & Build with ASan + UBSan + Werror`: build sạch toàn bộ target, **0 warnings** (`1m 32s`).
+    3. `Run C++ Unit Tests under Sanitizers`: **14/14 PASSED (100% tests passed out of 14)** trong `1.07 sec` — **0 memory leaks, 0 UB**.
+    4. `Verify Release Benchmark Build (-O2 -DNDEBUG)`: build sạch toàn bộ binary benchmark (`26s`).
+    5. `Run Python Translation Tests & Strict Type Check`: `unittest` **11/11 OK**, `pytest` **11 passed**, `mypy --strict` **Success: no issues found in 5 source files** (`2s`).
+  - *(PR #9 của nhánh `feat/dat-sr5` — Run #19 — cũng đã chạy xanh toàn bộ pipeline trên `ubuntu-latest`.)*
+
+![GitHub Actions Ubuntu ASan/UBSan 14/14 PASS](images/ubuntu_ci_14_of_14.png)
+
+- **Ảnh chụp cục bộ lịch sử (Ubuntu VM):** [images/ubuntu_asan_screenshot.png](images/ubuntu_asan_screenshot.png) ghi nhận phiên chạy trên **Ubuntu 26.04.1 LTS** tại nhánh `feat/long-sr4` (`3/3` test khi đó: `core_smoke_tests`, `test_observers` 51/51, `test_trie_ro5` 1,594/1,594 — **0 warnings, 0 leaks, 0 UB**).
 
 ---
 

@@ -85,4 +85,4 @@ python -m unittest discover -s translation_python -v
 - [ ] **Được** bổ sung cá nhân: `D6_draft_duoc.md`, `D7_Duoc.md`, và `DBG-OOP-05`.
 - [x] **Đạt** hoàn tất review chéo Hào (Phần 2 `D6_draft_dat.md`, `D6_oop_eval_refactor.md`) và tick xác nhận `[x]` tại `D2_oop_requirements.md`.
 - [ ] **Tuần 11:** Nhận & triển khai Change Request từ giảng viên, bổ sung báo cáo tác động CR vào `D6_oop_eval_refactor.md`.
-- [ ] **CI Ubuntu 14/14:** Cập nhật ảnh chụp GitHub Actions Ubuntu ASan/UBSan 14/14 sau khi pipeline xanh.
+- [x] **CI Ubuntu 14/14:** Đã lưu ảnh chụp GitHub Actions `ubuntu-latest` ASan/UBSan `14/14` + `pytest`/`mypy --strict` xanh (Run #18, `main` `8e023e2`) tại `docs/oop/images/ubuntu_ci_14_of_14.png` và nhúng vào `D5_oop_evidence.md`.

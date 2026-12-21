@@ -101,4 +101,5 @@ cmake --build --preset win-benchmark
 - [x] `D3_dsa_design_dossier.md`, `D6_dsa_peer_review.md`, `D7_dsa_ai_reflection/ai_audit_group.md` đã tổng hợp từ hồ sơ thật.
 - [ ] **Được** bổ sung cá nhân: `D6_draft_duoc.md` & `D7_Duoc.md`.
 - [x] **Đạt** hoàn tất review chéo Hào (Phần 2 `D6_draft_dat.md`, `D6_dsa_peer_review.md`) và tick xác nhận `[x]` tại `D2_dsa_requirements.md`.
-- [ ] Xác nhận quy mô benchmark Ngày 12 với giảng viên Bao Vu Dinh (T-Bao) và lưu ảnh chụp Ubuntu CI ASan/UBSan 14/14 mới nhất trên `main`.
+- [x] **CI Ubuntu 14/14:** Đã lưu ảnh chụp GitHub Actions `ubuntu-latest` ASan/UBSan `14/14` + Release Benchmark Build xanh (Run #18, `main` `8e023e2`) tại `docs/dsa/images/ubuntu_ci_14_of_14.png` và nhúng vào `D5_dsa_evidence.md`.
+- [ ] Xác nhận quy mô benchmark Ngày 12 với giảng viên Bao Vu Dinh (T-Bao).
