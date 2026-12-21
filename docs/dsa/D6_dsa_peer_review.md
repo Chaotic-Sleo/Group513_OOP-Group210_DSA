@@ -1,7 +1,7 @@
 # D6 — Hồ sơ Đánh giá & Peer Technical Review (DSA — `DASA230179`)
 
 > **Phạm vi:** Tổng hợp 5 lượt Peer Technical Review ($\le 0.5$ trang/người) đối với mã nguồn `src/dsa/` và các ca Refactor đã kiểm chứng giữ nguyên độ đúng & Big-O.  
-> **Nguyên tắc liêm chính:** Chỉ tổng hợp các bản review đã nộp; các phần chưa gửi của **Được** và phần review chéo **Đạt → Hào** được ghi rõ trạng thái chờ.
+> **Nguyên tắc liêm chính:** Chỉ tổng hợp các bản review đã nộp; phần chưa gửi của **Được** được ghi rõ trạng thái chờ.
 
 ---
 
@@ -12,7 +12,7 @@
 | **Hào** | **Được** (`HashTable<K, V>`) | [D6_draft_hao.md](D6_draft_hao.md) | **Hoàn tất** | Smart rehash tại load `0.7` (dọn tombstone tại chỗ) + sửa thứ tự `popTopEntry()` (`5,000-op STL Oracle` PASS) |
 | **Hân** | **Long** (`Trie`) | [D6_draft_han.md](D6_draft_han.md) | **Hoàn tất** | *(Benchmark `bench_range_query` sửa vòng lặp 200 lần + `volatile sink`, ghi trong `D7_Han.md`)* |
 | **Long** | **Đạt** (`CircularBuffer<T>`) | [D6_draft_long.md](D6_draft_long.md) | **Hoàn tất** | Kiểm chứng lại `10,204/10,204` PASS & checksum khớp 100% ở `10k/50k/100k` |
-| **Đạt** | **Hào** (`IndexedHeap`, `DualStack`) | [D6_draft_dat.md](D6_draft_dat.md) | **Chờ Đạt cập nhật** *(Phần 2 cũ ghi "chưa mở PR")* | **Hoàn tất Phần 1:** `try/catch` trong Copy Ctor + Copy-and-Swap + `ensureAllocated()` (`10,204/10,204` PASS) |
+| **Đạt** | **Hào** (`IndexedHeap`, `DualStack`) | [D6_draft_dat.md](D6_draft_dat.md) | **Hoàn tất** | `try/catch` trong Copy Ctor + Copy-and-Swap + `ensureAllocated()` (`10,204/10,204` PASS) |
 | **Được** | **Hân** (`MergeSort`, `BinarySearchRange`, `PrefixSum`) | `D6_draft_duoc.md` | **Chờ Được nộp** | **Chờ Được nộp** *(đã có nhật ký tối ưu `nextCapacityForRehash()` trong `D5_draft_duoc_mc1.md`)* |
 
 ---
@@ -31,8 +31,9 @@
 - **Điểm mạnh:** `(head_, count_, capacity_)` rõ ràng, thuần FIFO Ring Buffer (không phải LRU Cache); Rule of Five đầy đủ kèm `try/catch`, Copy-and-Swap và `ensureAllocated()`; **10,204/10,204** assertions PASS; đối chứng `bench_circular_buffer` khớp 100% checksum với JSON gốc của Đạt.
 - **Góp ý cải tiến:** (1) `new T[capacity_]` và `T{}` đòi hỏi `T` default-constructible; (2) `keepsPromise()` nên kiểm tra thêm `overwrittenCount_ <= totalPushed_`.
 
-### 2.4 Đạt → Hào *(Chờ Đạt cập nhật)*
-- *(Chờ Đạt đọc trực tiếp mã nguồn `IndexedHeap.hpp` / `DualStack.hpp` của Hào đã merge trên `main` và cập nhật Phần 2 của [D6_draft_dat.md](D6_draft_dat.md)).*
+### 2.4 Đạt → Hào (`D6_draft_dat.md`)
+- **Điểm mạnh:** `IndexedHeap` đồng bộ hai chiều `table_ ↔ heap_` qua `swapNodes(i, j)`, tra `topSlot` trước `std::move(heap_[0])`, smart rehash tại load `0.7` và tách comparator sau `OrderDispatchHeapAdapter`; `DualStack<T>` hỗ trợ payload move-only (`unique_ptr`). Kiểm chứng độc lập đạt **6,514/6,514** (`test_indexed_heap_ro5`), **38/38** (`test_dual_stack_ro5`), và **58.66x / 157.86x / 198.49x** trên `bench_heap` với checksum khớp 100% `mc2a_indexed_heap_results.json`.
+- **Góp ý cải tiến:** (1) Không gọi `new[]` trong hàm Move được đánh dấu `noexcept` của cả `IndexedHeap` và `DualStack` (tránh `std::terminate` khi `bad_alloc`); (2) Chuyển cấp phát cặp mảng động trong Copy Constructor từ initializer list vào thân `try/catch` để tránh rò rỉ mảng thứ nhất nếu mảng thứ hai lỗi; (3) Lưu `tableSlot` trong `Entry` để bỏ 2 lần `findOccupiedSlot()` lặp ở mỗi bước `swapNodes(i, j)`.
 
 ### 2.5 Được → Hân *(Chờ Được nộp)*
 - *(Chờ Được nộp tệp `docs/dsa/D6_draft_duoc.md`).*

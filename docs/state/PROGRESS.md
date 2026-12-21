@@ -10,13 +10,12 @@
 - [x] **Hào (`MC2`, `MC2a`, `SR1`, `D9_OOP`):** `Order`, `StockReservation`, `OrderService`, `UndoCommand`, `DualStack<T>` Ro5 (**38/38**), `IndexedHeap<K, V>` Ro5 (**6,514/6,514**, `199.16×`), `test_lifecycle_mc2` (**64/64** — `CHECK()` chạy cả `-DNDEBUG`).
 - [x] **Hân (`MC3`, `MC2b`, `SR3`, Python 3.12+):** 4 chính sách mới + `ReportExporter`, `MergeSort` + `BinarySearchRange` (`1,212.98×`) + `PrefixSum` Ro5 (`13,283.72×`), `translation_python/` (**11/11**).
 - [x] **Long (`SR4`):** `Observers` (**64/64** gồm `Expired`), `Trie` Ro5 (**1,594/1,594**, `172.79×`), Ubuntu ASan lịch sử.
-- [x] **Đạt (`MC2` RAII/Fakes, `SR5`, `D9_DSA`):** `CsvStorage` / `FileAuditLogger` / `SystemClock` / `PolicyFactory` / Fakes (**75/75** + **42/42**), `CircularBuffer<T>` Ro5 (**10,204/10,204**, `167.66×`), `viz/index.html` offline (6 datasets).
+- [x] **Đạt (`MC2` RAII/Fakes, `SR5`, `D9_DSA`):** `CsvStorage` / `FileAuditLogger` / `SystemClock` / `PolicyFactory` / Fakes (**75/75** + **42/42**), `CircularBuffer<T>` Ro5 (**10,204/10,204**, `167.66×`), `viz/index.html` offline (6 datasets), D6 review chéo Hào (OOP & DSA) & xác nhận `D2` (`5/5`).
 - [x] **Tầng Presentation & Persistence:** Tạo `src/presentation/ConsoleCli.{hpp,cpp}` (`--demo` + `--interactive`), nối `infrastructure::CsvStorage` RAII vào `src/main.cpp`.
 - [x] **Tổng hợp hồ sơ nhóm:** [D3_oop_design_dossier.md](../oop/D3_oop_design_dossier.md), [D3_dsa_design_dossier.md](../dsa/D3_dsa_design_dossier.md), [D5_oop_evidence.md](../oop/D5_oop_evidence.md), [D5_dsa_evidence.md](../dsa/D5_dsa_evidence.md), [D6_oop_eval_refactor.md](../oop/D6_oop_eval_refactor.md), [D6_dsa_peer_review.md](../dsa/D6_dsa_peer_review.md), [AI-Audit OOP](../oop/D7_oop_ai_reflection/ai_audit_group.md), [AI-Audit DSA](../dsa/D7_dsa_ai_reflection/ai_audit_group.md), [D9_oop_submission_guide.md](../oop/D9_oop_submission_guide.md), [D9_dsa_submission_guide.md](../dsa/D9_dsa_submission_guide.md).
 
 ## Việc còn lại (Không làm thay thành viên / Chờ lịch giảng viên)
 - [ ] **Được:** Bổ sung cá nhân `D6_draft_duoc.md` (OOP & DSA), `D7_Duoc.md` (OOP & DSA), và `DBG-OOP-05` trong `D5_oop_evidence.md`.
-- [ ] **Đạt:** Cập nhật cá nhân Phần 2 của `D6_draft_dat.md` (OOP & DSA — review chéo Hào trên `main`) và tick xác nhận `[x]` tại `D2_oop_requirements.md` / `D2_dsa_requirements.md`.
 - [ ] **Tuần 11:** Nhận & triển khai Change Request từ giảng viên Bao Vu Dinh + điền báo cáo tác động CR vào `D6`.
 - [ ] **Ngày 12:** Xác nhận quy mô benchmark với giảng viên & lưu ảnh chụp GitHub Actions Ubuntu CI ASan/UBSan 14/14 mới nhất trên `main`.
 - [ ] **Tuần 14–15:** Luyện bảo vệ vấn đáp `D8` không AI & nộp đánh giá chéo bảo mật (Peer Rating).
