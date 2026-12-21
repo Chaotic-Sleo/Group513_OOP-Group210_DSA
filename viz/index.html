@@ -309,22 +309,22 @@
       </div>
       <div class="arch-grid">
         <div class="card">
-          <span class="badge">MC1 + SR2 · Được</span>
+          <span class="badge ok">MC1 + SR2 · Được</span>
           <h3 style="margin-top:8px;">HashTable&lt;K, V&gt;</h3>
-          <p style="color:var(--muted);font-size:0.88rem;">Open Addressing Linear Probing + Tombstone + Load-factor Rehash. Tra cứu SKU/OrderId và đối soát trùng lặp lô 100k dòng trong <strong>O(1)</strong> trung bình.</p>
+          <p style="color:var(--muted);font-size:0.88rem;">Open Addressing Linear Probing + Tombstone + Load-factor Rehash. Tra cứu SKU/OrderId và đối soát trùng lặp lô 100k dòng trong <strong>O(1)</strong> trung bình (nhanh gấp <strong>4,226.00x</strong> ở 100k).</p>
         </div>
         <div class="card">
-          <span class="badge">MC2a + Conflict · Hào</span>
+          <span class="badge ok">MC2a + Conflict · Hào</span>
           <h3 style="margin-top:8px;">IndexedHeap&lt;K, V, Comp&gt; + DualStack</h3>
-          <p style="color:var(--muted);font-size:0.88rem;">Kết hợp đồng bộ <code>BinaryHeap</code> + <code>HashTable</code> giải quyết xung đột thật DSA 5.4: vừa lấy đơn gấp cực trị <strong>O(log N)</strong>, vừa hủy/đổi ưu tiên theo ID bất kỳ <strong>O(log N)</strong>.</p>
+          <p style="color:var(--muted);font-size:0.88rem;">Kết hợp đồng bộ <code>BinaryHeap</code> + <code>HashTable</code> giải quyết xung đột thật DSA 5.4: vừa lấy đơn gấp cực trị <strong>O(log N)</strong>, vừa hủy/đổi ưu tiên theo ID bất kỳ <strong>O(log N)</strong> (nhanh gấp <strong>199.16x</strong> ở 100k).</p>
         </div>
         <div class="card">
           <span class="badge ok">MC2b + SR3 · Hân</span>
           <h3 style="margin-top:8px;">MergeSort + BinarySearchRange + PrefixSum</h3>
-          <p style="color:var(--muted);font-size:0.88rem;">Sắp xếp ổn định <strong>O(N log N)</strong> lúc bulk load, lọc khoảng giá/thời gian <strong>O(log N + M)</strong> (nhanh gấp <strong>1212.98x</strong> ở 100k) và tổng doanh thu đoạn <strong>O(1)</strong> bằng <code>PrefixSum</code> (Rule of Five).</p>
+          <p style="color:var(--muted);font-size:0.88rem;">Sắp xếp ổn định <strong>O(N log N)</strong> lúc bulk load, lọc khoảng giá/thời gian <strong>O(log N + M)</strong> (nhanh gấp <strong>1,212.98x</strong> ở 100k) và tổng doanh thu đoạn <strong>O(1)</strong> bằng <code>PrefixSum</code> (nhanh gấp <strong>13,283.72x</strong> ở 100k).</p>
         </div>
         <div class="card">
-          <span class="badge">SR4 · Long</span>
+          <span class="badge ok">SR4 · Long</span>
           <h3 style="margin-top:8px;">Trie (38-char Alphabet)</h3>
           <p style="color:var(--muted);font-size:0.88rem;">Node con trỏ thô + <code>passCount</code> + xóa thu hồi nhánh an toàn. Gợi ý top-K theo tiền tố <strong>O(L + K)</strong>, nhanh gấp <strong>172.79x</strong> so với Linear Scan ở 100k SKU.</p>
         </div>
@@ -342,8 +342,32 @@
   </footer>
 
   <script>
-    // Embedded real measured benchmark snapshots so viz/index.html works 100% offline.
+    // Embedded real measured benchmark snapshots (6 datasets / 5 members) so viz/index.html works 100% offline.
     const EMBEDDED_BENCHMARKS = [
+      {
+        id: "mc1_hashtable",
+        title: "MC1: HashTable<K,V> O(1) Avg Lookup vs Linear Scan O(N)",
+        owner: "Được",
+        dsaLabel: "dsa::HashTable<K,V> (ms)",
+        naiveLabel: "Linear Scan Lookup (ms)",
+        scales: [
+          { record_count: 10000, dsa_ms: 0.4608, naive_ms: 98.4721, speedup_factor: 213.7134, note: "5000 queries · load=0.31 · Checksum MATCH" },
+          { record_count: 50000, dsa_ms: 0.9679, naive_ms: 756.1239, speedup_factor: 781.1859, note: "5000 queries · load=0.38 · Checksum MATCH" },
+          { record_count: 100000, dsa_ms: 0.6686, naive_ms: 2825.4224, speedup_factor: 4225.9986, note: "5000 queries · load=0.38 · Checksum MATCH" }
+        ]
+      },
+      {
+        id: "mc2a_indexed_heap",
+        title: "MC2a: IndexedHeap<K,V> O(log N) Dispatch/Update/Cancel vs Naive Vector O(N)",
+        owner: "Hào",
+        dsaLabel: "dsa::IndexedHeap<K,V> (ms)",
+        naiveLabel: "Naive Vector Scan (ms)",
+        scales: [
+          { record_count: 10000, dsa_ms: 0.4725, naive_ms: 26.6066, speedup_factor: 56.3103, note: "1000 upd + 500 del + 500 pop · Checksum MATCH" },
+          { record_count: 50000, dsa_ms: 0.9604, naive_ms: 133.1292, speedup_factor: 138.6185, note: "1000 upd + 500 del + 500 pop · Checksum MATCH" },
+          { record_count: 100000, dsa_ms: 1.4265, naive_ms: 284.1035, speedup_factor: 199.1612, note: "1000 upd + 500 del + 500 pop · Checksum MATCH" }
+        ]
+      },
       {
         id: "sr5_circular_buffer",
         title: "SR5: dsa::CircularBuffer<T> O(1) vs Naive Vector Shift O(K) [K=500]",
@@ -557,10 +581,26 @@
       }
     }
 
-    // Parse any team benchmark JSON format (SR5, SR4 Trie, MC1 HashTable, etc.)
+    // Parse single or multi-benchmark JSON files (results.json, mc1, mc2a, sr4, sr5, mc2b/sr3)
     function parseUploadedBenchmark(json, filename) {
+      if (Array.isArray(json.benchmarks) && json.benchmarks.length > 0) {
+        return json.benchmarks.map((b, idx) => ({
+          id: b.id || ("uploaded_" + Date.now() + "_" + idx),
+          title: (b.title || b.id || filename) + " (Imported JSON)",
+          owner: b.owner || "Team",
+          dsaLabel: b.dsa_label || "Custom DSA (ms)",
+          naiveLabel: b.naive_label || "Linear Scan (ms)",
+          scales: (b.scales || []).map(s => ({
+            record_count: s.record_count,
+            dsa_ms: Number(s.dsa_ms ?? 0),
+            naive_ms: Number(s.naive_ms ?? 0),
+            speedup_factor: Number(s.speedup_factor ?? 0),
+            note: s.note || ("Imported from " + filename)
+          }))
+        }));
+      }
       if (!Array.isArray(json.scales) || json.scales.length === 0) {
-        throw new Error("File JSON không có mảng scales[] hợp lệ.");
+        throw new Error("File JSON không có mảng scales[] hoặc benchmarks[] hợp lệ.");
       }
       const first = json.scales[0];
       let dsaKey = "dsa_ms", naiveKey = "naive_ms", dsaLabel = "Custom DSA (ms)", naiveLabel = "Linear Scan (ms)";
@@ -574,10 +614,10 @@
         dsaKey = "hash_lookup_ms"; naiveKey = "linear_lookup_ms";
         dsaLabel = "dsa::HashTable<K,V> (ms)"; naiveLabel = "Linear Lookup Scan (ms)";
       }
-      return {
+      return [{
         id: "uploaded_" + Date.now(),
         title: (json.benchmark || filename) + " (Imported JSON)",
-        owner: "Team",
+        owner: json.owner || "Team",
         dsaLabel,
         naiveLabel,
         scales: json.scales.map(s => ({
@@ -587,7 +627,7 @@
           speedup_factor: Number(s.speedup_factor ?? 0),
           note: "Imported from " + filename
         }))
-      };
+      }];
     }
 
     document.getElementById("jsonFileInput").addEventListener("change", (ev) => {
@@ -596,12 +636,12 @@
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const parsed = parseUploadedBenchmark(JSON.parse(reader.result), file.name);
-          activeDatasets.push(parsed);
+          const parsedList = parseUploadedBenchmark(JSON.parse(reader.result), file.name);
+          const firstNewIdx = activeDatasets.length;
+          activeDatasets.push(...parsedList);
           populateSelector();
-          const newIdx = activeDatasets.length - 1;
-          document.getElementById("benchSelect").value = String(newIdx);
-          renderBenchmark(newIdx);
+          document.getElementById("benchSelect").value = String(firstNewIdx);
+          renderBenchmark(firstNewIdx);
         } catch (err) {
           alert("Lỗi đọc JSON: " + err.message);
         }

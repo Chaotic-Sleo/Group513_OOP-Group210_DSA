@@ -1,4 +1,4 @@
-#include <cassert>
+#include <cstdlib>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -6,6 +6,18 @@
 #include "dsa/DualStack.hpp"
 
 namespace {
+
+int gPassed = 0;
+
+void requireTrue(bool condition, const char* expr, int line) {
+    if (!condition) {
+        std::cerr << "[FAIL] Line " << line << ": " << expr << "\n";
+        std::exit(1);
+    }
+    ++gPassed;
+}
+
+#define CHECK(expr) requireTrue((expr), #expr, __LINE__)
 
 template <typename T>
 void assignSelfCopy(dsa::DualStack<T>& target, const dsa::DualStack<T>& alias) {
@@ -25,7 +37,7 @@ void expectThrows(Fn&& fn) {
     } catch (const std::exception&) {
         threw = true;
     }
-    assert(threw);
+    CHECK(threw);
 }
 
 void testRuleOfFiveDeepCopyAndMove() {
@@ -33,57 +45,57 @@ void testRuleOfFiveDeepCopyAndMove() {
     for (int i = 0; i < 12; ++i) {
         original.pushUndo("CMD-" + std::to_string(i));
     }
-    assert(original.undoSize() == 12);
-    assert(original.undoCapacity() >= 16);
+    CHECK(original.undoSize() == 12);
+    CHECK(original.undoCapacity() >= 16);
 
     original.popUndoToRedo();
     original.popUndoToRedo();
-    assert(original.undoSize() == 10);
-    assert(original.redoSize() == 2);
-    assert(original.topUndo() == "CMD-9");
-    assert(original.topRedo() == "CMD-10");
+    CHECK(original.undoSize() == 10);
+    CHECK(original.redoSize() == 2);
+    CHECK(original.topUndo() == "CMD-9");
+    CHECK(original.topRedo() == "CMD-10");
 
     // 1. Copy constructor -> independent buffer
     dsa::DualStack<std::string> copyCtor(original);
-    assert(copyCtor.keepsPromise());
-    assert(copyCtor.undoSize() == 10);
-    assert(copyCtor.redoSize() == 2);
+    CHECK(copyCtor.keepsPromise());
+    CHECK(copyCtor.undoSize() == 10);
+    CHECK(copyCtor.redoSize() == 2);
     copyCtor.pushUndo("NEW-ON-COPY");
-    assert(copyCtor.redoSize() == 0);
-    assert(original.redoSize() == 2);
+    CHECK(copyCtor.redoSize() == 0);
+    CHECK(original.redoSize() == 2);
 
     // 2. Copy assignment + self-copy
     dsa::DualStack<std::string> copyAssign(2);
     copyAssign.pushUndo("STALE");
     copyAssign = original;
-    assert(copyAssign.keepsPromise());
-    assert(copyAssign.undoSize() == 10);
-    assert(copyAssign.topUndo() == "CMD-9");
+    CHECK(copyAssign.keepsPromise());
+    CHECK(copyAssign.undoSize() == 10);
+    CHECK(copyAssign.topUndo() == "CMD-9");
     assignSelfCopy(copyAssign, copyAssign);
-    assert(copyAssign.keepsPromise());
-    assert(copyAssign.undoSize() == 10);
+    CHECK(copyAssign.keepsPromise());
+    CHECK(copyAssign.undoSize() == 10);
 
     // 3. Move constructor + moved-from reuse
     dsa::DualStack<std::string> movedCtor(std::move(copyAssign));
-    assert(movedCtor.keepsPromise());
-    assert(movedCtor.undoSize() == 10);
-    assert(movedCtor.redoSize() == 2);
-    assert(copyAssign.keepsPromise());
-    assert(copyAssign.undoSize() == 0);
+    CHECK(movedCtor.keepsPromise());
+    CHECK(movedCtor.undoSize() == 10);
+    CHECK(movedCtor.redoSize() == 2);
+    CHECK(copyAssign.keepsPromise());
+    CHECK(copyAssign.undoSize() == 0);
     copyAssign.pushUndo("REBORN");
-    assert(copyAssign.topUndo() == "REBORN");
+    CHECK(copyAssign.topUndo() == "REBORN");
 
     // 4. Move assignment + self-move
     dsa::DualStack<std::string> movedAssign(2);
     movedAssign.pushUndo("OLD");
     movedAssign = std::move(movedCtor);
-    assert(movedAssign.keepsPromise());
-    assert(movedAssign.undoSize() == 10);
-    assert(movedAssign.redoSize() == 2);
-    assert(movedCtor.keepsPromise());
+    CHECK(movedAssign.keepsPromise());
+    CHECK(movedAssign.undoSize() == 10);
+    CHECK(movedAssign.redoSize() == 2);
+    CHECK(movedCtor.keepsPromise());
     assignSelfMove(movedAssign, movedAssign);
-    assert(movedAssign.keepsPromise());
-    assert(movedAssign.undoSize() == 10);
+    CHECK(movedAssign.keepsPromise());
+    CHECK(movedAssign.undoSize() == 10);
 }
 
 void testPopUndoRedoAndErrorBounds() {
@@ -97,17 +109,17 @@ void testPopUndoRedoAndErrorBounds() {
     ds.pushUndo(20);
     ds.pushUndo(30);
     ds.popUndoToRedo();
-    assert(ds.topUndo() == 20);
-    assert(ds.topRedo() == 30);
+    CHECK(ds.topUndo() == 20);
+    CHECK(ds.topRedo() == 30);
 
     ds.popRedoToUndo();
-    assert(ds.topUndo() == 30);
-    assert(!ds.canRedo());
+    CHECK(ds.topUndo() == 30);
+    CHECK(!ds.canRedo());
 
     ds.popUndoToRedo();
     ds.pushUndo(40);
-    assert(!ds.canRedo());
-    assert(ds.undoSize() == 3);
+    CHECK(!ds.canRedo());
+    CHECK(ds.undoSize() == 3);
 }
 
 }  // namespace
@@ -115,6 +127,6 @@ void testPopUndoRedoAndErrorBounds() {
 int main() {
     testRuleOfFiveDeepCopyAndMove();
     testPopUndoRedoAndErrorBounds();
-    std::cout << "[PASS] test_dual_stack_ro5: all Rule of Five and DualStack tests passed.\n";
+    std::cout << "[PASS] test_dual_stack_ro5: Passed: " << gPassed << ", Failed: 0\n";
     return 0;
 }

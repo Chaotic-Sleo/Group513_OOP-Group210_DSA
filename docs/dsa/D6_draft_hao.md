@@ -24,4 +24,4 @@
 - **Giải pháp Refactor:**
   1. Dùng ngưỡng kết hợp `(occupiedCount_ + tombstoneCount_ + 1) * 10 >= tableCap_ * 7`: nếu `occupiedCount_ * 2 >= tableCap_` mới nhân đôi bảng (`tableCap_ * 2`), ngược lại giữ nguyên `tableCap_` để **dọn sạch tombstone tại chỗ** (*in-place tombstone reclamation*).
   2. Sửa thứ tự `popTopEntry()` lấy `topSlot` trước khi di chuyển `heap_[0]` và thêm hàm `verifyIntegrity()` kiểm tra toàn phần song ánh `table_ <-> heap_` + tính chất heap ở mọi bước stress test.
-- **Bằng chứng sau refactor:** `test_indexed_heap_ro5` vượt qua 5,000 phép ngẫu nhiên `push/update/remove/popTop` đối chiếu từng phần tử với Oracle STL và benchmark `bench_heap` đạt `1.6871 ms` ở `100,000` bản ghi (`checksum_match: true`).
+- **Bằng chứng sau refactor:** `test_indexed_heap_ro5` vượt qua 5,000 phép ngẫu nhiên `push/update/remove/popTop` đối chiếu từng phần tử với Oracle STL và benchmark `bench_heap` (bản tích hợp [mc2a_indexed_heap_results.json](../../artifacts/benchmarks/mc2a_indexed_heap_results.json)) đạt `1.4265 ms` vs `284.1035 ms` (**199.16x**) ở `100,000` bản ghi (`checksum_match: true`).

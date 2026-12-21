@@ -4,45 +4,54 @@
 
 - **Thành viên nhóm (5 người):** **Hào** (Leader) · **Được** · **Hân** · **Long** · **Đạt**
 - **Giảng viên:** Bao Vu Dinh (T-Bao)
-- **Tài liệu định hướng:** [PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md) · [TEAM_PLAN.md](TEAM_PLAN.md) · [Needed.md](Needed.md)
+- **Tài liệu định hướng:** [PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md) · [TEAM_PLAN.md](TEAM_PLAN.md) · [D9 OOP](docs/oop/D9_oop_submission_guide.md) · [D9 DSA](docs/dsa/D9_dsa_submission_guide.md)
 
 ## Build & Kiểm thử nhanh
 
 ### Trên Windows (MSYS2 UCRT64 `g++` + `mingw32-make`)
 ```powershell
-cmake --preset win-dev
+# Build Debug nghiêm ngặt (-Werror) & chạy đủ 14/14 unit test
+cmake --preset win-dev -DENABLE_WERROR=ON
 cmake --build --preset win-dev
 ctest --preset win-dev --output-on-failure
+
+# Chạy Demo end-to-end (mặc định) hoặc Menu tương tác cho buổi bảo vệ D8
 .\build\win-dev\ecommerce_app.exe
+.\build\win-dev\ecommerce_app.exe --interactive
+
+# Build Release Benchmark (-O2 -DNDEBUG, -Werror) & chạy đủ 5 benchmark độc lập
+cmake --preset win-benchmark -DENABLE_WERROR=ON
+cmake --build --preset win-benchmark
+.\build\win-benchmark\bench_lookup.exe artifacts/benchmarks/mc1_results.json
+.\build\win-benchmark\bench_heap.exe artifacts/benchmarks/mc2a_indexed_heap_results.json
+.\build\win-benchmark\bench_range_query.exe artifacts/benchmarks/mc2b_sr3_results.json
+.\build\win-benchmark\bench_trie.exe artifacts/benchmarks/sr4_trie_results.json
+.\build\win-benchmark\bench_circular_buffer.exe artifacts/benchmarks/sr5_circular_buffer_results.json
 ```
 
-### Trên Ubuntu / WSL (Khuyên dùng cho ASan/UBSan & Benchmark)
+### Trên Ubuntu / WSL (ASan/UBSan & Benchmark)
 ```bash
-# Cài công cụ một lần (gồm python-is-python3 để hooks chạy lệnh `python` trực tiếp)
 sudo apt update && sudo apt install -y \
   build-essential g++ cmake make python3-pip python-is-python3 \
   python3-pytest python3-mypy python3-matplotlib
 
-# 1. Kiểm tra sạch bộ nhớ & Undefined Behavior (OOP Mục 5.3)
+# 1. Quét ranh giới OOP & chạy 14/14 test dưới ASan + UBSan + Werror
+python3 .agents/hooks/domain_boundary_guard.py --scan-all
 cmake --preset oop-sanitize
 cmake --build --preset oop-sanitize
 ctest --preset oop-sanitize --output-on-failure
 
-# 2. Build Release để chạy Benchmark DSA 10.000 vs 100.000+ (DSA Mục 5.3)
-cmake --preset dsa-benchmark
+# 2. Build Release để chạy Benchmark DSA 10.000 vs 100.000+
+cmake --preset dsa-benchmark -DENABLE_WERROR=ON
 cmake --build --preset dsa-benchmark
-./build/dsa-benchmark/ecommerce_bench
 ```
+
+### Trực quan hóa Offline (`viz/index.html`)
+Mở trực tiếp [viz/index.html](viz/index.html) bằng trình duyệt (không cần web server / Internet) để xem đủ **6/6 bộ số liệu thực đo** của cả 5 thành viên và trình mô phỏng vòng tròn `CircularBuffer<T>`.
 
 ### Phần dịch Python 3.12+ (`translation_python/`)
 ```bash
 python -m unittest discover -s translation_python -v
 pytest translation_python
 mypy --strict translation_python
-```
-
-### Tra cứu nhanh giáo trình PDF (Không nạp file 174 MB vào AI context)
-```bash
-pip install -r requirements-dev.txt
-python scripts/search_pdf.py --pdf GiaoTrinhDSA.pdf --query "Hash Table" --max-pages 3
 ```

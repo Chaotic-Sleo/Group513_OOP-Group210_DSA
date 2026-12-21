@@ -59,12 +59,23 @@ add_library(infrastructure_layer STATIC
 target_include_directories(infrastructure_layer PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(infrastructure_layer PRIVATE project_warnings)
 
+add_library(presentation_layer STATIC
+    src/presentation/ConsoleCli.cpp
+)
+target_include_directories(presentation_layer PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_link_libraries(presentation_layer PUBLIC
+    domain_core
+    dsa_core
+)
+target_link_libraries(presentation_layer PRIVATE project_warnings)
+
 # Main CLI application (Composition Root)
 add_executable(ecommerce_app
     src/main.cpp
 )
 target_link_libraries(ecommerce_app PRIVATE
     project_warnings
+    presentation_layer
     domain_core
     dsa_core
     infrastructure_layer

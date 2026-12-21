@@ -1,5 +1,5 @@
 #include <algorithm>
-#include <cassert>
+#include <cstdlib>
 #include <functional>
 #include <iostream>
 #include <random>
@@ -10,6 +10,18 @@
 #include "dsa/IndexedHeap.hpp"
 
 namespace {
+
+int gPassed = 0;
+
+void requireTrue(bool condition, const char* expr, int line) {
+    if (!condition) {
+        std::cerr << "[FAIL] Line " << line << ": " << expr << "\n";
+        std::exit(1);
+    }
+    ++gPassed;
+}
+
+#define CHECK(expr) requireTrue((expr), #expr, __LINE__)
 
 template <typename K, typename V, typename Comp>
 void assignSelfCopy(dsa::IndexedHeap<K, V, Comp>& target,
@@ -31,7 +43,7 @@ void expectThrows(Fn&& fn) {
     } catch (const std::exception&) {
         threw = true;
     }
-    assert(threw);
+    CHECK(threw);
 }
 
 void testRuleOfFiveAndPopTopKeySync() {
@@ -42,38 +54,38 @@ void testRuleOfFiveAndPopTopKeySync() {
     h.push("ORD-4", 70);
     h.verifyIntegrity();
 
-    assert(h.peekTop().key == "ORD-4");
+    CHECK(h.peekTop().key == "ORD-4");
     auto top = h.popTopEntry();
-    assert(top.key == "ORD-4" && top.value == 70);
+    CHECK(top.key == "ORD-4" && top.value == 70);
     h.verifyIntegrity();
 
     h.update("ORD-1", 95);
     h.verifyIntegrity();
-    assert(h.peekTop().key == "ORD-1");
+    CHECK(h.peekTop().key == "ORD-1");
 
     // 1. Copy constructor -> independent mutation
     auto copyCtor(h);
     copyCtor.verifyIntegrity();
     copyCtor.push("ORD-COPY", 200);
-    assert(copyCtor.size() == 4);
-    assert(h.size() == 3);
-    assert(!h.contains("ORD-COPY"));
+    CHECK(copyCtor.size() == 4);
+    CHECK(h.size() == 3);
+    CHECK(!h.contains("ORD-COPY"));
 
     // 2. Copy assignment + self-copy
     dsa::IndexedHeap<std::string, int, std::greater<int>> copyAssign(8);
     copyAssign.push("OLD", 1);
     copyAssign = h;
     copyAssign.verifyIntegrity();
-    assert(copyAssign.size() == 3);
+    CHECK(copyAssign.size() == 3);
     assignSelfCopy(copyAssign, copyAssign);
     copyAssign.verifyIntegrity();
 
     // 3. Move constructor + moved-from reuse
     auto movedCtor(std::move(copyAssign));
     movedCtor.verifyIntegrity();
-    assert(movedCtor.size() == 3);
-    assert(copyAssign.keepsPromise());
-    assert(copyAssign.empty());
+    CHECK(movedCtor.size() == 3);
+    CHECK(copyAssign.keepsPromise());
+    CHECK(copyAssign.empty());
     copyAssign.push("REUSED", 42);
     copyAssign.verifyIntegrity();
 
@@ -82,7 +94,7 @@ void testRuleOfFiveAndPopTopKeySync() {
     movedAssign.push("STALE", 5);
     movedAssign = std::move(movedCtor);
     movedAssign.verifyIntegrity();
-    assert(movedAssign.size() == 3);
+    CHECK(movedAssign.size() == 3);
     assignSelfMove(movedAssign, movedAssign);
     movedAssign.verifyIntegrity();
 
@@ -133,13 +145,13 @@ void testRandomizedOracleStress5000Ops() {
                     }
                 }
                 const auto popped = heap.popTopEntry();
-                assert(popped.value == bestVal);
-                assert(oracle.at(popped.key) == popped.value);
+                CHECK(popped.value == bestVal);
+                CHECK(oracle.at(popped.key) == popped.value);
                 oracle.erase(popped.key);
             }
         }
 
-        assert(heap.size() == oracle.size());
+        CHECK(heap.size() == oracle.size());
         if (step % 50 == 0) {
             heap.verifyIntegrity();
         }
@@ -148,10 +160,10 @@ void testRandomizedOracleStress5000Ops() {
     heap.verifyIntegrity();
     while (!heap.empty()) {
         const auto popped = heap.popTopEntry();
-        assert(oracle.at(popped.key) == popped.value);
+        CHECK(oracle.at(popped.key) == popped.value);
         oracle.erase(popped.key);
     }
-    assert(oracle.empty());
+    CHECK(oracle.empty());
 }
 
 }  // namespace
@@ -159,6 +171,6 @@ void testRandomizedOracleStress5000Ops() {
 int main() {
     testRuleOfFiveAndPopTopKeySync();
     testRandomizedOracleStress5000Ops();
-    std::cout << "[PASS] test_indexed_heap_ro5: Rule of Five + 5,000-op oracle stress passed.\n";
+    std::cout << "[PASS] test_indexed_heap_ro5: Passed: " << gPassed << ", Failed: 0\n";
     return 0;
 }

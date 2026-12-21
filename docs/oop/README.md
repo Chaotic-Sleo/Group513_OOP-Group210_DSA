@@ -2,10 +2,10 @@
 
 > Tuân thủ 100% Rubric & Deliverables (D1–D9) trong [OOP_TARGET.pdf](../../OOP_TARGET.pdf).
 
-- [ ] `D1_individual/` — 5 bản D1 cá nhân độc lập (Tuần 4)
-- [ ] `D2_oop_requirements.md` — MC1–MC3 + 5 Yêu cầu tự chọn `SR1`–`SR5` (Tuần 4)
-- [ ] `D3_oop_design_dossier.md` — CRC, Invariants, Class Diagram, Ownership Map, P1–P5, 3 Quyết định cạnh tranh, Bảng ngữ nghĩa Python (Nháp Tuần 7 → Chính thức Tuần 13)
-- [ ] `D5_oop_evidence.md` — Unit test vi phạm/fake, `-Wall -Wextra`, Ubuntu ASan/UBSan, Lifetime Log MC2, Nhật ký Debug (Tuần 9–12)
-- [ ] `D6_oop_eval_refactor.md` — 5 Critique (<= 0.5 trang), 5 Refactor có test, Báo cáo tác động Change Request Tuần 11 (Tuần 13)
-- [ ] `D7_oop_ai_reflection/` — AI-Audit OOP (4 nhóm lỗi OOP) + 5 Nhật ký AI & Reflection cá nhân (Tuần 14)
-- [ ] `D9_oop_submission_guide.md` — Gói nộp cuối cùng OOP (Tuần 15)
+- [x] `D1_individual/` — 5 bản D1 cá nhân độc lập (Tuần 4)
+- [ ] `D2_oop_requirements.md` — MC1–MC3 + 5 Yêu cầu tự chọn `SR1`–`SR5` *(chờ Đạt tick xác nhận `[x]`)*
+- [x] `D3_oop_design_dossier.md` — CRC, Invariants, Unified Class Diagram, Ownership Map, P1–P5, Competing Decisions, Python Semantics *(từ 5 `D3_draft_*.md`)*
+- [x] `D5_oop_evidence.md` — Unit test 14/14 PASS, `-Werror`, Lifetime Log MC2, Debug Log *(còn `DBG-OOP-05` chờ Được & ảnh CI 14/14)*
+- [ ] `D6_oop_eval_refactor.md` — Đã tổng hợp Hào/Hân/Long + Refactor Đạt *(chờ Được `D6_draft_duoc`, Đạt review Hào, và CR Tuần 11)*
+- [ ] `D7_oop_ai_reflection/` — Đã có `ai_audit_group.md` + 4/5 nhật ký cá nhân *(chờ `D7_Duoc.md`)*
+- [x] `D9_oop_submission_guide.md` — Hướng dẫn tái lập, demo 4 phút & checklist gói nộp OOP

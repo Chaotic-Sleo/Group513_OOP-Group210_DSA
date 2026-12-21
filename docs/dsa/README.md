@@ -2,10 +2,10 @@
 
 > Tuân thủ 100% Rubric & Deliverables (D1–D9) trong [DSA_TARGET.md](../../DSA_TARGET.md).
 
-- [ ] `D1_individual/` — 5 bản D1 cá nhân độc lập (Ngày 5 / Tuần 5)
-- [ ] `D2_dsa_requirements.md` — Input/Output/Constraints, MC1–MC2, 5 Yêu cầu tự chọn `SR1`–`SR5`, Cặp xung đột thật (Ngày 5 / Tuần 5)
-- [ ] `D3_dsa_design_dossier.md` — Bảng 7 tiêu chí & Q1–Q4 (Ch.16) cho mọi yêu cầu, Giải pháp `IndexedHeap` cho xung đột, Phương án bị loại, Kiến trúc 3 tầng & Visualization (Ngày 13 / Tuần 13)
-- [ ] `D5_dsa_evidence.md` — Unit test edge cases & Rule of Five, Nhật ký Debug DSA, Benchmark 10.000 vs 100.000+ bản ghi so sánh Linear Scan (Ngày 12–15)
-- [ ] `D6_dsa_peer_review.md` — 5 Peer Technical Review cá nhân (<= 0.5 trang/người) về code CTDL của bạn cùng nhóm (Ngày 12–13)
-- [ ] `D7_dsa_ai_reflection/` — AI-Audit DSA (giả định ẩn/Big-O/edge cases) + 5 Nhật ký AI & Reflection cá nhân (Ngày 14–15)
-- [ ] `D9_dsa_submission_guide.md` — Gói nộp cuối cùng DSA (Ngày 15)
+- [x] `D1_individual/` — 5 bản D1 cá nhân độc lập (Ngày 5 / Tuần 5)
+- [ ] `D2_dsa_requirements.md` — Input/Output/Constraints, MC1–MC2, `SR1`–`SR5`, Cặp xung đột thật *(chờ Đạt tick xác nhận `[x]`)*
+- [x] `D3_dsa_design_dossier.md` — Bảng 7 tiêu chí & Q1–Q4 (Ch.16), Giải pháp `IndexedHeap`, Rule of Five matrix, Visualization *(từ 5 `D3_draft_*.md`)*
+- [x] `D5_dsa_evidence.md` — Unit test Rule of Five (`CHECK()` chạy cả `-DNDEBUG`), Debug Log, đủ 6/6 Benchmark 10k→100k trong `results.json` & `viz/index.html`
+- [ ] `D6_dsa_peer_review.md` — Đã tổng hợp Hào/Hân/Long + Refactor Đạt *(chờ Được `D6_draft_duoc`, Đạt review Hào, và CR Tuần 11)*
+- [ ] `D7_dsa_ai_reflection/` — Đã có `ai_audit_group.md` + 4/5 nhật ký cá nhân *(chờ `D7_Duoc.md`)*
+- [x] `D9_dsa_submission_guide.md` — Hướng dẫn tái lập 5 benchmark, mở `viz/index.html` offline & demo 3 phút

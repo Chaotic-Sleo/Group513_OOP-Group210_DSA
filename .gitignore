@@ -24,6 +24,7 @@ venv/
 
 # Runtime logs & temporary benchmark outputs
 artifacts/logs/
+artifacts/data/
 artifacts/benchmarks/*.tmp
 .agents/logs/
 

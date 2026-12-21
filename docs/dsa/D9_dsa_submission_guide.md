@@ -11,7 +11,7 @@
 | :--- | :--- | :--- |
 | **D1 (5 bản độc lập $\le 1$ trang)** | `docs/dsa/D1_individual/D1_{Hao,Duoc,Han,Long,Dat}.md` | Cả 5 thành viên |
 | **D2 (Đặc tả bài toán & Xung đột)** | `docs/dsa/D2_dsa_requirements.md` (+ `D2_gop_SR*.md`) | Được biên tập, cả 5 đóng góp |
-| **D3 (7 tiêu chí, Q1–Q4 & Giải pháp xung đột)** | `docs/dsa/D3_dsa_design_dossier.md` (+ `D3_draft_*.md`) | Hào tổng hợp, 5 phần ký tên |
+| **D3 (7 tiêu chí, Q1–Q4 & Giải pháp xung đột)** | `docs/dsa/D3_dsa_design_dossier.md` (+ 5 `D3_draft_*.md`) | Hào tổng hợp, 5 phần ký tên |
 | **D4 (Mã nguồn CTDL tự cài từ đầu)** | `src/dsa/` (`HashTable`, `IndexedHeap`, `DualStack`, `MergeSort`, `BinarySearchRange`, `PrefixSum`, `Trie`, `CircularBuffer`) | 5 thành viên (Rule of Five) |
 | **D5 (Unit Test Ro5, Benchmark 10k/100k & Debug Log)** | `docs/dsa/D5_dsa_evidence.md` + `artifacts/benchmarks/*.json` | Đạt tổng hợp Debug/Viz + các chủ sở hữu |
 | **D6 (5 Peer Technical Reviews $\le 0.5$ trang)** | `docs/dsa/D6_dsa_peer_review.md` (+ `D6_draft_*.md`) | Vòng tròn review 5 thành viên |
@@ -21,39 +21,47 @@
 
 ---
 
-## 2. Hướng dẫn Tái lập 1-Click: Biên dịch, Unit Test ASan/UBSan & Benchmark
+## 2. Hướng dẫn Tái lập 1-Click: Biên dịch, Unit Test ASan/UBSan & Đủ 5 Benchmark
 
 ### 2.1 Trên Ubuntu / Linux (Khuyến nghị chấm điểm chính thức)
 ```bash
 # 1. Kiểm tra ranh giới OOP/DSA (0 vi phạm)
 python3 .agents/hooks/domain_boundary_guard.py --scan-all
 
-# 2. Build & chạy toàn bộ Unit Test dưới ASan + UBSan + Werror (0 warning, 0 leak)
+# 2. Build & chạy toàn bộ 14/14 Unit Tests dưới ASan + UBSan + Werror (0 warning, 0 leak)
 cmake --preset oop-sanitize
 cmake --build --preset oop-sanitize
 ctest --preset oop-sanitize --output-on-failure
 
 # 3. Build Release Benchmark (-O2 -DNDEBUG, TẮT Sanitizer!)
-cmake --preset dsa-benchmark
+cmake --preset dsa-benchmark -DENABLE_WERROR=ON
 cmake --build --preset dsa-benchmark
 
-# 4. Chạy lại Benchmark 10k / 50k / 100k và xuất JSON thật
+# 4. Chạy lại toàn bộ 5 Benchmark 10k / 50k / 100k và xuất JSON thật
+./build/dsa-benchmark/bench_lookup artifacts/benchmarks/mc1_results.json
+./build/dsa-benchmark/bench_heap artifacts/benchmarks/mc2a_indexed_heap_results.json
+./build/dsa-benchmark/bench_range_query artifacts/benchmarks/mc2b_sr3_results.json
 ./build/dsa-benchmark/bench_trie artifacts/benchmarks/sr4_trie_results.json
 ./build/dsa-benchmark/bench_circular_buffer artifacts/benchmarks/sr5_circular_buffer_results.json
 ```
 
 ### 2.2 Trên Windows (MSYS2 UCRT64 `g++`)
 ```powershell
-# Biên dịch và chạy nhanh Unit Test SR5 (CircularBuffer Rule of Five)
-g++ -std=c++17 -Wall -Wextra -Wpedantic -Wshadow -Werror -Isrc `
-    tests/dsa/test_circular_buffer_ro5.cpp -o build/win-check/test_circular_buffer_ro5.exe
-.\build\win-check\test_circular_buffer_ro5.exe
+# 1. Build Debug & chạy đủ 14/14 Unit Tests (-Werror)
+cmake --preset win-dev -DENABLE_WERROR=ON
+cmake --build --preset win-dev
+ctest --preset win-dev --output-on-failure
 
-# Chạy Benchmark SR5 chế độ Release (-O2 -DNDEBUG)
-g++ -std=c++17 -O2 -DNDEBUG -Wall -Wextra -Wpedantic -Wshadow -Werror -I. -Isrc `
-    benchmarks/bench_circular_buffer.cpp benchmarks/DataGenerator.cpp `
-    -o build/win-bench/bench_circular_buffer.exe
-.\build\win-bench\bench_circular_buffer.exe artifacts/benchmarks/sr5_circular_buffer_results.json
+# 2. Build Release Benchmark (-O2 -DNDEBUG, -Werror)
+cmake --preset win-benchmark -DENABLE_WERROR=ON
+cmake --build --preset win-benchmark
+
+# 3. Chạy lại đủ 5 Benchmark độc lập
+.\build\win-benchmark\bench_lookup.exe artifacts/benchmarks/mc1_results.json
+.\build\win-benchmark\bench_heap.exe artifacts/benchmarks/mc2a_indexed_heap_results.json
+.\build\win-benchmark\bench_range_query.exe artifacts/benchmarks/mc2b_sr3_results.json
+.\build\win-benchmark\bench_trie.exe artifacts/benchmarks/sr4_trie_results.json
+.\build\win-benchmark\bench_circular_buffer.exe artifacts/benchmarks/sr5_circular_buffer_results.json
 ```
 
 ---
@@ -61,7 +69,14 @@ g++ -std=c++17 -O2 -DNDEBUG -Wall -Wextra -Wpedantic -Wshadow -Werror -I. -Isrc 
 ## 3. Hướng dẫn Trình chiếu Visualization (`viz/index.html` — Offline 100%)
 
 1. Mở trực tiếp tệp **[viz/index.html](../../viz/index.html)** bằng bất kỳ trình duyệt hiện đại nào (Chrome, Edge, Firefox) — **không cần chạy web server, không cần kết nối Internet**.
-2. Trang đã nhúng sẵn số liệu đo thực tế từ `artifacts/benchmarks/sr5_circular_buffer_results.json` và `artifacts/benchmarks/sr4_trie_results.json`, đồng thời có nút **"Nạp thêm file JSON"** để mở trực tiếp mọi tệp benchmark khác (`mc1_results.json`, `mc2a_heap_results.json`, `mc2b_range_results.json`).
+2. Trang đã **nhúng sẵn toàn bộ 6 bộ số liệu thực đo của cả 5/5 thành viên** từ `artifacts/benchmarks/results.json`:
+   - `mc1_hashtable` (Được — **4,226.00x** @ 100k)
+   - `mc2a_indexed_heap` (Hào — **199.16x** @ 100k)
+   - `mc2b_range_query` (Hân — **1,212.98x** @ 100k)
+   - `sr3_prefix_sum` (Hân — **13,283.72x** @ 100k)
+   - `sr4_trie` (Long — **172.79x** @ 100k)
+   - `sr5_circular_buffer` (Đạt — **167.66x** @ 100k)
+   Đồng thời hỗ trợ nút **"Nạp thêm file JSON"** để mở cả file đơn lẫn `results.json` tổng hợp.
 3. **Tab 2 (`CircularBuffer<T> Ring Simulator`)** cho phép nhấn `+ Push` / `+ Burst 5` / `Pop Oldest` trực tiếp trong phòng bảo vệ để chứng minh công thức `(head_ + count_) % capacity_` và hành vi ghi đè FIFO $O(1)$.
 
 ---
@@ -70,18 +85,20 @@ g++ -std=c++17 -O2 -DNDEBUG -Wall -Wextra -Wpedantic -Wshadow -Werror -I. -Isrc 
 
 | Mốc thời gian | Nội dung trình bày trực tiếp | Công cụ / Màn hình hiển thị |
 | :---: | :--- | :--- |
-| **0:00 – 0:45** | Giới thiệu kiến trúc 3 tầng (tách `CsvStorage` chỉ nạp/lưu, không truy vấn) và 5 CTDL tự cài đặt từ đầu (`HashTable`, `IndexedHeap`, `MergeSort+Range`, `Trie`, `CircularBuffer`). | `viz/index.html` — Tab 3 + `src/dsa/` |
-| **0:45 – 1:45** | Trình chiếu đường cong Benchmark 10k → 50k → 100k: chứng minh tốc độ vượt trội hàng trăm lần so với Linear Scan & Checksum MATCH 100%. | `viz/index.html` — Tab 1 + chạy nhanh `bench_circular_buffer` / `bench_trie` |
-| **1:45 – 2:30** | Demo trực tiếp cơ chế đồng bộ `IndexedHeap` (xung đột DSA 5.4) & mô phỏng quay vòng `CircularBuffer<T>` (SR5 — không phải LRU Cache). | CLI demo + `viz/index.html` — Tab 2 |
-| **2:30 – 3:00** | Trình bày bằng chứng Unit Test Rule of Five sạch 0 leak dưới Ubuntu ASan/UBSan và sẵn sàng bước vào vấn đáp cá nhân không AI. | `docs/dsa/D5_dsa_evidence.md` |
+| **0:00 – 0:45** | Giới thiệu kiến trúc 3 tầng (tách `CsvStorage` chỉ nạp/lưu, không truy vấn) và 5 cụm CTDL tự cài từ đầu của cả 5 thành viên (`HashTable`, `IndexedHeap`+`DualStack`, `MergeSort`+`BinarySearchRange`+`PrefixSum`, `Trie`, `CircularBuffer`). | `viz/index.html` — Tab 3 + `src/dsa/` |
+| **0:45 – 1:45** | Trình chiếu đủ 6 đường cong Benchmark 10k → 50k → 100k: chứng minh tốc độ vượt trội từ **167x đến 13,283x** so với Linear Scan & Checksum MATCH 100%. | `viz/index.html` — Tab 1 |
+| **1:45 – 2:30** | Demo trực tiếp cơ chế đồng bộ `IndexedHeap` (xung đột DSA 5.4 — khác LRU Cache) qua CLI `--interactive` & mô phỏng quay vòng `CircularBuffer<T>` (SR5). | `ecommerce_app --interactive` + `viz/index.html` Tab 2 |
+| **2:30 – 3:00** | Trình bày bằng chứng Unit Test Rule of Five (sạch 0 warning cả Debug & Release `-Werror`) và sẵn sàng vấn đáp cá nhân không AI. | `docs/dsa/D5_dsa_evidence.md` |
 
 ---
 
 ## 5. Checklist Kiểm định Trước Khi Nộp Cuối (Tuần 15)
 
-- [x] `src/dsa/CircularBuffer.hpp` có đủ Complexity Header, Rule of Five và 10,204 assertions PASS (`0` warnings `-Werror`).
+- [x] `src/dsa/` hoàn tất cả 5/5 thành viên: `HashTable`, `IndexedHeap`, `DualStack`, `MergeSort`, `BinarySearchRange`, `PrefixSum`, `Trie`, `CircularBuffer` (đầy đủ Complexity Header + Rule of Five + 0 forbidden STL shortcuts).
 - [x] `benchmarks/DataGenerator.*` sinh dữ liệu chuẩn 10k / 50k / 100k+ có hạt giống cố định (`seed = 42`).
-- [x] `artifacts/benchmarks/sr5_circular_buffer_results.json` & `results.json` chứa số liệu đo thật ở `-O2 -DNDEBUG` có đối chiếu checksum.
-- [x] `viz/index.html` mở offline trực tiếp hiển thị đầy đủ biểu đồ và trình mô phỏng vòng tròn.
-- [ ] Chốt hợp nhất số liệu `MC1` (Được), `MC2a` (Hào), `MC2b` (Hân) vào `results.json` & `D5_dsa_evidence.md` sau khi merge đủ 5 nhánh.
-- [ ] Chạy `ctest --preset oop-sanitize` lần cuối trên tag `v1.0-final` (Ubuntu ASan/UBSan — Long xác nhận).
+- [x] Hợp nhất đủ **6/6 bộ số liệu thực đo** (`mc1`, `mc2a`, `mc2b`, `sr3`, `sr4`, `sr5`) vào `artifacts/benchmarks/results.json`, `viz/index.html`, và `D5_dsa_evidence.md` (checksum MATCH 100%).
+- [x] `viz/index.html` mở offline trực tiếp hiển thị đủ 6 biểu đồ, Tab 3 `badge ok` cho cả 5 thành viên và trình mô phỏng vòng tròn.
+- [x] `D3_dsa_design_dossier.md`, `D6_dsa_peer_review.md`, `D7_dsa_ai_reflection/ai_audit_group.md` đã tổng hợp từ hồ sơ thật.
+- [ ] **Được** bổ sung cá nhân: `D6_draft_duoc.md` & `D7_Duoc.md`.
+- [ ] **Đạt** cập nhật cá nhân: Review chéo Hào (Phần 2 `D6_draft_dat.md`) & tick xác nhận `[x]` tại `D2_dsa_requirements.md`.
+- [ ] Xác nhận quy mô benchmark Ngày 12 với giảng viên Bao Vu Dinh (T-Bao) và lưu ảnh chụp Ubuntu CI ASan/UBSan 14/14 mới nhất trên `main`.
