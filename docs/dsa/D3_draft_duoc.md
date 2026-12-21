@@ -47,7 +47,7 @@ Xét các cấu trúc dữ liệu trong phạm vi Ch.1–16 cho bài toán tra c
 - **Chọn Open Addressing (Linear Probing + Tombstone) thay vì Separate Chaining:**
   - Theo MINCLASS DSA Ch.08, Linear Probing lưu toàn bộ `Slot` nằm trên **một mảng liên tiếp (`Slot* slots_`)** nên rất thân thiện với **CPU cache** khi bước dò tăng tuần tự `idx + 1`.
   - Khi bảng dùng mảng `Slot` có trường `int state` (`EMPTY=0`, `OCCUPIED=1`, `DELETED=2`) và `std::unique_ptr<Entry> entry`, mỗi slot rỗng chỉ tốn nhẹ trạng thái + con trỏ null mà không cấp phát đối tượng `Sku`/`Product` rỗng (bảo toàn 100% bất biến constructor của tầng OOP Ch.05 — không cần thêm constructor rỗng giả tạo cho `Product`/`Sku`).
-  - *Đánh đổi phi tiệm cận ghi nhận rõ:* Dùng `std::unique_ptr<Entry>` phát sinh 1 lần cấp phát heap cho mỗi phần tử đang sống thay vì nhúng phẳng hoàn toàn (`std::optional`), nhưng đổi lại giữ 100% sự đơn giản theo đúng bài giảng OOP Ch.10–11 (MINCLASS) và trong đo đạc thực tế trên 100.000 bản ghi vẫn nhanh hơn Linear Scan **~1.783 lần**.
+  - *Đánh đổi phi tiệm cận ghi nhận rõ:* Dùng `std::unique_ptr<Entry>` phát sinh 1 lần cấp phát heap cho mỗi phần tử đang sống thay vì nhúng phẳng hoàn toàn (`std::optional`), nhưng đổi lại giữ 100% sự đơn giản theo đúng bài giảng OOP Ch.10–11 (MINCLASS) và trong đo đạc thực tế trên 100.000 bản ghi vẫn nhanh hơn Linear Scan **4,226.00×** ([mc1_results.json](../../artifacts/benchmarks/mc1_results.json)).
 
 ---
 
@@ -73,7 +73,7 @@ Xét các cấu trúc dữ liệu trong phạm vi Ch.1–16 cho bài toán tra c
 - **Đánh đổi đã chấp nhận (*Trade-off*):**
   1. Hy sinh khả năng duyệt có thứ tự và truy vấn khoảng (*range query*) — giao lại phần đó cho `MergeSort` + `BinarySearchRange` (`MC2b`).
   2. Giữ load factor tối đa `< 0.50` khiến mảng luôn dư ít nhất ~50% số ô trống so với kích thước dữ liệu thực tế để đổi lấy chuỗi dò ngắn.
-  3. Dùng `std::unique_ptr<Entry>` bên trong `Slot` để không làm gãy bất biến constructor của `Sku`/`Product`, chấp nhận chậm hơn nhúng phẳng hoàn toàn một chút (vẫn đạt ~1.783x speedup ở 100k bản ghi).
+  3. Dùng `std::unique_ptr<Entry>` bên trong `Slot` để không làm gãy bất biến constructor của `Sku`/`Product`, chấp nhận chậm hơn nhúng phẳng hoàn toàn một chút (vẫn đạt **4,226.00×** speedup ở 100k bản ghi).
 - **Điều kiện lựa chọn không còn đúng nữa (*Invalidation Conditions*):**
   1. Khách hàng yêu cầu thêm tính năng **lọc sản phẩm theo dải mã SKU** (vd: từ `SKU-1000` đến `SKU-2000`) hoặc xuất toàn bộ danh mục sắp sẵn theo chữ cái ở mọi lần đọc → nên chuyển sang **Balanced BST** hoặc **Sorted Array**.
   2. Hệ thống chuyển sang môi trường **real-time khắt khe** cấm hoàn toàn bất kỳ độ trễ đột biến $O(N)$ nào (kể cả lúc `rehash` đột ngột mảng 262.144 phần tử) → cần Balanced BST ($O(\log N)$ tệ nhất ổn định) hoặc Incremental Rehashing.

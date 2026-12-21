@@ -1,7 +1,7 @@
 # D6 — Hồ sơ Đánh giá, Peer Review & Refactor (OOP — `OOPR230279`)
 
 > **Phạm vi:** Tổng hợp 5 lượt Peer Technical Review ($\le 0.5$ trang/người), các ca Refactor đã kiểm chứng giữ nguyên hành vi, và khung **Báo cáo Tác động Change Request Tuần 11**.  
-> **Nguyên tắc liêm chính:** Tài liệu chỉ tổng hợp các bản đánh giá thực tế đã nộp; các phần cá nhân chưa gửi của **Được** và phần review chéo **Đạt → Hào** được ghi rõ trạng thái chờ, không tự viết thay.
+> **Nguyên tắc liêm chính:** Tài liệu chỉ tổng hợp các bản đánh giá thực tế đã nộp; phần review chéo chưa cập nhật của **Đạt → Hào** được ghi rõ trạng thái chờ, không tự viết thay.
 
 ---
 
@@ -13,7 +13,7 @@
 | **Hân** | **Long** (`SR4` Observer) | [D6_draft_han.md](D6_draft_han.md) | **Hoàn tất** | `IPromotionPolicy`/`IShippingFeePolicy` kế thừa `IPricingPolicy` (`final`) + Template Method 3 bước `ReportExporter` (`77/77` PASS) |
 | **Long** | **Đạt** (`SR5`, `MC2` RAII/Fakes) | [D6_draft_long.md](D6_draft_long.md) | **Hoàn tất** | Tách `isImportantOrderStatus()` + Strong Exception Safety (gọi `send()` trước khi đếm, `64/64` PASS) |
 | **Đạt** | **Hào** (`MC2`, `SR1`) | [D6_draft_dat.md](D6_draft_dat.md) | **Chờ Đạt cập nhật** *(Phần 2 cũ ghi "chưa mở PR")* | **Hoàn tất Phần 1:** `ScopedInputFile`/`ScopedOutputFile` + Registry Map `PolicyFactory` (`75/75` + `42/42` PASS) |
-| **Được** | **Hân** (`MC3`, `SR3`, Python) | `D6_draft_duoc.md` | **Chờ Được nộp** | **Chờ Được nộp** *(lưu ý: `D5_draft_duoc_mc1.md` đã ghi nhận refactor `std::unique_ptr<Entry>` & `nextCapacityForRehash()`)* |
+| **Được** | **Hân** (`MC3`, `SR3`, Python) | [D6_draft_duoc.md](D6_draft_duoc.md) | **Hoàn tất** | Tách `.hpp`/`.cpp` cho `Money`/`Sku`/`Quantity`, chuẩn hóa `keepsPromise()` + Strong Exception Safety (`90/90` PASS, `0` boundary violations) |
 
 ---
 
@@ -34,8 +34,9 @@
 ### 2.4 Đạt → Hào *(Chờ Đạt cập nhật)*
 - *(Chờ Đạt đọc trực tiếp mã nguồn Hào đã merge trên `main` và cập nhật Phần 2 của [D6_draft_dat.md](D6_draft_dat.md)).*
 
-### 2.5 Được → Hân *(Chờ Được nộp)*
-- *(Chờ Được nộp tệp `docs/oop/D6_draft_duoc.md`).*
+### 2.5 Được → Hân (`D6_draft_duoc.md`)
+- **Điểm mạnh:** `IPromotionPolicy`/`IShippingFeePolicy` kế thừa `IPricingPolicy` khóa `category()` & `calculateAmountCents()` (`final`) đạt LSP/OCP không sửa code cũ; tính phần trăm chống tràn `int64_t`; `ReportExporter::exportReport()` non-virtual khóa 3 bước Template Method (`0` boundary violations); `translation_python/money.py` khớp hợp đồng `Money` C++ (`@dataclass(frozen=True, slots=True)`, chặn `bool`, **11/11** PASS).
+- **Đề xuất cải tiến:** (1) Trong `ReportExporter::collectSnapshot()`, khi `revenueIndex != nullptr` nhánh kiểm tra `order.revenueCents < 0` trong `request.orders` bị bỏ qua trước khi in dòng đơn — nên kiểm tra mọi đơn trước khi rẽ nhánh; (2) Constructor policy nên chặn thêm `policyId` toàn khoảng trắng (`"   "`) và có thể gộp helper parse số nguyên trùng lặp với `PolicyFactory.cpp`.
 
 ---
 

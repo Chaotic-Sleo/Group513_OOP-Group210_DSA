@@ -12,7 +12,7 @@ Tất cả các kiểm tra dưới đây được chạy trực tiếp sau lần
 | Môi trường / Công cụ kiểm tra | Cấu hình / Cờ biên dịch | Kết quả quan sát thực tế |
 | :--- | :--- | :--- |
 | **Domain Boundary Guard** | `python .agents/hooks/domain_boundary_guard.py --scan-all` | `Domain boundary scan passed (0 violations).` |
-| **Windows MSYS2 (`g++ 15.2.0`)** | `cmake --preset win-dev` + `ctest --preset win-dev --output-on-failure` (`-std=c++17 -Wall -Wextra -Wpedantic`) | Build 0 warning; **4/4 test suite PASS** (`core_smoke_tests`, `test_inventory_invariants`, `test_hashtable_ro5`, `test_batch_dedup`) trong `0.88 sec`. |
+| **Windows MSYS2 (`g++ 15.2.0`)** | `cmake --preset win-dev -DENABLE_WERROR=ON` + `ctest --preset win-dev --output-on-failure` (`-std=c++17 -Wall -Wextra -Wpedantic -Werror`) | Build 0 warning; **4/4 test suite của Được PASS** (`core_smoke_tests`, `test_inventory_invariants`, `test_hashtable_ro5`, `test_batch_dedup`) và **14/14 CTest PASS (100%)** trên bản hợp nhất `main`. |
 | **Ubuntu WSL Debug + Sanitizers** | `/usr/bin/g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -g -O1 -fno-omit-frame-pointer -fsanitize=address,undefined` (`ASAN_OPTIONS=detect_leaks=1`) | **0 warning**, **0 memory leak**, **0 UB**:<br>• `core_smoke_tests`: **3/3** assertions pass<br>• `test_inventory_invariants`: **90/90** assertions pass<br>• `test_hashtable_ro5`: **61,321/61,321** assertions pass<br>• `test_batch_dedup`: **31/31** assertions pass |
 | **Ubuntu WSL Release (`-DNDEBUG`)** | `/usr/bin/g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -O2 -DNDEBUG` | Build **0 warning** (xác nhận `assert(keepsPromise())` sạch tuyệt đối dưới `-DNDEBUG`). |
 

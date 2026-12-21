@@ -1,7 +1,7 @@
 # AI-Audit Nhóm — Học phần OOP (`OOPR230279`)
 
-> **Điều phối:** Hân · **Nguồn kiểm chứng:** [D7_Hao.md](D7_Hao.md), [D7_Han.md](D7_Han.md), [D7_Long.md](D7_Long.md), [D7_Dat.md](D7_Dat.md), `D5_draft_*`, `tests/oop/*`, và `domain_boundary_guard.py`.  
-> **Lưu ý liêm chính:** Nhật ký cá nhân `D7_Duoc.md` hiện **chờ Được bổ sung**; các mục liên quan tới `MC1`/`SR2` dưới đây chỉ trích dẫn bằng chứng công khai đã có trong `src/` và `docs/dsa/D5_draft_duoc_mc1.md`.
+> **Điều phối:** Hân · **Nguồn kiểm chứng:** [D7_Hao.md](D7_Hao.md), [D7_Han.md](D7_Han.md), [D7_Long.md](D7_Long.md), [D7_Dat.md](D7_Dat.md), [D7_Duoc.md](D7_Duoc.md), `D5_draft_*`, `tests/oop/*`, và `domain_boundary_guard.py`.  
+> **Trạng thái liêm chính:** Đã tổng hợp đầy đủ **5/5** bản nhật ký & phản tư cá nhân của cả nhóm.
 
 ---
 
@@ -24,4 +24,4 @@
   - [x] [D7_Han.md](D7_Han.md)
   - [x] [D7_Long.md](D7_Long.md)
   - [x] [D7_Dat.md](D7_Dat.md)
-  - [ ] `D7_Duoc.md` *(Chờ Được nộp cá nhân)*
+  - [x] [D7_Duoc.md](D7_Duoc.md)

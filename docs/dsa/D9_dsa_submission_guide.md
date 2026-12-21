@@ -99,6 +99,6 @@ cmake --build --preset win-benchmark
 - [x] Hợp nhất đủ **6/6 bộ số liệu thực đo** (`mc1`, `mc2a`, `mc2b`, `sr3`, `sr4`, `sr5`) vào `artifacts/benchmarks/results.json`, `viz/index.html`, và `D5_dsa_evidence.md` (checksum MATCH 100%).
 - [x] `viz/index.html` mở offline trực tiếp hiển thị đủ 6 biểu đồ, Tab 3 `badge ok` cho cả 5 thành viên và trình mô phỏng vòng tròn.
 - [x] `D3_dsa_design_dossier.md`, `D6_dsa_peer_review.md`, `D7_dsa_ai_reflection/ai_audit_group.md` đã tổng hợp từ hồ sơ thật.
-- [ ] **Được** bổ sung cá nhân: `D6_draft_duoc.md` & `D7_Duoc.md`.
+- [x] **Được** bổ sung cá nhân: `D6_draft_duoc.md` & `D7_Duoc.md`.
 - [ ] **Đạt** cập nhật cá nhân: Review chéo Hào (Phần 2 `D6_draft_dat.md`) & tick xác nhận `[x]` tại `D2_dsa_requirements.md`.
 - [ ] Xác nhận quy mô benchmark Ngày 12 với giảng viên Bao Vu Dinh (T-Bao) và lưu ảnh chụp Ubuntu CI ASan/UBSan 14/14 mới nhất trên `main`.

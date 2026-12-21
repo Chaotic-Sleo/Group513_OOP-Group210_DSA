@@ -1,7 +1,7 @@
 # AI-Audit Nhóm — Học phần DSA (`DASA230179`)
 
-> **Điều phối:** Hân · **Nguồn kiểm chứng:** [D7_Hao.md](D7_Hao.md), [D7_Han.md](D7_Han.md), [D7_Long.md](D7_Long.md), [D7_Dat.md](D7_Dat.md), [D5_draft_duoc_mc1.md](../D5_draft_duoc_mc1.md), `tests/dsa/*`, và `artifacts/benchmarks/*.json`.  
-> **Lưu ý liêm chính:** Nhật ký cá nhân `D7_Duoc.md` hiện **chờ Được bổ sung**; mục về `HashTable` trích dẫn từ nhật ký debug công khai đã commit của Được (`D5_draft_duoc_mc1.md`).
+> **Điều phối:** Hân · **Nguồn kiểm chứng:** [D7_Hao.md](D7_Hao.md), [D7_Han.md](D7_Han.md), [D7_Long.md](D7_Long.md), [D7_Dat.md](D7_Dat.md), [D7_Duoc.md](D7_Duoc.md), [D5_draft_duoc_mc1.md](../D5_draft_duoc_mc1.md), `tests/dsa/*`, và `artifacts/benchmarks/*.json`.  
+> **Trạng thái liêm chính:** Đã tổng hợp đầy đủ **5/5** bản nhật ký & phản tư cá nhân của cả nhóm.
 
 ---
 
@@ -26,4 +26,4 @@
   - [x] [D7_Han.md](D7_Han.md)
   - [x] [D7_Long.md](D7_Long.md)
   - [x] [D7_Dat.md](D7_Dat.md)
-  - [ ] `D7_Duoc.md` *(Chờ Được nộp cá nhân)*
+  - [x] [D7_Duoc.md](D7_Duoc.md)

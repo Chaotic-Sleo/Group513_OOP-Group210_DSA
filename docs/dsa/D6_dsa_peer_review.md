@@ -1,7 +1,7 @@
 # D6 — Hồ sơ Đánh giá & Peer Technical Review (DSA — `DASA230179`)
 
 > **Phạm vi:** Tổng hợp 5 lượt Peer Technical Review ($\le 0.5$ trang/người) đối với mã nguồn `src/dsa/` và các ca Refactor đã kiểm chứng giữ nguyên độ đúng & Big-O.  
-> **Nguyên tắc liêm chính:** Chỉ tổng hợp các bản review đã nộp; các phần chưa gửi của **Được** và phần review chéo **Đạt → Hào** được ghi rõ trạng thái chờ.
+> **Nguyên tắc liêm chính:** Chỉ tổng hợp các bản review đã nộp; phần review chéo chưa cập nhật của **Đạt → Hào** được ghi rõ trạng thái chờ.
 
 ---
 
@@ -13,7 +13,7 @@
 | **Hân** | **Long** (`Trie`) | [D6_draft_han.md](D6_draft_han.md) | **Hoàn tất** | *(Benchmark `bench_range_query` sửa vòng lặp 200 lần + `volatile sink`, ghi trong `D7_Han.md`)* |
 | **Long** | **Đạt** (`CircularBuffer<T>`) | [D6_draft_long.md](D6_draft_long.md) | **Hoàn tất** | Kiểm chứng lại `10,204/10,204` PASS & checksum khớp 100% ở `10k/50k/100k` |
 | **Đạt** | **Hào** (`IndexedHeap`, `DualStack`) | [D6_draft_dat.md](D6_draft_dat.md) | **Chờ Đạt cập nhật** *(Phần 2 cũ ghi "chưa mở PR")* | **Hoàn tất Phần 1:** `try/catch` trong Copy Ctor + Copy-and-Swap + `ensureAllocated()` (`10,204/10,204` PASS) |
-| **Được** | **Hân** (`MergeSort`, `BinarySearchRange`, `PrefixSum`) | `D6_draft_duoc.md` | **Chờ Được nộp** | **Chờ Được nộp** *(đã có nhật ký tối ưu `nextCapacityForRehash()` trong `D5_draft_duoc_mc1.md`)* |
+| **Được** | **Hân** (`MergeSort`, `BinarySearchRange`, `PrefixSum`) | [D6_draft_duoc.md](D6_draft_duoc.md) | **Hoàn tất** | Chuyển `HashTable` sang `std::unique_ptr<Entry>` + `nextCapacityForRehash()` dọn tombstone tại chỗ (**61,321/61,321** + **31/31** PASS, **4,226.00×**) |
 
 ---
 
@@ -34,8 +34,9 @@
 ### 2.4 Đạt → Hào *(Chờ Đạt cập nhật)*
 - *(Chờ Đạt đọc trực tiếp mã nguồn `IndexedHeap.hpp` / `DualStack.hpp` của Hào đã merge trên `main` và cập nhật Phần 2 của [D6_draft_dat.md](D6_draft_dat.md)).*
 
-### 2.5 Được → Hân *(Chờ Được nộp)*
-- *(Chờ Được nộp tệp `docs/dsa/D6_draft_duoc.md`).*
+### 2.5 Được → Hân (`D6_draft_duoc.md`)
+- **Điểm mạnh:** `MergeSort.hpp` dùng `ScratchBuffer<T>` RAII cấp phát 1 lần $O(N)$ và giữ *strict stability*; `BinarySearchRange.hpp` dùng nửa khoảng `[0, count]` chống tràn trung điểm; `PrefixSum.hpp` đầy đủ Rule of Five với `try/catch`, Copy-and-Swap (`buildFromUnsorted`), `checkedAdd` chống tràn 2 chiều và `verifyIntegrity()` (`MC2b` **1,212.98×**, `SR3` **13,283.72×**, checksum MATCH).
+- **Đề xuất cải tiến:** (1) Thêm kiểm tra sớm `if (!comp(data[mid], data[mid - 1])) return;` trong `mergeSortRange` để bỏ qua sao chép dư khi hai nửa đã sắp sẵn (ghi chú thêm ràng buộc default-constructible của `new T[count]`); (2) Trong `SortedProductPriceIndex::bulkLoad()` và `SortedOrderTimeIndex::bulkLoad()`, nên sắp trên bản tạm `tmp` rồi `sorted_.swap(tmp)` để bảo đảm Strong Exception Safety khi `mergeSort` ném `std::bad_alloc`.
 
 ---
 
