@@ -1,0 +1,31 @@
+{
+  "owner": "Han",
+  "benchmarks": [
+    {
+      "id": "mc2b_range_query",
+      "title": "MC2b: MergeSort + BinarySearchRange O(log N) vs Linear Scan O(N)",
+      "owner": "Han",
+      "source_file": "artifacts/benchmarks/mc2b_sr3_results.json",
+      "dsa_label": "dsa::BinarySearchRange (ms)",
+      "naive_label": "Linear Range Scan (ms)",
+      "scales": [
+        { "record_count": 10000, "dsa_ms": 0.2404, "naive_ms": 61.3190, "speedup_factor": 255.0389, "checksum_match": true, "note": "1000 queries (avg/200 rounds), bulkSort=3.000ms" },
+        { "record_count": 50000, "dsa_ms": 0.2816, "naive_ms": 170.1270, "speedup_factor": 604.2193, "checksum_match": true, "note": "1000 queries (avg/200 rounds), bulkSort=11.00ms" },
+        { "record_count": 100000, "dsa_ms": 0.3595, "naive_ms": 436.0770, "speedup_factor": 1212.9760, "checksum_match": true, "note": "1000 queries (avg/200 rounds), bulkSort=16.72ms" }
+      ]
+    },
+    {
+      "id": "sr3_prefix_sum",
+      "title": "SR3: PrefixSum O(1) Range Revenue vs Linear Sum O(N)",
+      "owner": "Han",
+      "source_file": "artifacts/benchmarks/mc2b_sr3_results.json",
+      "dsa_label": "dsa::PrefixSum O(1) (ms)",
+      "naive_label": "Naive Linear Range Sum (ms)",
+      "scales": [
+        { "record_count": 10000, "dsa_ms": 0.0099, "naive_ms": 19.9600, "speedup_factor": 2016.1616, "checksum_match": true, "note": "10000 O(1) queries (naive scaled from 500 samples)" },
+        { "record_count": 50000, "dsa_ms": 0.0150, "naive_ms": 137.9800, "speedup_factor": 9183.3611, "checksum_match": true, "note": "10000 O(1) queries (naive scaled from 500 samples)" },
+        { "record_count": 100000, "dsa_ms": 0.0150, "naive_ms": 199.9200, "speedup_factor": 13283.7209, "checksum_match": true, "note": "10000 O(1) queries (naive scaled from 500 samples)" }
+      ]
+    }
+  ]
+}

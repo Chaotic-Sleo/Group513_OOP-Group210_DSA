@@ -39,6 +39,8 @@ add_library(domain_core STATIC
     src/domain/StockReservation.cpp
     src/domain/OrderService.cpp
     src/domain/UndoCommand.cpp
+    src/domain/PricingPolicies.cpp
+    src/domain/ReportExporter.cpp
 )
 target_include_directories(domain_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(domain_core PRIVATE project_warnings)
@@ -194,6 +196,27 @@ target_link_libraries(test_indexed_heap_ro5 PRIVATE
 )
 add_test(NAME test_indexed_heap_ro5 COMMAND test_indexed_heap_ro5)
 
+# --- Han (MC3 / MC2b / SR3) ---
+add_executable(test_mc3_policies
+    tests/oop/test_mc3_policies.cpp
+)
+target_link_libraries(test_mc3_policies PRIVATE
+    project_warnings
+    domain_core
+    dsa_core
+)
+add_test(NAME test_mc3_policies COMMAND test_mc3_policies)
+
+add_executable(test_sort_range
+    tests/dsa/test_sort_range.cpp
+)
+target_link_libraries(test_sort_range PRIVATE
+    project_warnings
+    domain_core
+    dsa_core
+)
+add_test(NAME test_sort_range COMMAND test_sort_range)
+
 # Performance benchmark runners (10k vs 50k vs 100k+ records)
 add_executable(ecommerce_bench
     benchmarks/bench_main.cpp
@@ -241,5 +264,13 @@ add_executable(bench_heap
 target_link_libraries(bench_heap PRIVATE
     project_warnings
     domain_core
+    dsa_core
+)
+
+add_executable(bench_range_query
+    benchmarks/bench_range_query.cpp
+)
+target_link_libraries(bench_range_query PRIVATE
+    project_warnings
     dsa_core
 )
