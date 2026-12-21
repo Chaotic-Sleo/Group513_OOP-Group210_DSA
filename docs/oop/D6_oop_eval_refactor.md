@@ -1,7 +1,7 @@
 # D6 — Hồ sơ Đánh giá, Peer Review & Refactor (OOP — `OOPR230279`)
 
 > **Phạm vi:** Tổng hợp 5 lượt Peer Technical Review ($\le 0.5$ trang/người), các ca Refactor đã kiểm chứng giữ nguyên hành vi, và ghi nhận khả năng mở rộng DIP/OCP.  
-> **Nguyên tắc liêm chính:** Tài liệu chỉ tổng hợp các bản đánh giá thực tế đã nộp; phần review chéo chưa cập nhật của **Đạt → Hào** được ghi rõ trạng thái chờ, không tự viết thay.
+> **Nguyên tắc liêm chính:** Tài liệu đã tổng hợp đầy đủ **5/5** bản đánh giá thực tế đã nộp của cả nhóm.
 
 ---
 
@@ -12,7 +12,7 @@
 | **Hào** | **Được** (`MC1`, `SR2`) | [D6_draft_hao.md](D6_draft_hao.md) | **Hoàn tất** | 2-Pass Atomic Validation & Rollback trong `OrderService::createDraftOrder` (`test_lifecycle_mc2` PASS) |
 | **Hân** | **Long** (`SR4` Observer) | [D6_draft_han.md](D6_draft_han.md) | **Hoàn tất** | `IPromotionPolicy`/`IShippingFeePolicy` kế thừa `IPricingPolicy` (`final`) + Template Method 3 bước `ReportExporter` (`77/77` PASS) |
 | **Long** | **Đạt** (`SR5`, `MC2` RAII/Fakes) | [D6_draft_long.md](D6_draft_long.md) | **Hoàn tất** | Tách `isImportantOrderStatus()` + Strong Exception Safety (gọi `send()` trước khi đếm, `64/64` PASS) |
-| **Đạt** | **Hào** (`MC2`, `SR1`) | [D6_draft_dat.md](D6_draft_dat.md) | **Chờ Đạt cập nhật** *(Phần 2 cũ ghi "chưa mở PR")* | **Hoàn tất Phần 1:** `ScopedInputFile`/`ScopedOutputFile` + Registry Map `PolicyFactory` (`75/75` + `42/42` PASS) |
+| **Đạt** | **Hào** (`MC2`, `SR1`) | [D6_draft_dat.md](D6_draft_dat.md) | **Hoàn tất** | `ScopedInputFile`/`ScopedOutputFile` + Registry Map `PolicyFactory` (`75/75` + `42/42` PASS) |
 | **Được** | **Hân** (`MC3`, `SR3`) | [D6_draft_duoc.md](D6_draft_duoc.md) | **Hoàn tất** | Tách `.hpp`/`.cpp` cho `Money`/`Sku`/`Quantity`, chuẩn hóa `keepsPromise()` + Strong Exception Safety (`90/90` PASS, `0` boundary violations) |
 
 ---
@@ -31,8 +31,9 @@
 - **Điểm mạnh:** RAII `CsvStorage` (`activeOpenHandles() == 0`) và `FileAuditLogger` (`activeOpenLoggers() == 0`); `PolicyFactory` parse thuần không dùng `<sstream>`; bộ 3 Fakes kiểm chứng giữ chỗ 15 phút (`75/75` + `42/42` PASS).
 - **Đề xuất cải tiến:** `PolicyConfigRecord::isValid()` và `PolicyFactory` nên kiểm tra thêm `paramName`; phần cầu nối `IPricingPolicy ↔ IPromotionPolicy/IShippingFeePolicy` sau đó đã được Hân triển khai hoàn chỉnh trong `MC3`.
 
-### 2.4 Đạt → Hào *(Chờ Đạt cập nhật)*
-- *(Chờ Đạt đọc trực tiếp mã nguồn Hào đã merge trên `main` và cập nhật Phần 2 của [D6_draft_dat.md](D6_draft_dat.md)).*
+### 2.4 Đạt → Hào (`D6_draft_dat.md`)
+- **Điểm mạnh:** `Order` khóa cứng FSM 7 trạng thái qua hàm mang ý định nghiệp vụ và tách riêng `Promotion`/`Shipping`; `StockReservation` cấm copy/move (`= delete`) chống double-release; `OrderService` tuân thủ Rule of Zero + 2-Pass Atomic Validation & Rollback và DI qua Ports (`domain_boundary_guard`: **0 violations**, `test_lifecycle_mc2`: **64/64 PASS**).
+- **Đề xuất cải tiến:** (1) Bảo đảm Strong Exception Safety khi `dispatchIndex_.enqueue()`/`commitReservation()` lỗi sau `markConfirmed()`/`markShipped()`; (2) Chặn tràn `int64` cho `nowEpoch + holdTtlSeconds_` và ghi chú chi phí quét tuyến tính trên `orders_`/`reservations_`; (3) Ghi rõ yêu cầu thứ tự khai báo `clock`/`auditLogger` trước `orderService` trong Ownership Map `MC2` để bảo vệ destructor `StockReservation`.
 
 ### 2.5 Được → Hân (`D6_draft_duoc.md`)
 - **Điểm mạnh:** `IPromotionPolicy`/`IShippingFeePolicy` kế thừa `IPricingPolicy` khóa `category()` & `calculateAmountCents()` (`final`) đạt LSP/OCP không sửa code cũ; tính phần trăm chống tràn `int64_t`; `ReportExporter::exportReport()` non-virtual khóa 3 bước Template Method (`0` boundary violations); `translation_python/money.py` khớp hợp đồng `Money` C++ (`@dataclass(frozen=True, slots=True)`, chặn `bool`, **11/11** PASS).

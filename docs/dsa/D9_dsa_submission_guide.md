@@ -100,6 +100,7 @@ cmake --build --preset win-benchmark
 - [x] `viz/index.html` mở offline trực tiếp hiển thị đủ 6 biểu đồ, Tab 3 `badge ok` cho cả 5 thành viên và trình mô phỏng vòng tròn.
 - [x] `D3_dsa_design_dossier.md`, `D6_dsa_peer_review.md`, `D7_dsa_ai_reflection/ai_audit_group.md` đã tổng hợp từ hồ sơ thật.
 - [x] **Được** hoàn tất cá nhân: `D6_draft_duoc.md` & `D7_Duoc.md`.
+- [x] **Đạt** hoàn tất review chéo Hào (Phần 2 `D6_draft_dat.md`, `D6_dsa_peer_review.md`) và tick xác nhận `[x]` tại `D2_dsa_requirements.md`.
+- [x] **CI Ubuntu 14/14:** Đã lưu ảnh chụp GitHub Actions `ubuntu-latest` ASan/UBSan `14/14` + Release Benchmark Build xanh (Run #18, `main` `8e023e2`) tại `docs/dsa/images/ubuntu_ci_14_of_14.png` và nhúng vào `D5_dsa_evidence.md`.
+- [x] Đã chốt cả **3 mốc benchmark `10k / 50k / 100k`**. *(Change Request đã được lược bỏ khỏi phạm vi bắt buộc.)*
 - [ ] **Được** mở PR xác minh tiếp quản `benchmarks/DataGenerator.*` & `viz/index.html` (tiếp quản từ Đạt).
-- [ ] **Đạt** cập nhật cá nhân: Review chéo Hào (Phần 2 `D6_draft_dat.md`) & tick xác nhận `[x]` tại `D2_dsa_requirements.md`.
-- [ ] Đã chốt cả **3 mốc benchmark `10k / 50k / 100k`**; lưu ảnh chụp Ubuntu CI ASan/UBSan 14/14 mới nhất trên `main`.

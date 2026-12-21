@@ -130,7 +130,7 @@ git push -u origin feat/duoc-takeover-viz
 ```
 *(Chỉ `git add` những file bạn thực sự có chỉnh sửa. Mở PR tag **@Đạt** và **@Hào**.)*
 
-- **Ghi chú nhanh cho Đạt (`feat/dat-finish-d2-d6`):** Chỉ cập nhật Phần 2 của `docs/{oop,dsa}/D6_draft_dat.md` (review chéo Hào trên `main`) và tick `[x]` tại `docs/{oop,dsa}/D2_*_requirements.md`, push & mở PR tag **@Hào**.
+- **Ghi chú nhanh cho Đạt:** Đạt **ĐÃ hoàn tất 100%** Phần 2 `docs/{oop,dsa}/D6_draft_dat.md`, tick `[x]` tại `docs/{oop,dsa}/D2_*_requirements.md`, và lưu ảnh CI Ubuntu 14/14 (`origin/feat/dat-sr5` đã merge vào `main`) — **không cần mở nhánh `feat/dat-finish-d2-d6` nữa**, chỉ cần hỗ trợ giải thích nhanh `DataGenerator` / `viz/index.html` cho Được!
 
 ### 7 Câu hỏi Vấn đáp `D8` Tủ Cho Được (Phần Tiếp quản)
 1. **Tại sao `DataGenerator` dùng `seed = 42` cố định?** → Để **tái lập được dữ liệu** (*reproducible*): ai chạy lại cũng sinh cùng một bộ `10k / 50k / 100k`.
@@ -179,5 +179,5 @@ Nếu thầy mở `git blame` thấy commit gốc của `translation_python/` ma
 
 - [ ] **1.** Push bản tái cân bằng + file hướng dẫn này lên `main`.
 - [ ] **2.** Gửi link file `docs/meetings/HANDOFF_GUIDE_REBALANCE.md` vào nhóm chat.
-- [ ] **3.** Merge lần lượt 3 PR ngắn: `feat/long-takeover-python` → `feat/dat-finish-d2-d6` → `feat/duoc-takeover-viz`.
+- [ ] **3.** Merge lần lượt 2 PR xác minh tiếp quản rất gọn còn lại: `feat/long-takeover-python` → `feat/duoc-takeover-viz`. *(Phần cá nhân của Được và Đạt đều đã merge vào `main`!)*
 - [ ] **4.** Tổ chức **1 buổi Mock Defense 30 phút không AI**: hỏi đúng **7 câu tủ của Long** (Mục 2) và **7 câu tủ của Được** (Mục 3) để đảm bảo cả hai trả lời mượt 100% trước giờ G.

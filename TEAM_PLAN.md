@@ -252,7 +252,7 @@ docs/
 | **Được** | **PR bàn giao (`Đạt → Được`):** Rà soát/xác minh tiếp quản `benchmarks/DataGenerator.*` & `viz/index.html` cho đủ 3 mốc **`10k / 50k / 100k`** *(đã hoàn tất `D6_draft_duoc.md`, `D7_Duoc.md`, `DBG-OOP-05`)* | `benchmarks/DataGenerator.*`, `viz/index.html` | PR có commit xác minh của Được; `viz/index.html` mở offline hiển thị đủ 6 datasets |
 | **Hân** | Hỗ trợ chuyển giao kiến thức `translation_python/` & `AI-Audit` cho Long; rà soát lại `MC2b` / `SR3` benchmark `10k / 50k / 100k` | `docs/dsa/D5_dsa_evidence.md` (phần `MC2b`/`SR3`) | Long nắm chắc hợp đồng Python trước buổi bảo vệ |
 | **Long** | **PR bàn giao (`Hân → Long`):** Kiểm chứng/mở rộng `translation_python/` (vd: thêm test biên hoặc class đối chiếu) + chạy `pytest`/`mypy --strict`; tiếp quản điều phối `AI-Audit` (`D7`) | `translation_python/*`, `docs/*/D7_*_ai_reflection/ai_audit_group.md` | PR có commit thật của Long; `pytest` & `mypy --strict` pass 100% |
-| **Đạt** | Hỗ trợ chuyển giao `DataGenerator` / `viz/index.html` / `D9_DSA` cho Được; cập nhật Phần 2 `D6_draft_dat.md` (review chéo Hào) & tick xác nhận `D2` | `docs/*/D6_draft_dat.md`, `docs/*/D2_*_requirements.md` | Hoàn tất toàn bộ phần cá nhân còn chờ |
+| **Đạt** | Hỗ trợ chuyển giao `DataGenerator` / `viz/index.html` / `D9_DSA` cho Được *(đã hoàn tất `D6_draft_dat.md`, tick `[x]` `D2` đủ `5/5` & lưu ảnh CI Ubuntu 14/14)* | `docs/{oop,dsa}/images/ubuntu_ci_14_of_14.png` | Hoàn tất toàn bộ phần cá nhân trên `main` |
 
 ---
 

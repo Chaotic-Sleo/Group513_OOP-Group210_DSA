@@ -16,7 +16,9 @@
 | **`dsa::Trie` (Long — SR4)** | `test_trie_ro5` | **1,594/1,594 PASS** ([D5_draft_long_sr4.md](D5_draft_long_sr4.md)) | Đủ 5 hàm + `passCount` + Ubuntu ASan/UBSan 0 leak |
 | **`dsa::CircularBuffer<T>` (Đạt — SR5)** | `test_circular_buffer_ro5` | **10,204/10,204 PASS** (`-Wshadow -Werror`) | Đủ 5 hàm + `StockMovement::liveInstances == 0` |
 
-> Toàn bộ 14/14 CTest build sạch **0 errors, 0 warnings** với `-DENABLE_WERROR=ON` trên cả Debug (`win-dev`) và Release (`win-benchmark`).
+> Toàn bộ 14/14 CTest build sạch **0 errors, 0 warnings** với `-DENABLE_WERROR=ON` trên cả Debug (`win-dev`) và Release (`win-benchmark`), đồng thời vượt qua **14/14 (100%)** dưới `-fsanitize=address,undefined -Werror` + build sạch toàn bộ Release benchmark trên GitHub Actions `ubuntu-latest` (Run #18, `main` `8e023e2`, `Total Test time = 1.07 sec`, **0 leaks, 0 UB** — xem ảnh chụp [images/ubuntu_ci_14_of_14.png](images/ubuntu_ci_14_of_14.png) và ảnh lịch sử [images/ubuntu_asan_screenshot.png](images/ubuntu_asan_screenshot.png)).
+
+![GitHub Actions Ubuntu ASan/UBSan 14/14 PASS](images/ubuntu_ci_14_of_14.png)
 
 ---
 
