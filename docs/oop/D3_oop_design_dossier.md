@@ -137,13 +137,13 @@ classDiagram
 | Chủ sở hữu | Lớp / Giao diện | Bất biến cốt lõi (`P1`) | Trách nhiệm (`P2`) | Sở hữu & Vòng đời (`P3–P4`) | Phụ thuộc DI (`P5`) |
 | :---: | :--- | :--- | :--- | :--- | :--- |
 | **Được** (`MC1`, `SR2`) | `Money`, `Sku`, `Quantity` | `amount_ >= 0`, `currency_ ∈ {"VND","USD"}`; `Sku` trimmed uppercase `[A-Z0-9_-]`; `Quantity >= 0` | Value Objects bất biến tự chuẩn hóa & chặn sai đơn vị/tràn số | Rule of Zero, truyền giá trị/`const&` | Không có |
-| **Được** (`MC1`, `SR2`) | `Product`, `Inventory` | `physical >= reserved >= 0`; `index_ != nullptr`; cấm xóa khi `reserved > 0` | Tell-don't-ask tồn kho; `importBatch` Skip-and-Report | `Inventory` sở hữu `unique_ptr<IProductIndex>` | `IProductIndex`, `ISkuFrequencyCounter` |
+| **Được** (`MC1`, `SR2`) | `Product`, `Inventory`, `translation_python/` *(tiếp quản từ Hân)* | `physical >= reserved >= 0`; `index_ != nullptr`; cấm xóa khi `reserved > 0`; Python chặn `bool` & bất biến `frozen=True` | Tell-don't-ask tồn kho; `importBatch` Skip-and-Report; duy trì bản dịch hợp đồng Python 3.12+ | `Inventory` sở hữu `unique_ptr<IProductIndex>`; Python `@dataclass(frozen=True, slots=True)` | `IProductIndex`, `ISkuFrequencyCounter` |
 | **Hào** (`MC2`, `SR1`) | `Order`, `OrderLine` | FSM 7 trạng thái hợp lệ; `finalTotal = (raw - discount) + shipping`; `0 <= discount <= raw` | Luật trạng thái & tách khuyến mãi khỏi phí ship | Rule of Zero, sở hữu `vector<OrderLine>` | `IPricingPolicy*` (non-owning) |
 | **Hào** (`MC2`, `SR1`) | `StockReservation` | Chuyển 1 chiều `Active -> {Committed, Released, Expired}` | Token giữ chỗ & audit log `CREATE/COMMIT/RELEASE/EXPIRE/DESTROY` | `= delete` copy/move; do `OrderService` sở hữu `unique_ptr` | `IClock&`, `IAuditLogger&` |
 | **Hào** (`MC2`, `SR1`) | `OrderService`, `UndoCommand` | 2-pass atomic hold; `Undo` kiểm tra bất biến sống trước khi mutate | Điều phối liên đối tượng & hoàn tác quản trị an toàn | Rule of Zero; `unique_ptr<Order>` & `unique_ptr<StockReservation>` | `Inventory&`, `IOrderDispatchIndex&`, `IClock&`, `IAuditLogger&`, `IOrderEventListener*` |
 | **Hân** (`MC3`, `SR3`) | `IPromotionPolicy`, `IShippingFeePolicy`, 4 chính sách mới | `category() final`, `1 <= % <= 90`, chống tràn `q*p + (r*p)/100`, phí `>= 0` | Chiến lược đa hình khuyến mãi/phí ship + `registerExtendedPolicies` | Rule of Zero, kế thừa 1 tầng từ `IPricingPolicy` | Tương thích ngược `PolicyFactory` |
 | **Hân** (`SR3`) | `ReportExporter` + 3 subclass | `ReportSnapshot` hợp lệ; `exportReport()` non-virtual khóa 3 bước | Template Method cố định: Collect $\rightarrow$ Format $\rightarrow$ Envelope | Rule of Zero, không chứa I/O tệp | `IRevenueRangeQuery*` (optional) |
-| **Long** (`SR4`) | `LowStockEvent`, `OrderEvent`, `Observers`, `EventDispatcher`, `translation_python/` *(tiếp quản từ Hân)* | `sku/orderId` non-empty, `oldStatus != newStatus`, `threshold >= 1`, không trùng listener; Python chặn `bool` & bất biến `frozen=True` | Lọc ngưỡng & thông báo; Strong Exception Safety (send trước khi đếm); duy trì bản dịch hợp đồng Python 3.12+ | Rule of Zero; non-owning pointers (cấm lạm dụng `shared_ptr`); Python `@dataclass(frozen=True, slots=True)` | `INotifier&` |
+| **Long** (`SR4`) | `LowStockEvent`, `OrderEvent`, `Observers`, `EventDispatcher` | `sku/orderId` non-empty, `oldStatus != newStatus`, `threshold >= 1`, không trùng listener | Lọc ngưỡng & thông báo; Strong Exception Safety (send trước khi đếm) | Rule of Zero; non-owning pointers (cấm lạm dụng `shared_ptr`) | `INotifier&` |
 | **Đạt** (`SR5`, `MC2`) | `PolicyFactory`, `CsvStorage`, `FileAuditLogger`, `SystemClock` | `PolicyFactory` parse thuần không `<sstream>`; `activeOpenHandles() == 0`; `FileAuditLogger` non-copyable/movable | Registry tạo `unique_ptr<IPricingPolicy>`; RAII đọc/ghi CSV & log | `ScopedInputFile`/`ScopedOutputFile`, destructor `flush()+close()` | `IClock`, `IPersistence`, `IAuditLogger` |
 
 *(Chi tiết CRC đầy đủ từng class xem tại 5 tệp `D3_draft_*.md` liên kết đầu tài liệu).*
@@ -206,7 +206,7 @@ main() [Composition Root]
 
 ---
 
-## 7. Bảng So sánh Ngữ nghĩa C++17 ↔ Python 3.12+ (Long tiếp quản & bảo vệ · khởi tạo bởi Hân — `translation_python/`)
+## 7. Bảng So sánh Ngữ nghĩa C++17 ↔ Python 3.12+ (Được tiếp quản & bảo vệ · khởi tạo bởi Hân — `translation_python/`)
 
 | Khía cạnh ngữ nghĩa | C++17 (`src/domain/`) | Python 3.12+ (`translation_python/`) | Rủi ro lệch hợp đồng & Cách phòng tránh |
 | :--- | :--- | :--- | :--- |

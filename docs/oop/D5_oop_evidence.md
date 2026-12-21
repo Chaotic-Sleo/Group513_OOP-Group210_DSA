@@ -1,6 +1,6 @@
 # D5_oop_evidence — Bằng chứng Kiểm thử, Biên dịch Sạch, Sanitizer & Nhật ký Debug OOP
 
-> **Điều phối tổng hợp Nhật ký Debug:** Được *(tiếp quản từ Đạt)* · **Điều phối Ubuntu ASan/UBSan:** Long · **Điều phối Lifetime Log MC2:** Hào  
+> **Điều phối tổng hợp Nhật ký Debug:** Long *(tiếp quản từ Đạt)* · **Điều phối Ubuntu ASan/UBSan:** Long · **Điều phối Lifetime Log MC2:** Hào  
 > **Mục tiêu (OOP Mục 5.3):** Tổng hợp đủ 4 loại bằng chứng: (1) Unit test hợp lệ/biên/vi phạm & Fake viết tay, (2) Biên dịch sạch `-std=c++17 -Wall -Wextra -Wpedantic -Werror`, (3) Chạy sạch Ubuntu `-fsanitize=address,undefined`, (4) Lifetime Log MC2 & Nhật ký Debug OOP toàn nhóm.
 
 ---
@@ -13,7 +13,7 @@
 | **MC1 / SR2 — Product, Inventory, Money (`Được`)** | `test_inventory_invariants` | `-std=c++17 -Wall -Wextra -Wpedantic -Werror` | **90/90 assertions PASS** (`D5_draft_duoc_mc1.md`, Ubuntu WSL ASan sạch) | Hoàn tất |
 | **MC2 / SR1 — Order, StockReservation (`Hào`)** | `test_lifecycle_mc2` | `-std=c++17 -Wall -Wextra -Wpedantic -Werror` (Debug & Release `-O2 -DNDEBUG`) | **64/64 assertions PASS** (`CHECK()` chạy cả `-DNDEBUG`, kèm Lifetime Log MC2 tại [D5_draft_hao.md](D5_draft_hao.md)) | Hoàn tất |
 | **MC3 / SR3 — Policies & ReportExporter (`Hân`)** | `test_mc3_policies` | `-std=c++17 -Wall -Wextra -Wpedantic -Werror` | **77/77 assertions PASS** | Hoàn tất |
-| **Python 3.12+ — `translation_python/` (`Long` tiếp quản · khởi tạo `Hân`)** | `translation_python/` | `unittest` / `pytest` / `mypy --strict` | Python **11/11 OK** (`unittest` local; CI Ubuntu chạy thêm `pytest` & `mypy --strict`) | Hoàn tất |
+| **Python 3.12+ — `translation_python/` (`Được` tiếp quản · khởi tạo `Hân`)** | `translation_python/` | `unittest` / `pytest` / `mypy --strict` | Python **11/11 OK** (`unittest` local; CI Ubuntu chạy thêm `pytest` & `mypy --strict`) | Hoàn tất |
 | **SR4 — Observer (`Long`)** | `test_observers` (`FakeNotifier`) | `-std=c++17 -Wall -Wextra -Wpedantic -Wshadow -Werror` | **64/64 assertions PASS** (đồng bộ `OrderStatus::Expired`, [D5_draft_long.md](D5_draft_long.md)) | Hoàn tất |
 | **SR5 / MC2 — RAII Storage & PolicyFactory (`Đạt`)** | `test_raii_storage` (`CsvStorage`, `FileAuditLogger`, `PolicyFactory`) | `-std=c++17 -Wall -Wextra -Wpedantic -Wshadow -Werror` | **75/75 assertions PASS**, 0 errors, 0 warnings | Hoàn tất |
 | **SR5 / MC2 — Fakes & 15m Expiry (`Đạt`)** | `test_reservation_expiry_fake` (`FakeClock`, `InMemoryStorage`, `SpyLogger`) | `-std=c++17 -Wall -Wextra -Wpedantic -Wshadow -Werror` | **42/42 assertions PASS**, 0 errors, 0 warnings | Hoàn tất |
@@ -67,7 +67,7 @@ Xem chi tiết tại [D5_draft_hao.md](D5_draft_hao.md) và [D5_draft_han.md](D5
 
 ---
 
-## 5. Tổng hợp Nhật ký Debug OOP Toàn Nhóm (Được điều phối · tiếp quản từ Đạt)
+## 5. Tổng hợp Nhật ký Debug OOP Toàn Nhóm (Long điều phối · tiếp quản từ Đạt)
 
 | ID | Thành viên | Thời điểm | Triệu chứng / Bế tắc thực tế | Nguyên nhân gốc rễ (Root Cause) | Cách khắc phục & Ca test kiểm chứng |
 | :---: | :---: | :---: | :--- | :--- | :--- |

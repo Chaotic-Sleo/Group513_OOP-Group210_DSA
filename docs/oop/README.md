@@ -7,5 +7,5 @@
 - [x] `D3_oop_design_dossier.md` — CRC, Invariants, Unified Class Diagram, Ownership Map, P1–P5, Competing Decisions, Python Semantics *(từ 5 `D3_draft_*.md`)*
 - [x] `D5_oop_evidence.md` — Unit test 14/14 PASS, `-Werror`, ảnh CI Ubuntu ASan/UBSan 14/14 (`ubuntu_ci_14_of_14.png`), Lifetime Log MC2, Debug Log đầy đủ **5/5** (`DBG-OOP-01..06`)
 - [x] `D6_oop_eval_refactor.md` — Đã tổng hợp đầy đủ **5/5** thành viên (Hào, Được, Hân, Long, Đạt) + Refactor *(đã lược bỏ CR Tuần 11)*
-- [x] `D7_oop_ai_reflection/` — Đã có `ai_audit_group.md` *(Long điều phối · khởi tạo Hân)* + đầy đủ **5/5** nhật ký cá nhân (`D7_{Hao,Duoc,Han,Long,Dat}.md`)
+- [x] `D7_oop_ai_reflection/` — Đã có `ai_audit_group.md` *(Được điều phối · khởi tạo Hân)* + đầy đủ **5/5** nhật ký cá nhân (`D7_{Hao,Duoc,Han,Long,Dat}.md`)
 - [x] `D9_oop_submission_guide.md` — Hướng dẫn tái lập, demo 4 phút & checklist gói nộp OOP
