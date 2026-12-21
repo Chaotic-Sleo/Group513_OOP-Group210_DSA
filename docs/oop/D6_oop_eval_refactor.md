@@ -1,6 +1,6 @@
 # D6 — Hồ sơ Đánh giá, Peer Review & Refactor (OOP — `OOPR230279`)
 
-> **Phạm vi:** Tổng hợp 5 lượt Peer Technical Review ($\le 0.5$ trang/người), các ca Refactor đã kiểm chứng giữ nguyên hành vi, và khung **Báo cáo Tác động Change Request Tuần 11**.  
+> **Phạm vi:** Tổng hợp 5 lượt Peer Technical Review ($\le 0.5$ trang/người), các ca Refactor đã kiểm chứng giữ nguyên hành vi, và ghi nhận khả năng mở rộng DIP/OCP.  
 > **Nguyên tắc liêm chính:** Tài liệu chỉ tổng hợp các bản đánh giá thực tế đã nộp; phần review chéo chưa cập nhật của **Đạt → Hào** được ghi rõ trạng thái chờ, không tự viết thay.
 
 ---
@@ -13,7 +13,7 @@
 | **Hân** | **Long** (`SR4` Observer) | [D6_draft_han.md](D6_draft_han.md) | **Hoàn tất** | `IPromotionPolicy`/`IShippingFeePolicy` kế thừa `IPricingPolicy` (`final`) + Template Method 3 bước `ReportExporter` (`77/77` PASS) |
 | **Long** | **Đạt** (`SR5`, `MC2` RAII/Fakes) | [D6_draft_long.md](D6_draft_long.md) | **Hoàn tất** | Tách `isImportantOrderStatus()` + Strong Exception Safety (gọi `send()` trước khi đếm, `64/64` PASS) |
 | **Đạt** | **Hào** (`MC2`, `SR1`) | [D6_draft_dat.md](D6_draft_dat.md) | **Chờ Đạt cập nhật** *(Phần 2 cũ ghi "chưa mở PR")* | **Hoàn tất Phần 1:** `ScopedInputFile`/`ScopedOutputFile` + Registry Map `PolicyFactory` (`75/75` + `42/42` PASS) |
-| **Được** | **Hân** (`MC3`, `SR3`, Python) | [D6_draft_duoc.md](D6_draft_duoc.md) | **Hoàn tất** | Tách `.hpp`/`.cpp` cho `Money`/`Sku`/`Quantity`, chuẩn hóa `keepsPromise()` + Strong Exception Safety (`90/90` PASS, `0` boundary violations) |
+| **Được** | **Hân** (`MC3`, `SR3`) | [D6_draft_duoc.md](D6_draft_duoc.md) | **Hoàn tất** | Tách `.hpp`/`.cpp` cho `Money`/`Sku`/`Quantity`, chuẩn hóa `keepsPromise()` + Strong Exception Safety (`90/90` PASS, `0` boundary violations) |
 
 ---
 
@@ -40,9 +40,9 @@
 
 ---
 
-## 3. Báo cáo Tác động Change Request Tuần 11 (`Hân` điều phối)
+## 3. Đánh giá Khả năng Mở rộng DIP/OCP *(Đã lược bỏ Change Request Tuần 11)*
 
-> **Trạng thái:** *(Chờ giảng viên Bao Vu Dinh công bố Change Request chính thức vào Tuần 11 — chưa thể điền trước để đảm bảo tính trung thực).*
+> **Trạng thái phạm vi:** **Change Request đã được lược bỏ** theo phạm vi chốt mới nhất của nhóm (không còn là hạng mục chờ chặn). Khung đánh giá bên dưới được giữ làm bằng chứng khả năng mở rộng DIP/OCP phục vụ vấn đáp `D8`.
 
 ### Khung bảng dự báo & tác động sẵn sàng cập nhật ở Tuần 11
 
