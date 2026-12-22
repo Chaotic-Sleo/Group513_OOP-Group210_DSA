@@ -1,7 +1,7 @@
-# D3_draft_duoc — Hồ sơ Thiết kế OOP (Phần của Đặng Thành Được)
+# D3_draft_duoc - Hồ sơ Thiết kế OOP (Phần của Đặng Thành Được)
 
-> **Chủ sở hữu:** Đặng Thành Được (`itsD4C`) · **Yêu cầu phụ trách:** `MC1` (Bất biến thực thể & Value Objects) + `SR2` (Chuẩn hóa giá trị & đối soát chống trùng lặp lô nhập hàng)  
-> **Phạm vi file mã nguồn:** `src/domain/Money.hpp/.cpp`, `src/domain/Sku.hpp/.cpp`, `src/domain/Quantity.hpp/.cpp`, `src/domain/Product.hpp/.cpp`, `src/domain/Inventory.hpp/.cpp`, `src/domain/ports/IProductIndex.hpp`, `src/domain/ports/ISkuFrequencyCounter.hpp`  
+> **Chủ sở hữu:** Đặng Thành Được (`itsD4C`) · **Yêu cầu phụ trách:** `MC1` (Bất biến thực thể & Value Objects) + `SR2` (Chuẩn hóa giá trị & đối soát chống trùng lặp lô nhập hàng) + Bản dịch hợp đồng **Python 3.12+** (`translation_python/`) & điều phối **AI-Audit (`D7`)**.  
+> **Phạm vi file mã nguồn:** `src/domain/Money.hpp/.cpp`, `src/domain/Sku.hpp/.cpp`, `src/domain/Quantity.hpp/.cpp`, `src/domain/Product.hpp/.cpp`, `src/domain/Inventory.hpp/.cpp`, `src/domain/ports/IProductIndex.hpp`, `src/domain/ports/ISkuFrequencyCounter.hpp`, `translation_python/{__init__,money,policies,test_contracts}.py`  
 > **Chuẩn C++ áp dụng:** C++17 (`-std=c++17 -Wall -Wextra -Wpedantic`), bám sát MINCLASS OOP Ch.01–14 (`keepsPromise()` + `assert(keepsPromise())`, Rule of Zero, `std::unique_ptr`, toán tử tự do) kết hợp Pure Abstract Interfaces (`ADR-004`).
 
 ---
@@ -23,35 +23,35 @@
 ## 2. Phân tích Thiết kế P1–P5 cho Từng Class
 
 ### 2.1 Nhóm Value Objects (`Money`, `Sku`, `Quantity`)
-- **P1 — Cam kết (*Invariants*):**
+- **P1 - Cam kết (*Invariants*):**
   - `Money`: `amount_ >= 0` (đơn vị nguyên nhỏ nhất, tránh sai số dấu phẩy động) và `currency_` sau chuẩn hóa chỉ thuộc `"VND"` hoặc `"USD"`. Kiểm tra tại constructor + `assert(keepsPromise())`; mọi phép `+`, `-`, `<`, `<=`, `>`, `>=` giữa khác loại tiền tệ ném `std::invalid_argument`; tràn `long long` ném `std::runtime_error`.
   - `Sku`: `value_` không rỗng, đã cắt khoảng trắng hai đầu, viết hoa toàn bộ, chỉ chứa `[A-Z0-9_-]` (không chứa khoảng trắng ở giữa).
   - `Quantity`: `value_ >= 0`, phép trừ nhỏ hơn 0 ném `std::invalid_argument`, phép cộng tràn ném `std::runtime_error`.
-- **P2 — Trách nhiệm & Giao tiếp:** Mỗi Value Object tự lo chuẩn hóa và tự kiểm tra luật của chính mình thay vì để `Product` hay `Inventory` lặp lại `if (price < 0)` hay tự `toupper(sku)` rải rác nhiều nơi. Không có setter phản xạ.
-- **P3 — Vòng đời & Sở hữu:** Đều là *Value Objects* bất biến (không có hàm thay đổi giá trị bên trong sau khi tạo; cộng/trừ/nhân trả về bản mới), giữ **Rule of Zero** (dùng thành viên `long long` và `std::string`).
-- **P4 — Quan hệ:** `Product` **có** (*has-a* theo giá trị) `Sku`, `Money`, `Quantity`.
-- **P5 — Biến thiên & Phụ thuộc:** Nếu sau này cần thêm đơn vị tiền tệ (vd: `"EUR"`, `"JPY"`), chỉ sửa duy nhất `Money::normalizeCurrency()` và `Money::keepsPromise()` mà không đụng `Product` hay `Inventory`.
+- **P2 - Trách nhiệm & Giao tiếp:** Mỗi Value Object tự lo chuẩn hóa và tự kiểm tra luật của chính mình thay vì để `Product` hay `Inventory` lặp lại `if (price < 0)` hay tự `toupper(sku)` rải rác nhiều nơi. Không có setter phản xạ.
+- **P3 - Vòng đời & Sở hữu:** Đều là *Value Objects* bất biến (không có hàm thay đổi giá trị bên trong sau khi tạo; cộng/trừ/nhân trả về bản mới), giữ **Rule of Zero** (dùng thành viên `long long` và `std::string`).
+- **P4 - Quan hệ:** `Product` **có** (*has-a* theo giá trị) `Sku`, `Money`, `Quantity`.
+- **P5 - Biến thiên & Phụ thuộc:** Nếu sau này cần thêm đơn vị tiền tệ (vd: `"EUR"`, `"JPY"`), chỉ sửa duy nhất `Money::normalizeCurrency()` và `Money::keepsPromise()` mà không đụng `Product` hay `Inventory`.
 
 ### 2.2 Thực thể `Product`
-- **P1 — Cam kết:** `physicalStock_ >= reservedStock_ >= 0`; `name_` đã cắt khoảng trắng và khác rỗng; `sku_` và `unitPrice_` luôn hợp lệ; không cho đổi đơn vị tiền tệ khi `updateUnitPrice()`. Mỗi hàm thay đổi trạng thái (`restock`, `reserve`, `releaseReservation`, `commitReservation`, `deductAvailableStock`, `updateUnitPrice`, `rename`) đều kiểm tra điều kiện đầu vào trước khi ghi nhận vào biến thành viên (bảo đảm nếu ném ngoại lệ thì trạng thái cũ giữ nguyên hoàn toàn) và kết thúc bằng `assert(keepsPromise())`.
-- **P2 — Trách nhiệm (*Tell-Don't-Ask*):** Không mở `setPhysicalStock()` / `setReservedStock()` cho bên ngoài tự sửa từng biến rời rạc (vì dễ làm `reservedStock_ > physicalStock_`). Thay vào đó `Inventory` gọi thẳng hành vi nghiệp vụ (`reserve()`, `releaseReservation()`, `commitReservation()`, `deductAvailableStock()`).
-- **P3 — Vòng đời:** Tuân thủ **Rule of Zero**, lưu theo giá trị trong `IProductIndex`.
-- **P4 — Quan hệ:** Composition chặt với `Sku`, `Money`, `Quantity`.
-- **P5 — Biến thiên:** Tách rời khỏi nơi lưu trữ (`HashTable`), chỉ tập trung vào luật tồn kho của 1 sản phẩm.
+- **P1 - Cam kết:** `physicalStock_ >= reservedStock_ >= 0`; `name_` đã cắt khoảng trắng và khác rỗng; `sku_` và `unitPrice_` luôn hợp lệ; không cho đổi đơn vị tiền tệ khi `updateUnitPrice()`. Mỗi hàm thay đổi trạng thái (`restock`, `reserve`, `releaseReservation`, `commitReservation`, `deductAvailableStock`, `updateUnitPrice`, `rename`) đều kiểm tra điều kiện đầu vào trước khi ghi nhận vào biến thành viên (bảo đảm nếu ném ngoại lệ thì trạng thái cũ giữ nguyên hoàn toàn) và kết thúc bằng `assert(keepsPromise())`.
+- **P2 - Trách nhiệm (*Tell-Don't-Ask*):** Không mở `setPhysicalStock()` / `setReservedStock()` cho bên ngoài tự sửa từng biến rời rạc (vì dễ làm `reservedStock_ > physicalStock_`). Thay vào đó `Inventory` gọi thẳng hành vi nghiệp vụ (`reserve()`, `releaseReservation()`, `commitReservation()`, `deductAvailableStock()`).
+- **P3 - Vòng đời:** Tuân thủ **Rule of Zero**, lưu theo giá trị trong `IProductIndex`.
+- **P4 - Quan hệ:** Composition chặt với `Sku`, `Money`, `Quantity`.
+- **P5 - Biến thiên:** Tách rời khỏi nơi lưu trữ (`HashTable`), chỉ tập trung vào luật tồn kho của 1 sản phẩm.
 
 ### 2.3 Bộ điều phối `Inventory` & Hai Interface Biên (`IProductIndex`, `ISkuFrequencyCounter`)
-- **P1 — Cam kết:** `index_ != nullptr` (kiểm tra trong constructor, bảo đảm bằng `keepsPromise()`); không cho thêm trùng `Sku` trong `addProduct()`; không cho `removeProduct()` khi `!existing.reservedStock().isZero()`; `importBatch()` chạy chế độ *Skip-and-Report* (bắt ngoại lệ từng dòng sai để không làm sập toàn bộ lô nhập).
-- **P2 — Trách nhiệm:** `Inventory` quản lý tập sản phẩm và điều phối đối soát lô; việc lưu trữ/băm/dò tìm đặt sau `IProductIndex`, việc đếm tần suất đặt sau `ISkuFrequencyCounter`.
-- **P3 — Vòng đời & Chống Dangling Pointer (liên kết MC2):** `Inventory` giữ quyền sở hữu duy nhất `std::unique_ptr<ports::IProductIndex> index_` (Constructor Injection, Rule of Zero). Các module bên ngoài (`Order`, `StockReservation`) tham chiếu sản phẩm bằng `Sku` (Value Object) và gọi qua `Inventory` — tuyệt đối không giữ con trỏ `Product*` thô lâu dài vì `HashTable` khi `rehash()` sẽ cấp phát mảng mới và di chuyển vùng nhớ các `Slot`.
-- **P4 — Quan hệ:** `Inventory` ủy thác qua giao diện trừu tượng `IProductIndex` và `ISkuFrequencyCounter` (mối quan hệ sử dụng/ủy thác).
-- **P5 — Biến thiên & Sẵn sàng cho CR Tuần 11:** Nhờ `IProductIndex`, unit test OOP dùng `FakeProductIndex` và `FakeSkuFrequencyCounter` chạy độc lập không cần `src/dsa/`; khi chạy thật, `main.cpp` bơm `ProductHashIndex` và `HashSkuFrequencyCounter` vào; nếu CR Tuần 11 cần đổi cấu trúc lưu trữ hoặc thêm chỉ mục phụ, `Inventory` không phải viết lại thuật toán.
+- **P1 - Cam kết:** `index_ != nullptr` (kiểm tra trong constructor, bảo đảm bằng `keepsPromise()`); không cho thêm trùng `Sku` trong `addProduct()`; không cho `removeProduct()` khi `!existing.reservedStock().isZero()`; `importBatch()` chạy chế độ *Skip-and-Report* (bắt ngoại lệ từng dòng sai để không làm sập toàn bộ lô nhập).
+- **P2 - Trách nhiệm:** `Inventory` quản lý tập sản phẩm và điều phối đối soát lô; việc lưu trữ/băm/dò tìm đặt sau `IProductIndex`, việc đếm tần suất đặt sau `ISkuFrequencyCounter`.
+- **P3 - Vòng đời & Chống Dangling Pointer (liên kết MC2):** `Inventory` giữ quyền sở hữu duy nhất `std::unique_ptr<ports::IProductIndex> index_` (Constructor Injection, Rule of Zero). Các module bên ngoài (`Order`, `StockReservation`) tham chiếu sản phẩm bằng `Sku` (Value Object) và gọi qua `Inventory` - tuyệt đối không giữ con trỏ `Product*` thô lâu dài vì `HashTable` khi `rehash()` sẽ cấp phát mảng mới và di chuyển vùng nhớ các `Slot`.
+- **P4 - Quan hệ:** `Inventory` ủy thác qua giao diện trừu tượng `IProductIndex` và `ISkuFrequencyCounter` (mối quan hệ sử dụng/ủy thác).
+- **P5 - Biến thiên & Sẵn sàng cho CR Tuần 11:** Nhờ `IProductIndex`, unit test OOP dùng `FakeProductIndex` và `FakeSkuFrequencyCounter` chạy độc lập không cần `src/dsa/`; khi chạy thật, `main.cpp` bơm `ProductHashIndex` và `HashSkuFrequencyCounter` vào; nếu CR Tuần 11 cần đổi cấu trúc lưu trữ hoặc thêm chỉ mục phụ, `Inventory` không phải viết lại thuật toán.
 
 ---
 
 ## 3. Quyết định Thiết kế Cạnh tranh #2: Value Object vs Entity cho `Money` & `Sku`
 
 ### 3.1 Hai phương án khả thi
-- **Phương án A (ĐƯỢC CHỌN) — Mô hình hóa `Money` và `Sku` như Value Objects bất biến:**
+- **Phương án A (ĐƯỢC CHỌN) - Mô hình hóa `Money` và `Sku` như Value Objects bất biến:**
   ```cpp
   class Money {
       long long amount_;
@@ -62,7 +62,7 @@
   };
   bool operator==(const Money& lhs, const Money& rhs); // bằng nhau theo giá trị
   ```
-- **Phương án B — Mô hình hóa `Money` và `Sku` như các đối tượng có thể thay đổi trực tiếp (*Mutable Entity / Raw Primitives*):**
+- **Phương án B - Mô hình hóa `Money` và `Sku` như các đối tượng có thể thay đổi trực tiếp (*Mutable Entity / Raw Primitives*):**
   ```cpp
   class MutableMoney {
       int id_;
@@ -88,3 +88,5 @@
 - **Lựa chọn:** Chọn **Phương án A (Value Object bất biến)** cho `Money`, `Sku`, `Quantity`, còn `Product` đóng vai trò **Entity** (có định danh `sku_` bất biến nhưng trạng thái tồn kho và giá thay đổi theo thời gian).
 - **Đánh đổi chấp nhận (*Trade-off*):** Tốn thêm chi phí tạo đối tượng mới khi cộng/trừ `Money` hoặc chuẩn hóa chuỗi `Sku` lúc khởi tạo, và tốn thêm code viết các toán tử tự do `==`, `!=`, `<`, `+`, `-`.
 - **Điều kiện lựa chọn không còn đúng nữa:** Nếu hệ thống chuyển sang xử lý ngoại tệ có tỷ giá biến động theo thời gian thực cần lưu lịch sử biến động từng giao dịch tiền như một chứng từ riêng (khi đó đối tượng mang định danh giao dịch chứ không còn là `Money` thuần túy), hoặc nếu đường nóng (*hot path*) cần hàng chục triệu phép tính trên giây mà cấp phát `std::string currency_` cho từng đối tượng `Money` gây nghẽn bộ nhớ (khi đó phải chuyển sang mã tiền tệ cố định kích thước 1 byte).
+
+*(Bảng đối chiếu ngữ nghĩa C++17 ↔ Python 3.12+ cho `translation_python/` được trình bày tập trung tại Mục 7 của `D3_oop_design_dossier.md`.)*

@@ -36,7 +36,7 @@
 - **Đề xuất cải tiến:** (1) Bảo đảm Strong Exception Safety khi `dispatchIndex_.enqueue()`/`commitReservation()` lỗi sau `markConfirmed()`/`markShipped()`; (2) Chặn tràn `int64` cho `nowEpoch + holdTtlSeconds_` và ghi chú chi phí quét tuyến tính trên `orders_`/`reservations_`; (3) Ghi rõ yêu cầu thứ tự khai báo `clock`/`auditLogger` trước `orderService` trong Ownership Map `MC2` để bảo vệ destructor `StockReservation`.
 
 ### 2.5 Được → Hân (`D6_draft_duoc.md`)
-- **Điểm mạnh:** `IPromotionPolicy`/`IShippingFeePolicy` kế thừa `IPricingPolicy` khóa `category()` & `calculateAmountCents()` (`final`) đạt LSP/OCP không sửa code cũ; tính phần trăm chống tràn `int64_t`; `ReportExporter::exportReport()` non-virtual khóa 3 bước Template Method (`0` boundary violations); `translation_python/money.py` khớp hợp đồng `Money` C++ (`@dataclass(frozen=True, slots=True)`, chặn `bool`, **11/11** PASS).
+- **Điểm mạnh:** `IPromotionPolicy`/`IShippingFeePolicy` kế thừa `IPricingPolicy` khóa `category()` & `calculateAmountCents()` (`final`) đạt LSP/OCP không sửa code cũ; tính phần trăm chống tràn `int64_t`; `ReportExporter::exportReport()` non-virtual khóa 3 bước Template Method (`0` boundary violations).
 - **Đề xuất cải tiến:** (1) Trong `ReportExporter::collectSnapshot()`, khi `revenueIndex != nullptr` nhánh kiểm tra `order.revenueCents < 0` trong `request.orders` bị bỏ qua trước khi in dòng đơn - nên kiểm tra mọi đơn trước khi rẽ nhánh; (2) Constructor policy nên chặn thêm `policyId` toàn khoảng trắng (`"   "`) và có thể gộp helper parse số nguyên trùng lặp với `PolicyFactory.cpp`.
 
 ---

@@ -1,22 +1,22 @@
-# D7 Cá nhân (OOP) — Nhật ký Sử dụng AI & Bài Phản tư (Đạt)
+# D7 Cá nhân (OOP) - Nhật ký Sử dụng AI & Bài Phản tư (Đạt)
 
 ## 1. Nhật ký Sử dụng AI cho Phần OOP (`SR5` & `MC2` RAII / Fakes)
 
-| STT | Công cụ | Mục đích sử dụng | File / Phần việc chịu ảnh hưởng | Cách Đạt tự kiểm chứng & sửa lỗi |
+| STT | Công cụ | Mục đích sử dụng | File / Phần việc chịu ảnh hưởng | Cách kiểm chứng & chỉnh sửa |
 | :-: | :--- | :--- | :--- | :--- |
-| 1 | Antigravity AI | Rà soát ranh giới Domain Core và thiết kế 4 Pure Abstract Ports (`IClock`, `IPersistence`, `IAuditLogger`, `IPricingPolicy`) | `src/domain/ports/*.hpp`, `D1_Dat.md`, `D2_gop_SR5_dat.md` | Tự kiểm tra loại bỏ hoàn toàn tên class/pattern khỏi `D1`/`D2`; đối chiếu cấu trúc `ProductRecord` với nhánh `feat/duoc-core-sr2` để đồng bộ schema CSV. |
-| 2 | Antigravity AI | Thiết kế `PolicyFactory` theo Registry Map tránh `switch`/`dynamic_cast` và viết bộ tách dòng thuần không dùng `<sstream>` | `src/domain/PolicyFactory.hpp/.cpp` | Chạy `python .agents/hooks/domain_boundary_guard.py --scan-all` đạt **0 violations**; biên dịch `-Wall -Wextra -Wpedantic -Wshadow -Werror` đạt 0 cảnh báo. |
-| 3 | Antigravity AI | Cài đặt `CsvStorage` (RAII RFC-4180), `FileAuditLogger` (RAII non-copyable/movable), `SystemClock` và bộ 3 Fake viết tay | `src/infrastructure/*`, `tests/fakes/{FakeClock,InMemoryStorage,SpyLogger}.hpp` | Viết `test_raii_storage.cpp` (75 assertions) và `test_reservation_expiry_fake.cpp` (42 assertions); tự xác minh `activeOpenHandles() == 0` và `std::remove()` xóa ngay tệp sau exception trên Windows. |
-| 4 | Antigravity AI | Vẽ Mermaid Focused Class Diagram, Thẻ CRC, phân tích `P1–P5` và tổng hợp khung Nhật ký Debug OOP | `docs/oop/D3_draft_dat.md`, `docs/oop/D5_oop_evidence.md`, `docs/meetings/week_04.md` | Đối chiếu từng tên phương thức/kiểu trả về trên sơ đồ Mermaid khớp 100% mã nguồn `.hpp`. |
+| 1 | Antigravity AI | Thiết kế 4 port (`IClock`, `IPersistence`, `IAuditLogger`, `IPricingPolicy`) và rà soát `D1`/`D2` | `src/domain/ports/*.hpp`, `D1_Dat.md`, `D2_gop_SR5_dat.md` | Lọc bỏ tên class/pattern khỏi `D1`/`D2`; đối chiếu `ProductRecord` với phần kho để thống nhất schema CSV. |
+| 2 | Antigravity AI | Cài đặt `PolicyFactory` dùng Registry Map và hàm tách dòng không dùng `<sstream>` | `src/domain/PolicyFactory.{hpp,cpp}` | Chạy `domain_boundary_guard.py --scan-all` (**0 violations**); biên dịch `-Wall -Wextra -Wpedantic -Wshadow -Werror` không còn cảnh báo. |
+| 3 | Antigravity AI | Dựng `CsvStorage` (RAII RFC-4180), `FileAuditLogger`, `SystemClock` và bộ 3 Fake viết tay | `src/infrastructure/*`, `tests/fakes/{FakeClock,InMemoryStorage,SpyLogger}.hpp` | Chạy `test_raii_storage` (**75/75 PASS**) và `test_reservation_expiry_fake` (**42/42 PASS**); kiểm tra `activeOpenHandles() == 0` và xóa được ngay file sau exception trên Windows. |
+| 4 | Antigravity AI | Hoàn thiện thẻ CRC, phân tích `P1`-`P5` và review chéo `OrderService`/`StockReservation` | `docs/oop/D3_draft_dat.md`, `docs/oop/D6_draft_dat.md` | Đối chiếu tên hàm/kiểu trả về với file `.hpp` thực tế và bổ sung góp ý về thứ tự khai báo `clock`/`auditLogger` trước `orderService`. |
 
 ---
 
-## 2. Bài Phản tư Cá nhân (Góc nhìn OOP)
+## 2. Bài Phản tư Cá nhân
 
-1. **Khó khăn kỹ thuật thực tế đã gặp:**
-   - Giữ `src/domain/PolicyFactory.cpp` hoàn toàn sạch khỏi `<sstream>` và `<fstream>` trong khi vẫn cần parse chặt chuỗi số nguyên cấu hình mà không chấp nhận ký tự rác phía sau (như `"15abc"`). Giải pháp là dùng `std::stoll(trimmed, &processed)` kết hợp kiểm tra `processed == trimmed.size()`.
-   - Với `FileAuditLogger`, phải quyết định rõ quyền sở hữu OS file handle: cấm copy (`= delete`) để tránh 2 đối tượng cùng đóng 1 stream, nhưng vẫn cài `noexcept` move constructor/assignment chuyển cờ `ownsHandle_` về `false` ở đối tượng nguồn.
-2. **Giá trị thật sự của Dependency Injection và Fakes viết tay:**
-   - Khi kiểm thử phiếu giữ chỗ hết hạn sau 15 phút (`900` giây), thay vì chờ thật 15 phút hay gọi `sleep()`, `FakeClock` giúp kiểm chứng chính xác từng giây ranh giới (`t = 1899` chưa hết hạn, `t = 1900` giải phóng ngay lập tức, `t = 2500` không giải phóng trùng) trong chưa đầy 1 mili-giây.
-3. **Khả năng tự bảo vệ không cần AI (`D8`):**
-   - Đạt tự giải thích và vẽ tay được luồng stack unwinding của `ScopedInputFile` và `FileAuditLogger` khi có ngoại lệ, giải thích tại sao `CsvStorage` tuyệt đối không chứa hàm tìm kiếm/lọc, và trace được một lời gọi `factory.createFromLine(...)` $\rightarrow$ `std::unique_ptr<IPricingPolicy>` $\rightarrow$ virtual dispatch `calculateAmountCents(...)`.
+1. **Hai bài toán kỹ thuật đáng nhớ:**
+   - Trong `PolicyFactory.cpp`, vừa không được include `<sstream>`/`<fstream>`, vừa phải từ chối chuỗi rác kiểu `"15abc"`. Dùng `std::stoll(trimmed, &processed)` rồi kiểm tra `processed == trimmed.size()` xử lý gọn yêu cầu này.
+   - Với `FileAuditLogger`, em cấm copy (`= delete`) để tránh hai đối tượng đóng chung một stream, còn move thì giữ `noexcept` và hạ cờ `ownsHandle_` của đối tượng nguồn về `false`.
+2. **Thấy rõ giá trị của DI qua bài test 15 phút:**
+   - Thay vì chờ thật 900 giây, `FakeClock` cho phép kiểm chứng chính xác từng giây ranh giới (`t = 1899` chưa hết hạn, `t = 1900` giải phóng ngay, `t = 2500` không giải phóng trùng) trong chưa đầy 1 ms.
+3. **Điểm em nắm chắc nhất:**
+   - Quá trình stack unwinding của `ScopedInputFile` và `FileAuditLogger` khi gặp ngoại lệ, nguyên tắc `CsvStorage` không chứa query nghiệp vụ, và đường đi dispatch từ `factory.createFromLine(...)` sang `unique_ptr<IPricingPolicy>`.

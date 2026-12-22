@@ -21,7 +21,7 @@
 
 ---
 
-## 2. Hướng dẫn Biên dịch, Kiểm thử và Chạy 5 Benchmark
+## 2. Hướng dẫn Biên dịch, Kiểm thử và Chạy 5 file thực thi / 6 bộ số liệu benchmark
 
 ### 2.1 Trên Ubuntu / Linux (Khuyến nghị chấm điểm chính thức)
 ```bash
@@ -37,7 +37,7 @@ ctest --preset oop-sanitize --output-on-failure
 cmake --preset dsa-benchmark -DENABLE_WERROR=ON
 cmake --build --preset dsa-benchmark
 
-# 4. Chạy lại toàn bộ 5 Benchmark 10k / 50k / 100k và xuất JSON thật
+# 4. Chạy 5 file thực thi để tạo 6 bộ số liệu benchmark 10k / 50k / 100k (bench_range_query xuất cả mc2b và sr3)
 ./build/dsa-benchmark/bench_lookup artifacts/benchmarks/mc1_results.json
 ./build/dsa-benchmark/bench_heap artifacts/benchmarks/mc2a_indexed_heap_results.json
 ./build/dsa-benchmark/bench_range_query artifacts/benchmarks/mc2b_sr3_results.json
@@ -56,7 +56,7 @@ ctest --preset win-dev --output-on-failure
 cmake --preset win-benchmark -DENABLE_WERROR=ON
 cmake --build --preset win-benchmark
 
-# 3. Chạy lại đủ 5 Benchmark độc lập
+# 3. Chạy 5 file thực thi / 6 bộ số liệu benchmark (bench_range_query xuất cả mc2b và sr3)
 .\build\win-benchmark\bench_lookup.exe artifacts/benchmarks/mc1_results.json
 .\build\win-benchmark\bench_heap.exe artifacts/benchmarks/mc2a_indexed_heap_results.json
 .\build\win-benchmark\bench_range_query.exe artifacts/benchmarks/mc2b_sr3_results.json
@@ -96,10 +96,9 @@ cmake --build --preset win-benchmark
 
 - [x] `src/dsa/` hoàn tất cả 5/5 thành viên: `HashTable`, `IndexedHeap`, `DualStack`, `MergeSort`, `BinarySearchRange`, `PrefixSum`, `Trie`, `CircularBuffer` (đầy đủ Complexity Header + Rule of Five + 0 forbidden STL shortcuts).
 - [x] `benchmarks/DataGenerator.*` sinh dữ liệu chuẩn 10k / 50k / 100k+ có hạt giống cố định (`seed = 42`).
-- [x] Hợp nhất đủ **6/6 bộ số liệu thực đo** (`mc1`, `mc2a`, `mc2b`, `sr3`, `sr4`, `sr5`) vào `artifacts/benchmarks/results.json`, `viz/index.html`, và `D5_dsa_evidence.md` (checksum MATCH 100%).
+- [x] Hợp nhất đủ **5 file thực thi / 6 bộ số liệu benchmark** (`mc1`, `mc2a`, `mc2b`, `sr3`, `sr4`, `sr5`) vào `artifacts/benchmarks/results.json`, `viz/index.html`, và `D5_dsa_evidence.md` (checksum MATCH 100%).
 - [x] `viz/index.html` mở offline trực tiếp hiển thị đủ 6 biểu đồ, Tab 3 `badge ok` cho cả 5 thành viên và trình mô phỏng vòng tròn.
 - [x] `D3_dsa_design_dossier.md`, `D6_dsa_peer_review.md`, `D7_dsa_ai_reflection/ai_audit_group.md` đã tổng hợp từ hồ sơ thật.
-- [x] **Được** hoàn tất cá nhân: `D6_draft_duoc.md` & `D7_Duoc.md`.
-- [x] **Đạt** hoàn tất review chéo Hào (Phần 2 `D6_draft_dat.md`, `D6_dsa_peer_review.md`) và tick xác nhận `[x]` tại `D2_dsa_requirements.md`.
+- [x] Đã hoàn tất 5/5 hồ sơ cá nhân `D1`, `D2`, `D3`, `D6`, `D7` và Nhật ký Debug.
 - [x] **CI Ubuntu 14/14:** Đã lưu ảnh chụp GitHub Actions `ubuntu-latest` ASan/UBSan `14/14` + Release Benchmark Build xanh (Run #18, `main` `8e023e2`) tại `docs/dsa/images/ubuntu_ci_14_of_14.png` và nhúng vào `D5_dsa_evidence.md`.
 - [x] Đã chốt cả **3 mốc benchmark `10k / 50k / 100k`** với checksum khớp 100%.

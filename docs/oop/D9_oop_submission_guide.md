@@ -82,6 +82,5 @@ python -m unittest discover -s translation_python -v
 - [x] `infrastructure::CsvStorage` (RAII) đã nối vào Composition Root (`src/main.cpp`) với `activeOpenHandles() == 0`.
 - [x] **14/14 CTest PASS** sạch **0 errors, 0 warnings** dưới `-std=c++17 -Wall -Wextra -Wpedantic -Werror` (cả Debug & Release `-O2 -DNDEBUG`).
 - [x] Đã tổng hợp `D3_oop_design_dossier.md`, `D5_oop_evidence.md`, `D6_oop_eval_refactor.md`, `D7_oop_ai_reflection/ai_audit_group.md`, và `D9_oop_submission_guide.md`.
-- [x] **Được** hoàn tất cá nhân: `D6_draft_duoc.md`, `D7_Duoc.md`, và `DBG-OOP-05`.
-- [x] **Đạt** hoàn tất review chéo Hào (Phần 2 `D6_draft_dat.md`, `D6_oop_eval_refactor.md`) và tick xác nhận `[x]` tại `D2_oop_requirements.md`.
+- [x] Đã hoàn tất 5/5 hồ sơ cá nhân `D1`, `D2`, `D3`, `D6`, `D7` và Nhật ký Debug.
 - [x] **CI Ubuntu 14/14:** Đã lưu ảnh chụp GitHub Actions `ubuntu-latest` ASan/UBSan `14/14` + `pytest`/`mypy --strict` xanh (Run #18, `main` `8e023e2`) tại `docs/oop/images/ubuntu_ci_14_of_14.png` và nhúng vào `D5_oop_evidence.md`.

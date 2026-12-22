@@ -20,6 +20,8 @@
 
 ![GitHub Actions Ubuntu ASan/UBSan 14/14 PASS](images/ubuntu_ci_14_of_14.png)
 
+*Ghi chú: Ảnh CI Run #18 chụp tại commit `8e023e2` (mốc chốt toàn bộ mã nguồn C++/Python và 14/14 unit test); các commit kế tiếp trên nhánh `main` chỉ cập nhật tài liệu báo cáo trong `docs/`, không sửa mã nguồn hay ca kiểm thử.*
+
 ---
 
 ## 2. Bằng chứng Hiệu năng Benchmark Thực nghiệm (`-O2 -DNDEBUG`, 10k → 50k → 100k - Đủ 5/5 Thành viên)

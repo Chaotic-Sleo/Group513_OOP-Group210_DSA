@@ -11,7 +11,7 @@
 | :---: | :---: | :--- | :---: | :--- |
 | **Hào** | **Được** (`HashTable<K, V>`) | [D6_draft_hao.md](D6_draft_hao.md) | **Hoàn tất** | Smart rehash tại load `0.7` (dọn tombstone tại chỗ) + sửa thứ tự `popTopEntry()` (`5,000-op STL Oracle` PASS) |
 | **Hân** | **Long** (`Trie`) | [D6_draft_han.md](D6_draft_han.md) | **Hoàn tất** | *(Benchmark `bench_range_query` sửa vòng lặp 200 lần + `volatile sink`, ghi trong `D7_Han.md`)* |
-| **Long** | **Đạt** (`CircularBuffer<T>`) | [D6_draft_long.md](D6_draft_long.md) | **Hoàn tất** | Kiểm chứng lại `10,204/10,204` PASS & checksum khớp 100% ở `10k/50k/100k` |
+| **Long** | **Đạt** (`CircularBuffer<T>`) | [D6_draft_long.md](D6_draft_long.md) | **Hoàn tất** | Thu gọn bảng chữ cái 38 ký tự, chặn chèn trùng trước khi tăng `passCount`, tách `keepsPromise()` $O(1)$ khỏi `verifyIntegrity()` (`test_trie_ro5` **1,594/1,594 PASS**) |
 | **Đạt** | **Hào** (`IndexedHeap`, `DualStack`) | [D6_draft_dat.md](D6_draft_dat.md) | **Hoàn tất** | `try/catch` trong Copy Ctor + Copy-and-Swap + `ensureAllocated()` (`10,204/10,204` PASS) |
 | **Được** | **Hân** (`MergeSort`, `BinarySearchRange`, `PrefixSum`) | [D6_draft_duoc.md](D6_draft_duoc.md) | **Hoàn tất** | Chuyển `HashTable` sang `std::unique_ptr<Entry>` + `nextCapacityForRehash()` dọn tombstone tại chỗ (**61,321/61,321** + **31/31** PASS, **4,226.00×**) |
 
