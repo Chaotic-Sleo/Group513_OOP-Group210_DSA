@@ -1,6 +1,6 @@
 # Bộ Hồ sơ Báo cáo Riêng — Học phần Cấu trúc Dữ liệu & Giải thuật (`DASA230179`)
 
-> Tuân thủ 100% Rubric & Deliverables (D1–D9) trong [DSA_TARGET.md](../../DSA_TARGET.md).
+> Tuân thủ 100% Rubric & Deliverables (D1–D9) theo yêu cầu học phần DASA230179.
 
 - [x] `D1_individual/` — 5 bản D1 cá nhân độc lập (Ngày 5 / Tuần 5)
 - [x] `D2_dsa_requirements.md` — Input/Output/Constraints, MC1–MC2, `SR1`–`SR5`, Cặp xung đột thật *(đủ 5/5 thành viên xác nhận `[x]`)*

@@ -4,7 +4,7 @@
 
 - **Thành viên nhóm (5 người):** **Hào** (Leader) · **Được** · **Hân** · **Long** · **Đạt**
 - **Giảng viên:** Bao Vu Dinh (T-Bao)
-- **Tài liệu định hướng:** [PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md) · [TEAM_PLAN.md](TEAM_PLAN.md) · [D9 OOP](docs/oop/D9_oop_submission_guide.md) · [D9 DSA](docs/dsa/D9_dsa_submission_guide.md)
+- **Tài liệu định hướng:** [Hồ sơ OOP (D1–D9)](docs/oop/README.md) · [Hồ sơ DSA (D1–D9)](docs/dsa/README.md) · [D9 OOP](docs/oop/D9_oop_submission_guide.md) · [D9 DSA](docs/dsa/D9_dsa_submission_guide.md)
 
 ## Build & Kiểm thử nhanh
 

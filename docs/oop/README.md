@@ -1,6 +1,6 @@
 # Bộ Hồ sơ Báo cáo Riêng — Học phần Lập trình Hướng đối tượng (`OOPR230279`)
 
-> Tuân thủ 100% Rubric & Deliverables (D1–D9) trong [OOP_TARGET.pdf](../../OOP_TARGET.pdf).
+> Tuân thủ 100% Rubric & Deliverables (D1–D9) theo yêu cầu học phần OOPR230279.
 
 - [x] `D1_individual/` — 5 bản D1 cá nhân độc lập (Tuần 4)
 - [x] `D2_oop_requirements.md` — MC1–MC3 + 5 Yêu cầu tự chọn `SR1`–`SR5` *(đủ 5/5 thành viên xác nhận `[x]`)*
