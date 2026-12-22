@@ -1,10 +1,10 @@
-# D6_draft_hao — Đánh giá Chéo OOP cho Được & Refactor Kiểm chứng (Hào)
+# D6_draft_hao - Đánh giá Chéo OOP cho Được & Refactor Kiểm chứng (Hào)
 
 > **Phân công Review Chéo (`TEAM_PLAN.md`):** Hào đánh giá cụm OOP của **Được** (`Sku`, `Money`, `Quantity`, `Product`, `Inventory` trên nhánh `origin/feat/duoc-core-sr2`) và trình bày 1 ca Refactor kiểm chứng trên phần của Hào.
 
 ---
 
-## Phần 1 — Critique / Review Chéo OOP cho Được ($\le 0.5$ trang)
+## Phần 1 - Critique / Review Chéo OOP cho Được ($\le 0.5$ trang)
 
 **Điểm mạnh đã xác minh trực tiếp trên mã nguồn `origin/feat/duoc-core-sr2`:**
 1. **Value Objects chặt chẽ (`P1`):** `Sku`, `Money`, `Quantity` đều bất biến (`explicit` 1 tham số, kiểm tra tiền tệ khác loại, chống tràn số nguyên và chuẩn hóa `Sku`), có `keepsPromise()` rõ ràng.
@@ -15,7 +15,7 @@
 
 ---
 
-## Phần 2 — Refactor Kiểm chứng trên `OrderService` (`MC2` Atomic Rollback)
+## Phần 2 - Refactor Kiểm chứng trên `OrderService` (`MC2` Atomic Rollback)
 
 - **Vấn đề ban đầu (Rủi ro rò rỉ giữ chỗ nửa chừng):** Khi đặt đơn nhiều mặt hàng (`items`), nếu kiểm tra tồn kho và gọi ngay `inventory.reserveStock(...)` tuần tự trên từng dòng, một đơn có dòng #1 đủ hàng nhưng dòng #2 thiếu hàng (hoặc ném lỗi ở bước tạo `StockReservation`) sẽ làm tồn kho bị giữ chỗ treo ở dòng #1.
 - **Giải pháp Refactor (2-Pass Atomic Validation & Rollback):**

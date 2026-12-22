@@ -1,8 +1,8 @@
-# D2 — Tài liệu Yêu cầu & Mô hình hóa Bài toán (DSA)
+# D2 - Tài liệu Yêu cầu & Mô hình hóa Bài toán (DSA)
 
 > **Học phần:** Cấu trúc Dữ liệu & Giải thuật (`DASA230179`)  
 > **Lĩnh vực:** Kho hàng & Xử lý Đơn hàng Thương mại điện tử *(Đã được giảng viên Bao Vu Dinh phê duyệt)*  
-> **Biên tập chính:** Đặng Thành Được (`itsD4C`) — tổng hợp từ 5 bản D1 cá nhân và thống nhất nhóm (**Hào, Được, Hân, Long, Đạt**).  
+> **Biên tập chính:** Đặng Thành Được (`itsD4C`) - tổng hợp từ 5 bản D1 cá nhân và thống nhất nhóm (**Hào, Được, Hân, Long, Đạt**).  
 > **Lưu ý:** Tài liệu này chỉ mô tả bài toán, Input/Output, ràng buộc, trường hợp biên, quy mô dữ liệu và xung đột hiệu năng bằng ngôn ngữ nghiệp vụ; **tuyệt đối không** nêu tên cấu trúc dữ liệu hay giải thuật trước bước phân tích D3.
 
 ---
@@ -13,7 +13,7 @@
 Hệ thống lưu trữ và cập nhật liên tục tập bản ghi sản phẩm (SKU, tên, giá, tồn kho, lượng giữ chỗ) và tập bản ghi đơn hàng (mã đơn, thời điểm tạo, hạn giao, mức độ ưu tiên, tổng tiền, trạng thái) tăng trưởng theo thời gian, nhằm trả lời nhanh các câu hỏi vận hành phục vụ ra quyết định trong kho hàng thương mại điện tử.
 
 ### 1.2 Quy mô Thực nghiệm & Tách tầng Lưu trữ
-- **Quy mô dữ liệu:** Mặc định thử nghiệm trên dữ liệu giả lập ở ít nhất 2 mốc quy mô cách nhau tối thiểu $10\times$, dự kiến **10.000** và **100.000** bản ghi sản phẩm/đơn hàng *(sẽ xác nhận chính thức với giảng viên tại mốc Ngày 12)*.
+- **Quy mô dữ liệu:** Mặc định thử nghiệm trên dữ liệu giả lập ở ít nhất 2 mốc quy mô cách nhau tối thiểu $10\times$, dự kiến **10.000** và **100.000** bản ghi sản phẩm/đơn hàng.
 - **Ranh giới tầng lưu trữ:** Bộ đọc/ghi tệp bên ngoài chỉ nạp toàn bộ bản ghi lúc khởi động và ghi ra tệp khi lưu; **cấm** dùng cơ chế truy vấn của cơ sở dữ liệu hay quét tệp trực tiếp để lọc, tìm kiếm hay sắp xếp thay cho bộ xử lý trung tâm.
 - **Giới hạn kiến thức (Chương 1–16):** Toàn bộ yêu cầu chỉ xoay quanh quản lý bản ghi, tìm kiếm, sắp xếp, ưu tiên, lọc khoảng và thống kê tại một kho. **Cấm tuyệt đối** bổ sung bài toán mạng lưới, tìm đường đi giao hàng ngắn nhất, lập lịch tối ưu hay phân cụm đồ thị.
 
@@ -30,8 +30,6 @@ Hệ thống lưu trữ và cập nhật liên tục tập bản ghi sản phẩ
 ---
 
 ## 3. Năm Yêu cầu Tự lựa chọn (`SR1`–`SR5`) & Chủ sở hữu
-
-*(Khác biệt hoàn toàn với MC1/MC2 và có chủ sở hữu rõ ràng cho từng thành viên.)*
 
 | Mã | Chủ sở hữu | Mô tả bài toán & Input / Output | Lý do người dùng cần & Khác biệt với MC1–MC2 |
 | :-: | :---: | :--- | :--- |
@@ -58,7 +56,7 @@ Hệ thống lưu trữ và cập nhật liên tục tập bản ghi sản phẩ
 ## 5. Xác nhận Thống nhất Nhóm (5 Thành viên)
 
 - [x] **Hào** *(MC2a, SR1, Cặp xung đột)*: Đã đối chiếu phạm vi và yêu cầu xung đột.
-- [x] **Được** *(Biên tập chính D2 — MC1, SR2)*: Đã mô hình hóa Input/Output/Ràng buộc và rà soát không nhắc tên CTDL.
+- [x] **Được** *(Biên tập chính D2 - MC1, SR2)*: Đã mô hình hóa Input/Output/Ràng buộc và rà soát không nhắc tên CTDL.
 - [x] **Hân** *(MC2b, SR3)*: Đã đối chiếu phần lọc khoảng, sắp xếp nạp hàng loạt và tổng doanh thu đoạn.
 - [x] **Long** *(SR4)*: Đã đối chiếu phần gợi ý tiền tố và edge cases.
 - [x] **Đạt** *(SR5)*: Đã đối chiếu phần cửa sổ $K$ biến động gần nhất và quy mô dữ liệu giả lập.

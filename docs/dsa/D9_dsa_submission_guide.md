@@ -1,7 +1,7 @@
-# D9_dsa_submission_guide — Hướng dẫn Chạy, Kiểm chứng & Đóng gói Gói Nộp DSA (`DASA230179`)
+# D9_dsa_submission_guide - Hướng dẫn Chạy, Kiểm chứng & Đóng gói Gói Nộp DSA (`DASA230179`)
 
 > **Đóng gói `D9_DSA`:** Long · **Nhóm 210:** Hào, Được, Hân, Long, Đạt  
-> **Lĩnh vực:** Kho hàng & Xử lý Đơn hàng Thương mại điện tử *(C++17 — Scope DSA Chương 1–16)*
+> **Lĩnh vực:** Kho hàng & Xử lý Đơn hàng Thương mại điện tử *(C++17 - Scope DSA Chương 1–16)*
 
 ---
 
@@ -66,16 +66,16 @@ cmake --build --preset win-benchmark
 
 ---
 
-## 3. Hướng dẫn Trình chiếu Visualization (`viz/index.html` — Offline 100%)
+## 3. Hướng dẫn Trình chiếu Visualization (`viz/index.html` - Offline 100%)
 
-1. Mở trực tiếp tệp **[viz/index.html](../../viz/index.html)** bằng bất kỳ trình duyệt hiện đại nào (Chrome, Edge, Firefox) — **không cần chạy web server, không cần kết nối Internet**.
+1. Mở trực tiếp tệp **[viz/index.html](../../viz/index.html)** bằng bất kỳ trình duyệt hiện đại nào (Chrome, Edge, Firefox) - **không cần chạy web server, không cần kết nối Internet**.
 2. Trang đã **nhúng sẵn toàn bộ 6 bộ số liệu thực đo của cả 5/5 thành viên** từ `artifacts/benchmarks/results.json`:
-   - `mc1_hashtable` (Được — **4,226.00x** @ 100k)
-   - `mc2a_indexed_heap` (Hào — **199.16x** @ 100k)
-   - `mc2b_range_query` (Hân — **1,212.98x** @ 100k)
-   - `sr3_prefix_sum` (Hân — **13,283.72x** @ 100k)
-   - `sr4_trie` (Long — **172.79x** @ 100k)
-   - `sr5_circular_buffer` (Đạt — **167.66x** @ 100k)
+   - `mc1_hashtable` (Được - **4,226.00x** @ 100k)
+   - `mc2a_indexed_heap` (Hào - **199.16x** @ 100k)
+   - `mc2b_range_query` (Hân - **1,212.98x** @ 100k)
+   - `sr3_prefix_sum` (Hân - **13,283.72x** @ 100k)
+   - `sr4_trie` (Long - **172.79x** @ 100k)
+   - `sr5_circular_buffer` (Đạt - **167.66x** @ 100k)
    Đồng thời hỗ trợ nút **"Nạp thêm file JSON"** để mở cả file đơn lẫn `results.json` tổng hợp.
 3. **Tab 2 (`CircularBuffer<T> Ring Simulator`)** cho phép nhấn `+ Push` / `+ Burst 5` / `Pop Oldest` trực tiếp trong phòng bảo vệ để chứng minh công thức `(head_ + count_) % capacity_` và hành vi ghi đè FIFO $O(1)$.
 
@@ -85,9 +85,9 @@ cmake --build --preset win-benchmark
 
 | Mốc thời gian | Nội dung trình bày trực tiếp | Công cụ / Màn hình hiển thị |
 | :---: | :--- | :--- |
-| **0:00 – 0:45** | Giới thiệu kiến trúc 3 tầng (tách `CsvStorage` chỉ nạp/lưu, không truy vấn) và 5 cụm CTDL tự cài từ đầu của cả 5 thành viên (`HashTable`, `IndexedHeap`+`DualStack`, `MergeSort`+`BinarySearchRange`+`PrefixSum`, `Trie`, `CircularBuffer`). | `viz/index.html` — Tab 3 + `src/dsa/` |
-| **0:45 – 1:45** | Trình chiếu đủ 6 đường cong Benchmark 10k → 50k → 100k: chứng minh tốc độ vượt trội từ **167x đến 13,283x** so với Linear Scan & Checksum MATCH 100%. | `viz/index.html` — Tab 1 |
-| **1:45 – 2:30** | Demo trực tiếp cơ chế đồng bộ `IndexedHeap` (xung đột DSA 5.4 — khác LRU Cache) qua CLI `--interactive` & mô phỏng quay vòng `CircularBuffer<T>` (SR5). | `ecommerce_app --interactive` + `viz/index.html` Tab 2 |
+| **0:00 – 0:45** | Giới thiệu kiến trúc 3 tầng (tách `CsvStorage` chỉ nạp/lưu, không truy vấn) và 5 cụm CTDL tự cài từ đầu của cả 5 thành viên (`HashTable`, `IndexedHeap`+`DualStack`, `MergeSort`+`BinarySearchRange`+`PrefixSum`, `Trie`, `CircularBuffer`). | `viz/index.html` - Tab 3 + `src/dsa/` |
+| **0:45 – 1:45** | Trình chiếu đủ 6 đường cong Benchmark 10k → 50k → 100k: chứng minh tốc độ vượt trội từ **167x đến 13,283x** so với Linear Scan & Checksum MATCH 100%. | `viz/index.html` - Tab 1 |
+| **1:45 – 2:30** | Demo trực tiếp cơ chế đồng bộ `IndexedHeap` (xung đột DSA 5.4 - khác LRU Cache) qua CLI `--interactive` & mô phỏng quay vòng `CircularBuffer<T>` (SR5). | `ecommerce_app --interactive` + `viz/index.html` Tab 2 |
 | **2:30 – 3:00** | Trình bày bằng chứng Unit Test Rule of Five (sạch 0 warning cả Debug & Release `-Werror`) và sẵn sàng vấn đáp cá nhân không AI. | `docs/dsa/D5_dsa_evidence.md` |
 
 ---

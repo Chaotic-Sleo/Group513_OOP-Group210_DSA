@@ -1,4 +1,4 @@
-# D5_oop_evidence — Bằng chứng Kiểm thử, Biên dịch Sạch, Sanitizer & Nhật ký Debug OOP
+# D5_oop_evidence - Bằng chứng Kiểm thử, Biên dịch Sạch, Sanitizer & Nhật ký Debug OOP
 
 > **Điều phối Nhật ký Debug:** Long · **Điều phối Ubuntu ASan/UBSan:** Long · **Lifetime Log MC2:** Hào  
 > **Mục tiêu (OOP Mục 5.3):** Tổng hợp đủ 4 loại bằng chứng: (1) Unit test hợp lệ/biên/vi phạm & Fake viết tay, (2) Biên dịch sạch `-std=c++17 -Wall -Wextra -Wpedantic -Werror`, (3) Chạy sạch Ubuntu `-fsanitize=address,undefined`, (4) Lifetime Log MC2 & Nhật ký Debug OOP toàn nhóm.
@@ -9,14 +9,14 @@
 
 | Module / Chủ sở hữu | Target Test | Cờ biên dịch | Kết quả Thực chạy | Trạng thái |
 | :--- | :--- | :--- | :--- | :---: |
-| **Kiểm tra Ranh giới Domain Core** | `.agents/hooks/domain_boundary_guard.py --scan-all` | Python | **Exit code 0 — 0 violations** | Hoàn tất |
-| **MC1 / SR2 — Product, Inventory, Money (`Được`)** | `test_inventory_invariants` | `-std=c++17 -Wall -Wextra -Wpedantic -Werror` | **90/90 assertions PASS** (`D5_draft_duoc_mc1.md`, Ubuntu WSL ASan sạch) | Hoàn tất |
-| **MC2 / SR1 — Order, StockReservation (`Hào`)** | `test_lifecycle_mc2` | `-std=c++17 -Wall -Wextra -Wpedantic -Werror` (Debug & Release `-O2 -DNDEBUG`) | **64/64 assertions PASS** (`CHECK()` chạy cả `-DNDEBUG`, kèm Lifetime Log MC2 tại [D5_draft_hao.md](D5_draft_hao.md)) | Hoàn tất |
-| **MC3 / SR3 — Policies & ReportExporter (`Hân`)** | `test_mc3_policies` | `-std=c++17 -Wall -Wextra -Wpedantic -Werror` | **77/77 assertions PASS** | Hoàn tất |
-| **Python 3.12+ — `translation_python/` (`Được`)** | `translation_python/` | `unittest` / `pytest` / `mypy --strict` | Python **11/11 OK** (`unittest` local; CI Ubuntu chạy thêm `pytest` & `mypy --strict`) | Hoàn tất |
-| **SR4 — Observer (`Long`)** | `test_observers` (`FakeNotifier`) | `-std=c++17 -Wall -Wextra -Wpedantic -Wshadow -Werror` | **64/64 assertions PASS** (đồng bộ `OrderStatus::Expired`, [D5_draft_long.md](D5_draft_long.md)) | Hoàn tất |
-| **SR5 / MC2 — RAII Storage & PolicyFactory (`Đạt`)** | `test_raii_storage` (`CsvStorage`, `FileAuditLogger`, `PolicyFactory`) | `-std=c++17 -Wall -Wextra -Wpedantic -Wshadow -Werror` | **75/75 assertions PASS**, 0 errors, 0 warnings | Hoàn tất |
-| **SR5 / MC2 — Fakes & 15m Expiry (`Đạt`)** | `test_reservation_expiry_fake` (`FakeClock`, `InMemoryStorage`, `SpyLogger`) | `-std=c++17 -Wall -Wextra -Wpedantic -Wshadow -Werror` | **42/42 assertions PASS**, 0 errors, 0 warnings | Hoàn tất |
+| **Kiểm tra Ranh giới Domain Core** | `.agents/hooks/domain_boundary_guard.py --scan-all` | Python | **Exit code 0 - 0 violations** | Hoàn tất |
+| **MC1 / SR2 - Product, Inventory, Money (`Được`)** | `test_inventory_invariants` | `-std=c++17 -Wall -Wextra -Wpedantic -Werror` | **90/90 assertions PASS** (`D5_draft_duoc_mc1.md`, Ubuntu WSL ASan sạch) | Hoàn tất |
+| **MC2 / SR1 - Order, StockReservation (`Hào`)** | `test_lifecycle_mc2` | `-std=c++17 -Wall -Wextra -Wpedantic -Werror` (Debug & Release `-O2 -DNDEBUG`) | **64/64 assertions PASS** (`CHECK()` chạy cả `-DNDEBUG`, kèm Lifetime Log MC2 tại [D5_draft_hao.md](D5_draft_hao.md)) | Hoàn tất |
+| **MC3 / SR3 - Policies & ReportExporter (`Hân`)** | `test_mc3_policies` | `-std=c++17 -Wall -Wextra -Wpedantic -Werror` | **77/77 assertions PASS** | Hoàn tất |
+| **Python 3.12+ - `translation_python/` (`Được`)** | `translation_python/` | `unittest` / `pytest` / `mypy --strict` | Python **11/11 OK** (`unittest` local; CI Ubuntu chạy thêm `pytest` & `mypy --strict`) | Hoàn tất |
+| **SR4 - Observer (`Long`)** | `test_observers` (`FakeNotifier`) | `-std=c++17 -Wall -Wextra -Wpedantic -Wshadow -Werror` | **64/64 assertions PASS** (đồng bộ `OrderStatus::Expired`, [D5_draft_long.md](D5_draft_long.md)) | Hoàn tất |
+| **SR5 / MC2 - RAII Storage & PolicyFactory (`Đạt`)** | `test_raii_storage` (`CsvStorage`, `FileAuditLogger`, `PolicyFactory`) | `-std=c++17 -Wall -Wextra -Wpedantic -Wshadow -Werror` | **75/75 assertions PASS**, 0 errors, 0 warnings | Hoàn tất |
+| **SR5 / MC2 - Fakes & 15m Expiry (`Đạt`)** | `test_reservation_expiry_fake` (`FakeClock`, `InMemoryStorage`, `SpyLogger`) | `-std=c++17 -Wall -Wextra -Wpedantic -Wshadow -Werror` | **42/42 assertions PASS**, 0 errors, 0 warnings | Hoàn tất |
 | **Tổng hợp CTest toàn repo** | `ctest --preset win-dev --output-on-failure` | `-DENABLE_WERROR=ON` | **14/14 PASSED (100%)** trong `4.22 sec`, **0 warnings** | Hoàn tất |
 
 ---
@@ -43,22 +43,21 @@ Chế độ tương tác `.\build\win-dev\ecommerce_app.exe --interactive` đã 
 
 ## 3. Bằng chứng Ubuntu ASan / UBSan (`-fsanitize=address,undefined -Werror`)
 
-- **Bằng chứng CI Ubuntu `14/14` mới nhất trên `main` (GitHub Actions `Unified OOP & DSA CI` — Run #18, commit `8e023e2`, `ubuntu-latest`, GCC 15.2.0):**
+- **Bằng chứng CI Ubuntu `14/14` mới nhất trên `main` (GitHub Actions `Unified OOP & DSA CI` - Run #18, commit `8e023e2`, `ubuntu-latest`, GCC 15.2.0):**
   - Ảnh chụp lưu tại [images/ubuntu_ci_14_of_14.png](images/ubuntu_ci_14_of_14.png) (workflow [.github/workflows/ci.yml](../../.github/workflows/ci.yml)):
     1. `Check OOP Domain boundary rules`: **0 violations** (`0s`).
     2. `Configure & Build with ASan + UBSan + Werror`: build sạch toàn bộ target, **0 warnings** (`1m 32s`).
-    3. `Run C++ Unit Tests under Sanitizers`: **14/14 PASSED (100% tests passed out of 14)** trong `1.07 sec` — **0 memory leaks, 0 UB**.
+    3. `Run C++ Unit Tests under Sanitizers`: **14/14 PASSED (100% tests passed out of 14)** trong `1.07 sec` - **0 memory leaks, 0 UB**.
     4. `Verify Release Benchmark Build (-O2 -DNDEBUG)`: build sạch toàn bộ binary benchmark (`26s`).
     5. `Run Python Translation Tests & Strict Type Check`: `unittest` **11/11 OK**, `pytest` **11 passed**, `mypy --strict` **Success: no issues found in 5 source files** (`2s`).
-  - *(PR #9 của nhánh `feat/dat-sr5` — Run #19 — cũng đã chạy xanh toàn bộ pipeline trên `ubuntu-latest`.)*
 
 ![GitHub Actions Ubuntu ASan/UBSan 14/14 PASS](images/ubuntu_ci_14_of_14.png)
 
-- **Ảnh chụp cục bộ lịch sử (Ubuntu VM):** [images/ubuntu_asan_screenshot.png](images/ubuntu_asan_screenshot.png) ghi nhận phiên chạy trên **Ubuntu 26.04.1 LTS** tại nhánh `feat/long-sr4` (`3/3` test khi đó: `core_smoke_tests`, `test_observers` 51/51, `test_trie_ro5` 1,594/1,594 — **0 warnings, 0 leaks, 0 UB**).
+- **Ảnh chụp cục bộ lịch sử (Ubuntu VM):** [images/ubuntu_asan_screenshot.png](images/ubuntu_asan_screenshot.png) ghi nhận phiên chạy trên **Ubuntu 26.04.1 LTS** tại nhánh `feat/long-sr4` (`3/3` test khi đó: `core_smoke_tests`, `test_observers` 51/51, `test_trie_ro5` 1,594/1,594 - **0 warnings, 0 leaks, 0 UB**).
 
 ---
 
-## 4. Nhật ký Vòng đời MC2 (Lifetime Log — Hào chủ trì)
+## 4. Nhật ký Vòng đời MC2 (Lifetime Log - Hào chủ trì)
 
 Ca kiểm thử `test_lifecycle_mc2` (**64/64 PASS** ở cả Debug & Release `-DNDEBUG`) nối trực tiếp `OrderService` $\rightarrow$ `domain::Inventory` (`Được`) $\rightarrow$ `FakeClock` / `SpyLogger` (`Đạt`) $\rightarrow$ `OrderLogObserver` / `FakeNotifier` (`Long`), phát đầy đủ chuỗi sự kiện kiểm toán vòng đời:
 - `RESERVATION_CREATED` $\rightarrow$ `RESERVATION_COMMITTED` (`Shipped`) / `RESERVATION_RELEASED` (`cancelOrder`, chặn double-release) / `RESERVATION_EXPIRED` (TTL `900s`) $\rightarrow$ `RESERVATION_DESTROYED` (`~StockReservation`, `try/catch` không ném ngoại lệ).

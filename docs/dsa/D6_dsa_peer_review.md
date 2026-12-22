@@ -1,4 +1,4 @@
-# D6 — Hồ sơ Đánh giá & Peer Technical Review (DSA — `DASA230179`)
+# D6 - Hồ sơ Đánh giá & Peer Technical Review (DSA - `DASA230179`)
 
 > **Phạm vi:** Tổng hợp 5 lượt Peer Technical Review ($\le 0.5$ trang/người) đối với mã nguồn `src/dsa/` và các ca Refactor đã kiểm chứng giữ nguyên độ đúng & Big-O.  
 > **Nguyên tắc liêm chính:** Tài liệu đã tổng hợp đầy đủ **5/5** bản Peer Technical Review thực tế đã nộp của cả nhóm.

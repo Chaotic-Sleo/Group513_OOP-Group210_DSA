@@ -1,7 +1,7 @@
-# D9_oop_submission_guide — Hướng dẫn Chạy, Kiểm chứng & Đóng gói Gói Nộp OOP (`OOPR230279`)
+# D9_oop_submission_guide - Hướng dẫn Chạy, Kiểm chứng & Đóng gói Gói Nộp OOP (`OOPR230279`)
 
 > **Đóng gói `D9_OOP`:** Hào · **Nhóm 513:** Hào, Được, Hân, Long, Đạt  
-> **Lĩnh vực:** Kho hàng & Xử lý Đơn hàng Thương mại điện tử *(C++17 + Python 3.12+ — Scope OOP Chương 1–22)*
+> **Lĩnh vực:** Kho hàng & Xử lý Đơn hàng Thương mại điện tử *(C++17 + Python 3.12+ - Scope OOP Chương 1–22)*
 
 ---
 

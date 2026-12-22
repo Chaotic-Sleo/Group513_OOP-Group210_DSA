@@ -1,4 +1,4 @@
-# D5_dsa_evidence — Bằng chứng Kiểm thử Rule of Five, Benchmark 10k vs 100k & Nhật ký Debug DSA
+# D5_dsa_evidence - Bằng chứng Kiểm thử Rule of Five, Benchmark 10k vs 100k & Nhật ký Debug DSA
 
 > **Điều phối Nhật ký Debug & Visualization:** Long · **Quy mô thực nghiệm chuẩn:** `10,000` / `50,000` / `100,000` bản ghi (`seed = 42`, Release `-O2 -DNDEBUG`, tắt Sanitizer).  
 > **Trực quan hóa tương tác:** Mở [viz/index.html](../../viz/index.html) (hoạt động 100% offline, nhúng đủ **6 bộ dữ liệu của cả 5/5 thành viên** từ `artifacts/benchmarks/results.json`).
@@ -9,33 +9,31 @@
 
 | CTDL tự cài & Chủ sở hữu | Target Test | Số Assertions & Kết quả | Kiểm tra Rule of Five & An toàn |
 | :--- | :--- | :--- | :--- |
-| **`dsa::HashTable<K, V>` (Được — MC1/SR2)** | `test_hashtable_ro5`, `test_batch_dedup` | **61,321/61,321 PASS** + **31/31 PASS** ([D5_draft_duoc_mc1.md](D5_draft_duoc_mc1.md)) | Đủ 5 hàm Rule of Five + tombstone cleanup + Ubuntu WSL ASan 0 leak |
-| **`dsa::IndexedHeap` (Hào — MC2a / Conflict 5.4)** | `test_indexed_heap_ro5` | **6,514/6,514 PASS** (gồm **5,000** phép đối chiếu STL Oracle, `CHECK()` chạy cả `-DNDEBUG`) | Đủ 5 hàm + self-copy/self-move helper + `verifyIntegrity()` + smart rehash |
-| **`dsa::DualStack<T>` (Hào — SR1)** | `test_dual_stack_ro5` | **38/38 PASS** (`CHECK()` chạy cả `-DNDEBUG`) | Đủ 5 hàm + Copy-and-Swap + tái sử dụng sau `std::move` |
-| **`dsa::MergeSort`, `BinarySearchRange`, `PrefixSum` (Hân — MC2b/SR3)** | `test_sort_range` | **80/80 PASS** ([D5_draft_han.md](D5_draft_han.md)) | Strict stability (5,000 bản ghi trùng khóa), biên đóng, `PrefixSum` Rule of Five |
-| **`dsa::Trie` (Long — SR4)** | `test_trie_ro5` | **1,594/1,594 PASS** ([D5_draft_long_sr4.md](D5_draft_long_sr4.md)) | Đủ 5 hàm + `passCount` + Ubuntu ASan/UBSan 0 leak |
-| **`dsa::CircularBuffer<T>` (Đạt — SR5)** | `test_circular_buffer_ro5` | **10,204/10,204 PASS** (`-Wshadow -Werror`) | Đủ 5 hàm + `StockMovement::liveInstances == 0` |
+| **`dsa::HashTable<K, V>` (Được - MC1/SR2)** | `test_hashtable_ro5`, `test_batch_dedup` | **61,321/61,321 PASS** + **31/31 PASS** ([D5_draft_duoc_mc1.md](D5_draft_duoc_mc1.md)) | Đủ 5 hàm Rule of Five + tombstone cleanup + Ubuntu WSL ASan 0 leak |
+| **`dsa::IndexedHeap` (Hào - MC2a / Conflict 5.4)** | `test_indexed_heap_ro5` | **6,514/6,514 PASS** (gồm **5,000** phép đối chiếu STL Oracle, `CHECK()` chạy cả `-DNDEBUG`) | Đủ 5 hàm + self-copy/self-move helper + `verifyIntegrity()` + smart rehash |
+| **`dsa::DualStack<T>` (Hào - SR1)** | `test_dual_stack_ro5` | **38/38 PASS** (`CHECK()` chạy cả `-DNDEBUG`) | Đủ 5 hàm + Copy-and-Swap + tái sử dụng sau `std::move` |
+| **`dsa::MergeSort`, `BinarySearchRange`, `PrefixSum` (Hân - MC2b/SR3)** | `test_sort_range` | **80/80 PASS** ([D5_draft_han.md](D5_draft_han.md)) | Strict stability (5,000 bản ghi trùng khóa), biên đóng, `PrefixSum` Rule of Five |
+| **`dsa::Trie` (Long - SR4)** | `test_trie_ro5` | **1,594/1,594 PASS** ([D5_draft_long_sr4.md](D5_draft_long_sr4.md)) | Đủ 5 hàm + `passCount` + Ubuntu ASan/UBSan 0 leak |
+| **`dsa::CircularBuffer<T>` (Đạt - SR5)** | `test_circular_buffer_ro5` | **10,204/10,204 PASS** (`-Wshadow -Werror`) | Đủ 5 hàm + `StockMovement::liveInstances == 0` |
 
-> Toàn bộ 14/14 CTest build sạch **0 errors, 0 warnings** với `-DENABLE_WERROR=ON` trên cả Debug (`win-dev`) và Release (`win-benchmark`), đồng thời vượt qua **14/14 (100%)** dưới `-fsanitize=address,undefined -Werror` + build sạch toàn bộ Release benchmark trên GitHub Actions `ubuntu-latest` (Run #18, `main` `8e023e2`, `Total Test time = 1.07 sec`, **0 leaks, 0 UB** — xem ảnh chụp [images/ubuntu_ci_14_of_14.png](images/ubuntu_ci_14_of_14.png) và ảnh lịch sử [images/ubuntu_asan_screenshot.png](images/ubuntu_asan_screenshot.png)).
+> Toàn bộ 14/14 CTest build sạch **0 errors, 0 warnings** với `-DENABLE_WERROR=ON` trên cả Debug (`win-dev`) và Release (`win-benchmark`), đồng thời vượt qua **14/14 (100%)** dưới `-fsanitize=address,undefined -Werror` + build sạch toàn bộ Release benchmark trên GitHub Actions `ubuntu-latest` (Run #18, `main` `8e023e2`, `Total Test time = 1.07 sec`, **0 leaks, 0 UB** - xem ảnh chụp [images/ubuntu_ci_14_of_14.png](images/ubuntu_ci_14_of_14.png) và ảnh lịch sử [images/ubuntu_asan_screenshot.png](images/ubuntu_asan_screenshot.png)).
 
 ![GitHub Actions Ubuntu ASan/UBSan 14/14 PASS](images/ubuntu_ci_14_of_14.png)
 
 ---
 
-## 2. Bằng chứng Hiệu năng Benchmark Thực nghiệm (`-O2 -DNDEBUG`, 10k → 50k → 100k — Đủ 5/5 Thành viên)
+## 2. Bằng chứng Hiệu năng Benchmark Thực nghiệm (`-O2 -DNDEBUG`, 10k → 50k → 100k - Đủ 5/5 Thành viên)
 
 ### 2.1 Bảng Tổng hợp Toàn hệ thống ([artifacts/benchmarks/results.json](../../artifacts/benchmarks/results.json))
 
 | Mã & CTDL (Chủ sở hữu) | Quy mô `N = 10k` (DSA vs Naive) | Quy mô `N = 50k` (DSA vs Naive) | Quy mô `N = 100k` (DSA vs Naive) | Speedup @ 100k | Checksum |
 | :--- | :---: | :---: | :---: | :---: | :-: |
-| **`MC1` — `HashTable<K,V>`** *(Được)* | `0.4608` vs `98.4721 ms` (**213.71×**) | `0.9679` vs `756.1239 ms` (**781.19×**) | `0.6686` vs `2,825.4224 ms` | **4,226.00×** | MATCH |
-| **`MC2a` — `IndexedHeap<K,V>`** *(Hào)* | `0.4725` vs `26.6066 ms` (**56.31×**) | `0.9604` vs `133.1292 ms` (**138.62×**) | `1.4265` vs `284.1035 ms` | **199.16×** | MATCH |
-| **`MC2b` — `MergeSort + BinarySearchRange`** *(Hân)* | `0.2404` vs `61.3190 ms` (**255.04×**) | `0.2816` vs `170.1270 ms` (**604.22×**) | `0.3595` vs `436.0770 ms` | **1,212.98×** | MATCH |
-| **`SR3` — `PrefixSum` $O(1)$** *(Hân)* | `0.0099` vs `19.9600 ms` (**2,016.16×**) | `0.0150` vs `137.9800 ms` (**9,183.36×**) | `0.0150` vs `199.9200 ms` | **13,283.72×** | MATCH |
-| **`SR4` — `Trie` Top-10** *(Long)* | `0.7712` vs `27.7744 ms` (**36.01×**) | `1.4335` vs `122.5722 ms` (**85.51×**) | `1.4431` vs `249.3508 ms` | **172.79×** | MATCH |
-| **`SR5` — `CircularBuffer<T>` `K=500`** *(Đạt)* | `0.1535` vs `35.0922 ms` (**228.61×**) | `1.1465` vs `186.3419 ms` (**162.53×**) | `2.2374` vs `375.1263 ms` | **167.66×** | MATCH |
-
-*(Nguồn chi tiết từng bài đo: [mc1_results.json](../../artifacts/benchmarks/mc1_results.json), [mc2a_indexed_heap_results.json](../../artifacts/benchmarks/mc2a_indexed_heap_results.json), [mc2b_sr3_results.json](../../artifacts/benchmarks/mc2b_sr3_results.json), [sr4_trie_results.json](../../artifacts/benchmarks/sr4_trie_results.json), [sr5_circular_buffer_results.json](../../artifacts/benchmarks/sr5_circular_buffer_results.json).)*
+| **`MC1` - `HashTable<K,V>`** *(Được)* | `0.4608` vs `98.4721 ms` (**213.71×**) | `0.9679` vs `756.1239 ms` (**781.19×**) | `0.6686` vs `2,825.4224 ms` | **4,226.00×** | MATCH |
+| **`MC2a` - `IndexedHeap<K,V>`** *(Hào)* | `0.4725` vs `26.6066 ms` (**56.31×**) | `0.9604` vs `133.1292 ms` (**138.62×**) | `1.4265` vs `284.1035 ms` | **199.16×** | MATCH |
+| **`MC2b` - `MergeSort + BinarySearchRange`** *(Hân)* | `0.2404` vs `61.3190 ms` (**255.04×**) | `0.2816` vs `170.1270 ms` (**604.22×**) | `0.3595` vs `436.0770 ms` | **1,212.98×** | MATCH |
+| **`SR3` - `PrefixSum` $O(1)$** *(Hân)* | `0.0099` vs `19.9600 ms` (**2,016.16×**) | `0.0150` vs `137.9800 ms` (**9,183.36×**) | `0.0150` vs `199.9200 ms` | **13,283.72×** | MATCH |
+| **`SR4` - `Trie` Top-10** *(Long)* | `0.7712` vs `27.7744 ms` (**36.01×**) | `1.4335` vs `122.5722 ms` (**85.51×**) | `1.4431` vs `249.3508 ms` | **172.79×** | MATCH |
+| **`SR5` - `CircularBuffer<T>` `K=500`** *(Đạt)* | `0.1535` vs `35.0922 ms` (**228.61×**) | `1.1465` vs `186.3419 ms` (**162.53×**) | `2.2374` vs `375.1263 ms` | **167.66×** | MATCH |
 
 ### 2.2 Nhận xét Tăng trưởng Khớp Lý thuyết Big-O
 - **`HashTable` ($O(1)$ TB) & `PrefixSum` ($O(1)$):** Gần như đi ngang khi $N$ tăng gấp **10 lần** (`10k -> 100k`), trong khi Linear Scan tăng gấp ~10–29 lần.

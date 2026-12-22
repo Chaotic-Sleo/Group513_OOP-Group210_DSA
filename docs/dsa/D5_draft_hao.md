@@ -1,4 +1,4 @@
-# D5_draft_hao — Bằng chứng Thực nghiệm DSA & Benchmark (Hào)
+# D5_draft_hao - Bằng chứng Thực nghiệm DSA & Benchmark (Hào)
 
 > **Cấu hình đo thật:** Release `-O2 -DNDEBUG` (`cmake --preset win-benchmark`), `seed = 42`, tập tải hỗn hợp **`1,000 updatePriority + 500 removeByOrderId + 500 popTop`** sau khi nạp `N` đơn hàng vào cấu trúc dữ liệu.  
 > **Nguồn JSON:** [mc2a_indexed_heap_results.json](../../artifacts/benchmarks/mc2a_indexed_heap_results.json).
@@ -26,7 +26,7 @@
 
 ---
 
-## 3. Nhật ký Debug Thực tế (`Debug Log — DSA`)
+## 3. Nhật ký Debug Thực tế (`Debug Log - DSA`)
 
 1. **Bug nghiêm trọng: Lệch khóa (Desync) trong `IndexedHeap::popTopEntry()` do `std::move` sớm:**
    - *Nguyên nhân gốc:* Khi rút phần tử đầu `heap_[0]`, nếu thực hiện `Entry top = std::move(heap_[0])` **trước** lúc tìm slot bảng băm theo `heap_[0].key`, chuỗi khóa `heap_[0].key` bị đưa về trạng thái moved-from (rỗng `""`), khiến hàm tìm slot để đặt `Tombstone` báo lỗi mất khóa hoặc làm hỏng song ánh `table_ <-> heap_`.

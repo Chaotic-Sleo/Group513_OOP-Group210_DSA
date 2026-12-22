@@ -1,4 +1,4 @@
-# D6 — Hồ sơ Đánh giá, Peer Review & Refactor (OOP — `OOPR230279`)
+# D6 - Hồ sơ Đánh giá, Peer Review & Refactor (OOP - `OOPR230279`)
 
 > **Phạm vi:** Tổng hợp 5 lượt Peer Technical Review ($\le 0.5$ trang/người), các ca Refactor đã kiểm chứng giữ nguyên hành vi, và ghi nhận khả năng mở rộng DIP/OCP.  
 > **Nguyên tắc liêm chính:** Tài liệu đã tổng hợp đầy đủ **5/5** bản đánh giá thực tế đã nộp của cả nhóm.
@@ -37,7 +37,7 @@
 
 ### 2.5 Được → Hân (`D6_draft_duoc.md`)
 - **Điểm mạnh:** `IPromotionPolicy`/`IShippingFeePolicy` kế thừa `IPricingPolicy` khóa `category()` & `calculateAmountCents()` (`final`) đạt LSP/OCP không sửa code cũ; tính phần trăm chống tràn `int64_t`; `ReportExporter::exportReport()` non-virtual khóa 3 bước Template Method (`0` boundary violations); `translation_python/money.py` khớp hợp đồng `Money` C++ (`@dataclass(frozen=True, slots=True)`, chặn `bool`, **11/11** PASS).
-- **Đề xuất cải tiến:** (1) Trong `ReportExporter::collectSnapshot()`, khi `revenueIndex != nullptr` nhánh kiểm tra `order.revenueCents < 0` trong `request.orders` bị bỏ qua trước khi in dòng đơn — nên kiểm tra mọi đơn trước khi rẽ nhánh; (2) Constructor policy nên chặn thêm `policyId` toàn khoảng trắng (`"   "`) và có thể gộp helper parse số nguyên trùng lặp với `PolicyFactory.cpp`.
+- **Đề xuất cải tiến:** (1) Trong `ReportExporter::collectSnapshot()`, khi `revenueIndex != nullptr` nhánh kiểm tra `order.revenueCents < 0` trong `request.orders` bị bỏ qua trước khi in dòng đơn - nên kiểm tra mọi đơn trước khi rẽ nhánh; (2) Constructor policy nên chặn thêm `policyId` toàn khoảng trắng (`"   "`) và có thể gộp helper parse số nguyên trùng lặp với `PolicyFactory.cpp`.
 
 ---
 

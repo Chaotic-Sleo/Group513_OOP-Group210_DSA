@@ -1,7 +1,7 @@
-# D3 — Hồ sơ Thiết kế & Biện minh Chính thức (DSA — `DASA230179`)
+# D3 - Hồ sơ Thiết kế & Biện minh Chính thức (DSA - `DASA230179`)
 
-> **Chủ trì tổng hợp:** Hào · **Nguồn ký tên cá nhân:** [D3_draft_duoc.md](D3_draft_duoc.md) · [D3_draft_hao.md](D3_draft_hao.md) · [D3_draft_han.md](D3_draft_han.md) · [D3_draft_long.md](D3_draft_long.md) · [D3_draft_dat.md](D3_draft_dat.md)  
-> **Lĩnh vực:** Kho hàng & Xử lý Đơn hàng Thương mại điện tử *(C++17 — Scope DSA Chương 1–16; 0 Graph/DP/Backtracking)*  
+> **Chủ trì tổng hợp:** Hào · **Tài liệu thiết kế cá nhân:** [D3_draft_duoc.md](D3_draft_duoc.md) · [D3_draft_hao.md](D3_draft_hao.md) · [D3_draft_han.md](D3_draft_han.md) · [D3_draft_long.md](D3_draft_long.md) · [D3_draft_dat.md](D3_draft_dat.md)  
+> **Lĩnh vực:** Kho hàng & Xử lý Đơn hàng Thương mại điện tử *(C++17 - Scope DSA Chương 1–16; 0 Graph/DP/Backtracking)*  
 > **Trực quan hóa Offline:** [viz/index.html](../../viz/index.html) (đủ 6 bộ số liệu thực đo của cả 5/5 thành viên).
 
 ---
@@ -19,7 +19,7 @@
 | :-: | :---: | :--- | :--- | :--- | :---: |
 | **MC1 + SR2** | **Được** | `dsa::HashTable<K, V, Hasher>` (Linear Probing + Tombstone + Smart Rehash $\alpha = 0.5$) | `ProductHashIndex`, `HashSkuFrequencyCounter` | Lookup / Insert / Delete: $O(1)$ avg | **4,226.00×** vs Linear Scan |
 | **MC2a + Conflict 5.4** | **Hào** | `dsa::IndexedHeap<K, V, Comp, Hash>` (Binary Heap + Hash Table đồng bộ 2 chiều) | `OrderDispatchHeapAdapter` | `peekTop` $O(1)$; `push`/`update`/`remove`/`popTop` $O(\log N)$ avg | **199.16×** vs Naive Vector |
-| **SR1** | **Hào** | `dsa::DualStack<T>` (2 mảng động tự giãn $\times 2$) | `DualStackCommandHistory` | `push`/`popUndoToRedo`/`popRedoToUndo`: Amortized $O(1)$ | — (LIFO chuẩn) |
+| **SR1** | **Hào** | `dsa::DualStack<T>` (2 mảng động tự giãn $\times 2$) | `DualStackCommandHistory` | `push`/`popUndoToRedo`/`popRedoToUndo`: Amortized $O(1)$ | - (LIFO chuẩn) |
 | **MC2b** | **Hân** | `dsa::mergeSort` (ổn định, `ScratchBuffer` RAII) + `dsa::BinarySearchRange` | `SortedProductPriceIndex`, `SortedOrderTimeIndex` | Bulk sort $O(N \log N)$; Range query $O(\log N + M)$ | **1,212.98×** vs Linear Scan |
 | **SR3** | **Hân** | `dsa::PrefixSum` (3 mảng động phẳng liền kề, gộp ngày trùng) | `PrefixSumRevenueAdapter` | Build $O(N \log N)$; Index range **$O(1)$**; Key range $O(\log K)$ | **13,283.72×** vs Linear Sum |
 | **SR4** | **Long** | `dsa::Trie` (bảng chuẩn hóa 38 ký tự + `passCount` + thu hồi nhánh) | Trực tiếp trong `src/dsa/Trie.{hpp,cpp}` | `insert`/`contains`/`remove`/`countWithPrefix`: $O(L)$ | **172.79×** vs Linear Prefix Scan |
@@ -43,32 +43,32 @@
 
 ## 4. Tóm tắt Phân tích `Q1–Q4` Theo Từng Thành viên
 
-- **Được (`MC1` & `SR2` — `HashTable<K, V>`):** Q1 không cần thứ tự (chỉ khớp bằng `==`). Q2 key `Sku` chuẩn hóa `[A-Z0-9_-]`, đọc/đếm tần suất cực dày. Q3 kiểm soát collision & tombstone degradation bằng $\alpha = 0.5$ + `nextCapacityForRehash()` (chỉ gấp đôi khi sống $\ge 25\%$, còn lại dọn rác tại chỗ). Q4 mảng `Slot` liên tiếp thân thiện CPU cache; giữ `unique_ptr<Entry>` để không phá bất biến constructor của `Sku`/`Product`.
-- **Hào (`MC2a` — `IndexedHeap<K, V>` & `SR1` — `DualStack<T>`):** Q1 cần đồng thời cực trị ưu tiên và hủy/đổi ưu tiên ngẫu nhiên theo `orderId`. Q2 tải hỗn hợp `update`/`remove`/`popTop` trên `10k..100k+`. Q3 giải quyết cặp xung đột thật DSA 5.4 (xem Mục 5). Q4 mảng liền kề `Entry*` & `TableSlot*`; template hóa `HigherPriorityComp` để dễ đổi tiêu chí ưu tiên mà không sửa lõi Heap. Với `SR1`, thao tác thuần LIFO nên `DualStack<T>` (2 mảng động liền kề) đạt amortized $O(1)$ vượt trội LinkedList về cache locality.
-- **Hân (`MC2b` — `MergeSort + BinarySearchRange` & `SR3` — `PrefixSum`):** Q1 cần biên đóng `[min, max]` có giữ thứ tự ổn định (stability) và tổng đoạn `[t1, t2]` lặp lại dày đặc. Q2 dữ liệu bulk load ít đổi từng dòng lẻ. Q3 chi phí hoàn vốn: ở `N = 100,000`, `bulkSort` chỉ mất `16.72 ms` so với `436.08 ms` cho 1,000 lượt Linear Scan (hoàn vốn sau vài chục truy vấn). Q4 `ScratchBuffer` RAII cấp phát đúng 1 lần; 3 mảng phẳng liên tiếp của `PrefixSum` tối ưu L1/L2 cache.
-- **Long (`SR4` — `Trie`):** Q1 cần gợi ý top-$K$ theo tiền tố xếp thứ tự từ điển + `countWithPrefix`. Q2 mã SKU ngắn `[A-Z0-9_-]`, cập nhật thêm/xóa thường xuyên. Q3 mọi thao tác tra cứu/thêm/xóa cứng $O(L)$, không phụ thuộc $N$. Q4 thu gọn bảng chữ cái từ 128 xuống **`kAlphabetSize = 38`** (`-`, `0-9`, `A-Z`, `_`), giảm **~3.37×** RAM mỗi node tại 100k SKU (`211,147` node).
-- **Đạt (`SR5` — `CircularBuffer<T>`):** Q1 giữ chặt thứ tự thời gian FIFO giới hạn dung lượng $K$. Q2 ghi cực dày ($N \gg K$), đọc kiểm toán không đổi thứ tự. Q3 cứng $O(1)$ worst-case, không rehash hay cấp phát lại. Q4 chỉ cấp phát 1 mảng `new T[K]` liên tục thay vì node heap rời rạc như Doubly Linked List.
+- **Được (`MC1` & `SR2` - `HashTable<K, V>`):** Q1 không cần thứ tự (chỉ khớp bằng `==`). Q2 key `Sku` chuẩn hóa `[A-Z0-9_-]`, đọc/đếm tần suất cực dày. Q3 kiểm soát collision & tombstone degradation bằng $\alpha = 0.5$ + `nextCapacityForRehash()` (chỉ gấp đôi khi sống $\ge 25\%$, còn lại dọn rác tại chỗ). Q4 mảng `Slot` liên tiếp thân thiện CPU cache; giữ `unique_ptr<Entry>` để không phá bất biến constructor của `Sku`/`Product`.
+- **Hào (`MC2a` - `IndexedHeap<K, V>` & `SR1` - `DualStack<T>`):** Q1 cần đồng thời cực trị ưu tiên và hủy/đổi ưu tiên ngẫu nhiên theo `orderId`. Q2 tải hỗn hợp `update`/`remove`/`popTop` trên `10k..100k+`. Q3 giải quyết cặp xung đột thật DSA 5.4 (xem Mục 5). Q4 mảng liền kề `Entry*` & `TableSlot*`; template hóa `HigherPriorityComp` để dễ đổi tiêu chí ưu tiên mà không sửa lõi Heap. Với `SR1`, thao tác thuần LIFO nên `DualStack<T>` (2 mảng động liền kề) đạt amortized $O(1)$ vượt trội LinkedList về cache locality.
+- **Hân (`MC2b` - `MergeSort + BinarySearchRange` & `SR3` - `PrefixSum`):** Q1 cần biên đóng `[min, max]` có giữ thứ tự ổn định (stability) và tổng đoạn `[t1, t2]` lặp lại dày đặc. Q2 dữ liệu bulk load ít đổi từng dòng lẻ. Q3 chi phí hoàn vốn: ở `N = 100,000`, `bulkSort` chỉ mất `16.72 ms` so với `436.08 ms` cho 1,000 lượt Linear Scan (hoàn vốn sau vài chục truy vấn). Q4 `ScratchBuffer` RAII cấp phát đúng 1 lần; 3 mảng phẳng liên tiếp của `PrefixSum` tối ưu L1/L2 cache.
+- **Long (`SR4` - `Trie`):** Q1 cần gợi ý top-$K$ theo tiền tố xếp thứ tự từ điển + `countWithPrefix`. Q2 mã SKU ngắn `[A-Z0-9_-]`, cập nhật thêm/xóa thường xuyên. Q3 mọi thao tác tra cứu/thêm/xóa cứng $O(L)$, không phụ thuộc $N$. Q4 thu gọn bảng chữ cái từ 128 xuống **`kAlphabetSize = 38`** (`-`, `0-9`, `A-Z`, `_`), giảm **~3.37×** RAM mỗi node tại 100k SKU (`211,147` node).
+- **Đạt (`SR5` - `CircularBuffer<T>`):** Q1 giữ chặt thứ tự thời gian FIFO giới hạn dung lượng $K$. Q2 ghi cực dày ($N \gg K$), đọc kiểm toán không đổi thứ tự. Q3 cứng $O(1)$ worst-case, không rehash hay cấp phát lại. Q4 chỉ cấp phát 1 mảng `new T[K]` liên tục thay vì node heap rời rạc như Doubly Linked List.
 
 ---
 
-## 5. Giải pháp Cặp Yêu cầu Xung đột Thật (DSA Mục 5.4 — Khác Hẳn *LRU Cache*)
+## 5. Giải pháp Cặp Yêu cầu Xung đột Thật (DSA Mục 5.4 - Khác Hẳn *LRU Cache*)
 
-- **Bài toán xung đột (Hào — `MC2a`):** Nhân viên đóng gói vừa cần **rút ngay đơn gấp nhất** (cực trị ưu tiên), vừa cần **hủy hoặc nâng cấp ưu tiên cho một `orderId` bất kỳ** đang nằm giữa 100.000 đơn. Heap thuần tìm ID mất $O(N)$; Hash Table thuần tìm cực trị mất $O(N)$.
+- **Bài toán xung đột (Hào - `MC2a`):** Nhân viên đóng gói vừa cần **rút ngay đơn gấp nhất** (cực trị ưu tiên), vừa cần **hủy hoặc nâng cấp ưu tiên cho một `orderId` bất kỳ** đang nằm giữa 100.000 đơn. Heap thuần tìm ID mất $O(N)$; Hash Table thuần tìm cực trị mất $O(N)$.
 - **Giải pháp Composition Đồng bộ 2 chiều (`dsa::IndexedHeap`):**
   - Duy trì đồng bộ song ánh giữa mảng nhị phân `Entry* heap_` và bảng băm dò tuyến tính `TableSlot* table_` (`orderId -> heapIndex`).
   - Mọi phép hoán đổi trong `siftUp()` / `siftDown()` đều cập nhật ngược `table_[slot].heapIndex` trong $O(1)$.
   - Rút cực trị `popTopEntry()` **phải tra cứu `topSlot = findOccupiedSlot(heap_[0].key)` TRƯỚC khi `std::move(heap_[0])`** để tránh lỗi moved-from key desync.
   - Dọn rác thông minh tại load `0.7`: chỉ nhân đôi khi `occupiedCount_ * 2 >= tableCap_`, ngược lại rehash tại chỗ quét sạch `Tombstone`.
 - **Khác biệt tuyệt đối với *LRU Cache* (Ch.16):**
-  - `IndexedHeap` duy trì **thứ tự ưu tiên nghiệp vụ tùy biến động** trên kích thước không giới hạn, cho phép cập nhật/xóa khóa bất kỳ — không phải cơ chế đẩy mục vừa truy cập lên đầu với dung lượng cố định.
-  - `CircularBuffer<T>` (`SR5` — Đạt) là **nhật ký kiểm toán FIFO thuần thời gian**: thao tác đọc `at(i)`/`snapshot()` **tuyệt đối không được phép đảo vị trí** phần tử như LRU Cache.
+  - `IndexedHeap` duy trì **thứ tự ưu tiên nghiệp vụ tùy biến động** trên kích thước không giới hạn, cho phép cập nhật/xóa khóa bất kỳ - không phải cơ chế đẩy mục vừa truy cập lên đầu với dung lượng cố định.
+  - `CircularBuffer<T>` (`SR5` - Đạt) là **nhật ký kiểm toán FIFO thuần thời gian**: thao tác đọc `at(i)`/`snapshot()` **tuyệt đối không được phép đảo vị trí** phần tử như LRU Cache.
 
 ---
 
-## 6. Giải thuật Nạp Hàng loạt (`Bulk Load` — DSA 6.3) & Ma trận Rule of Five
+## 6. Giải thuật Nạp Hàng loạt (`Bulk Load` - DSA 6.3) & Ma trận Rule of Five
 
-- **Bulk Load (Hân — `MC2b`/`SR3`):** Sử dụng `dsa::mergeSort` ($O(N \log N)$ mọi trường hợp, ổn định) kết hợp `dsa::BinarySearchRange` (`lowerBound` / `upperBound` dùng `mid = lo + (hi - lo) / 2` chống tràn) và `dsa::PrefixSum` (`buildFromUnsorted` gộp ngày trùng).
-- **Quản lý Bộ nhớ Thủ công (`Rule of Five` — đặc cách giảng viên T-Bao cho `src/dsa/`):**
+- **Bulk Load (Hân - `MC2b`/`SR3`):** Sử dụng `dsa::mergeSort` ($O(N \log N)$ mọi trường hợp, ổn định) kết hợp `dsa::BinarySearchRange` (`lowerBound` / `upperBound` dùng `mid = lo + (hi - lo) / 2` chống tràn) và `dsa::PrefixSum` (`buildFromUnsorted` gộp ngày trùng).
+- **Quản lý Bộ nhớ Thủ công (`Rule of Five` trong `src/dsa/`):**
 
 | Cấu trúc | Tài nguyên cấp phát thủ công | Đủ 5 hàm Rule of Five | Cơ chế an toàn nổi bật | Test vòng đời |
 | :--- | :--- | :---: | :--- | :--- |
@@ -85,4 +85,4 @@
 ## 7. Đánh đổi, Điều kiện Mất hiệu lực & Lý giải Visualization (`DSA Mục 8`)
 
 - **Khi nào lựa chọn không còn đúng nữa:** (1) `HashTable` cần lọc dải SKU hoặc SLA real-time cấm `rehash` đột biến $\rightarrow$ Balanced BST / Incremental Rehash. (2) `IndexedHeap` cần lọc theo khoảng ưu tiên `[p1, p2]` $\rightarrow$ Balanced BST / B-Tree. (3) `MergeSort + BinarySearchRange + PrefixSum` gặp ghi điểm liên tục xen kẽ đọc $\rightarrow$ Fenwick Tree / Segment Tree / B-Tree. (4) `Trie` gặp khóa ngẫu nhiên siêu dài hoặc toàn Unicode UTF-8 $\rightarrow$ Compressed Radix Tree / Hash Table. (5) `CircularBuffer<T>` cần giữ toàn bộ lịch sử không giới hạn hoặc đẩy mục vừa đọc lên đầu $\rightarrow$ Dynamic Array / File log / LRU Cache.
-- **Visualization ([viz/index.html](../../viz/index.html)) — Long phụ trách:** Chạy offline (Chart.js + SVG fallback), nhúng sẵn **6 bộ dữ liệu thực đo của cả 5 thành viên** ở đủ 3 mốc `10k / 50k / 100k`, kèm trình mô phỏng vòng tròn `CircularBuffer<T>` phục vụ minh họa bảo vệ `D8`.
+- **Visualization ([viz/index.html](../../viz/index.html)) - Long phụ trách:** Chạy offline (Chart.js + SVG fallback), nhúng sẵn **6 bộ dữ liệu thực đo của cả 5 thành viên** ở đủ 3 mốc `10k / 50k / 100k`, kèm trình mô phỏng vòng tròn `CircularBuffer<T>` phục vụ minh họa bảo vệ `D8`.

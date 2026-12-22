@@ -1,4 +1,4 @@
-# AI-Audit Nhóm — Học phần OOP (`OOPR230279`)
+# AI-Audit Nhóm - Học phần OOP (`OOPR230279`)
 
 > **Điều phối:** Được · **Nguồn kiểm chứng:** [D7_Hao.md](D7_Hao.md), [D7_Han.md](D7_Han.md), [D7_Long.md](D7_Long.md), [D7_Dat.md](D7_Dat.md), [D7_Duoc.md](D7_Duoc.md), `D5_draft_*`, `tests/oop/*`, và `domain_boundary_guard.py`.  
 > **Trạng thái liêm chính:** Đã tổng hợp đầy đủ **5/5** bản nhật ký & phản tư cá nhân của cả nhóm.

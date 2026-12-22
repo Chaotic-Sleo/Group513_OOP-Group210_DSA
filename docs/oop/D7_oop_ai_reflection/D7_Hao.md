@@ -1,4 +1,4 @@
-# D7 Cá nhân (OOP) — Nhật ký Sử dụng AI & Bài Phản tư (Hào)
+# D7 Cá nhân (OOP) - Nhật ký Sử dụng AI & Bài Phản tư (Hào)
 
 ## 1. Nhật ký Sử dụng AI cho Phần OOP (`MC2`, `SR1`, Tích hợp Kiến trúc)
 
@@ -14,5 +14,5 @@
 ## 2. Bài Phản tư Cá nhân & Cam kết Tự bảo vệ (`D8`)
 
 1. **Bài học thực tế từ kiểm định ranh giới OOP:** Nhờ áp dụng Hook `domain_boundary_guard.py` ngay từ đầu và giao tiếp qua Port (`IClock`, `IAuditLogger`, `IPricingPolicy`, `IOrderDispatchIndex`), toàn bộ ca test TTL 15 phút (900 giây) chạy hết trong chưa đầy 1 mili-giây bằng `FakeClock` mà không đụng `<chrono>` hay file thật.
-2. **Sở hữu vòng đời `MC2`:** Mỗi `StockReservation` bị khóa copy/move (`= delete`), chỉ tồn tại duy nhất trong `std::unique_ptr` của `OrderService`, chuyển trạng thái một chiều duy nhất và ghi log `RESERVATION_DESTROYED` trong destructor (`try/catch` không ném ngoại lệ) — đảm bảo không bao giờ giải phóng trùng tồn kho ngay cả khi khách bấm hủy lặp hoặc hệ thống quét hết hạn song song.
+2. **Sở hữu vòng đời `MC2`:** Mỗi `StockReservation` bị khóa copy/move (`= delete`), chỉ tồn tại duy nhất trong `std::unique_ptr` của `OrderService`, chuyển trạng thái một chiều duy nhất và ghi log `RESERVATION_DESTROYED` trong destructor (`try/catch` không ném ngoại lệ) - đảm bảo không bao giờ giải phóng trùng tồn kho ngay cả khi khách bấm hủy lặp hoặc hệ thống quét hết hạn song song.
 3. **Khả năng tự bảo vệ không cần AI:** Hào nắm chắc và có thể vẽ tay tại bảng sơ đồ FSM 7 trạng thái của `Order`, ownership map `OrderService -> unique_ptr<StockReservation>`, cơ chế 2-pass atomic rollback khi đặt đơn nhiều SKU, và trace đầy đủ chuỗi `OrderPriorityChangeCommand::undo()` kiểm tra `canModifyBeforeShipment()` trước khi đụng vào dữ liệu.

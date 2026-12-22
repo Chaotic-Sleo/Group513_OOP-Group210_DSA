@@ -1,4 +1,4 @@
-# D5_draft_hao — Bằng chứng Kiểm thử & Nhật ký Debug OOP (Hào)
+# D5_draft_hao - Bằng chứng Kiểm thử & Nhật ký Debug OOP (Hào)
 
 > **Nhánh kiểm chứng:** `feat/hao-sr1` (tích hợp Được + Long + Đạt + Hào) · **Compiler:** `g++ 15.2.0` (`-std=c++17 -Wall -Wextra -Wpedantic -Wshadow -Werror`) · **Trạng thái Domain Guard:** `0 violations`.
 
@@ -17,7 +17,7 @@
 
 ---
 
-## 2. Nhật ký Debug Thực tế (`Debug Log — OOP`)
+## 2. Nhật ký Debug Thực tế (`Debug Log - OOP`)
 
 1. **Bug: Hoàn tác lệnh quản trị sai trạng thái làm mất lệnh khỏi Undo Stack (Strong Exception Safety):**
    - *Hiện tượng ban đầu:* Nếu `popUndoToRedo()` trước rồi mới gọi `cmd->undo()`, khi `StockIntakeCommand::undo()` ném `std::logic_error` (vì hàng đã bị khách đặt giữ chỗ), lệnh quản trị vô tình biến mất khỏi ngăn xếp Undo.

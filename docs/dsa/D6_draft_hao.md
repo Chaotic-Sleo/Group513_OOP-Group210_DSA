@@ -1,10 +1,10 @@
-# D6_draft_hao — Đánh giá Chéo DSA cho Được & Refactor Kiểm chứng (Hào)
+# D6_draft_hao - Đánh giá Chéo DSA cho Được & Refactor Kiểm chứng (Hào)
 
 > **Phân công Review Chéo (`TEAM_PLAN.md`):** Hào đánh giá cấu trúc `dsa::HashTable<K, V, Hasher>` của **Được** (`origin/feat/duoc-core-sr2`) và trình bày 1 ca Refactor kiểm chứng trên `dsa::IndexedHeap`.
 
 ---
 
-## Phần 1 — Critique / Review Chéo DSA cho Được ($\le 0.5$ trang)
+## Phần 1 - Critique / Review Chéo DSA cho Được ($\le 0.5$ trang)
 
 **Điểm mạnh đã đọc trực tiếp trong `src/dsa/HashTable.hpp`:**
 1. Quản lý bộ nhớ `new Slot[capacity_]` / `delete[] slots_` kèm **Rule of Five** đầy đủ; hàm gán sao chép cấp phát bản mới trước khi `delete[]` mảng cũ (Strong Exception Safety) và mọi thao tác `insert`/`find`/`remove` đều phòng vệ an toàn trường hợp `capacity_ == 0` sau khi move.
@@ -16,7 +16,7 @@
 
 ---
 
-## Phần 2 — Refactor Kiểm chứng trên `IndexedHeap` (Smart Rehash & `popTopEntry` Sync)
+## Phần 2 - Refactor Kiểm chứng trên `IndexedHeap` (Smart Rehash & `popTopEntry` Sync)
 
 - **Vấn đề ban đầu (2 lỗi hiệu năng & đúng đắn):**
   1. Nếu chỉ kiểm tra `occupiedCount_` khi rehash mà bỏ qua `tombstoneCount_`, bảng băm sau nhiều lần `remove()`/`popTop()` sẽ đầy `Tombstone`, đẩy chi phí dò tuyến tính từ $O(1)$ lên $O(\text{tableCap})$. Ngược lại nếu cứ thấy vượt tải mà luôn nhân đôi `tableCap_`, bảng sẽ phình bộ nhớ vô ích dù số phần tử sống ít.

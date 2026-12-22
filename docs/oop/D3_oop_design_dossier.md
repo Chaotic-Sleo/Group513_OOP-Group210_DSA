@@ -1,6 +1,6 @@
-# D3 — Hồ sơ Thiết kế & Biện minh Chính thức (OOP — `OOPR230279`)
+# D3 - Hồ sơ Thiết kế & Biện minh Chính thức (OOP - `OOPR230279`)
 
-> **Chủ trì tổng hợp:** Hào · **Nguồn ký tên cá nhân:** [D3_draft_duoc.md](D3_draft_duoc.md) · [D3_draft_hao.md](D3_draft_hao.md) · [D3_draft_han.md](D3_draft_han.md) · [D3_draft_long.md](D3_draft_long.md) · [D3_draft_dat.md](D3_draft_dat.md)  
+> **Chủ trì tổng hợp:** Hào · **Tài liệu thiết kế cá nhân:** [D3_draft_duoc.md](D3_draft_duoc.md) · [D3_draft_hao.md](D3_draft_hao.md) · [D3_draft_han.md](D3_draft_han.md) · [D3_draft_long.md](D3_draft_long.md) · [D3_draft_dat.md](D3_draft_dat.md)  
 > **Lĩnh vực:** Kho hàng & Xử lý Đơn hàng Thương mại điện tử *(C++17 + Python 3.12+)*  
 > **Kiểm tra ranh giới:** `python .agents/hooks/domain_boundary_guard.py --scan-all` $\rightarrow$ **0 violations**.
 
@@ -17,7 +17,7 @@
                                      | gọi qua non-owning AppContext
                                      v
 +-------------------------------------------------------------------------+
-| 2a. DOMAIN CORE (src/domain/ — Trọng tâm bảo vệ OOP)                    |
+| 2a. DOMAIN CORE (src/domain/ - Trọng tâm bảo vệ OOP)                    |
 |     - Value Objects : Money, Sku, Quantity, LowStockEvent, OrderEvent   |
 |     - Entities/Srv  : Product, Inventory, Order, StockReservation,      |
 |                       OrderService, UndoCommand, PolicyFactory,         |
@@ -44,7 +44,7 @@
 
 ---
 
-## 2. Sơ đồ Class Tập trung Thống nhất (Unified Focused Class Diagram — 5/5 Thành viên)
+## 2. Sơ đồ Class Tập trung Thống nhất (Unified Focused Class Diagram - 5/5 Thành viên)
 
 ```mermaid
 classDiagram
@@ -146,11 +146,9 @@ classDiagram
 | **Long** (`SR4`) | `LowStockEvent`, `OrderEvent`, `Observers`, `EventDispatcher` | `sku/orderId` non-empty, `oldStatus != newStatus`, `threshold >= 1`, không trùng listener | Lọc ngưỡng & thông báo; Strong Exception Safety (send trước khi đếm) | Rule of Zero; non-owning pointers (cấm lạm dụng `shared_ptr`) | `INotifier&` |
 | **Đạt** (`SR5`, `MC2`) | `PolicyFactory`, `CsvStorage`, `FileAuditLogger`, `SystemClock` | `PolicyFactory` parse thuần không `<sstream>`; `activeOpenHandles() == 0`; `FileAuditLogger` non-copyable/movable | Registry tạo `unique_ptr<IPricingPolicy>`; RAII đọc/ghi CSV & log | `ScopedInputFile`/`ScopedOutputFile`, destructor `flush()+close()` | `IClock`, `IPersistence`, `IAuditLogger` |
 
-*(Chi tiết CRC đầy đủ từng class xem tại 5 tệp `D3_draft_*.md` liên kết đầu tài liệu).*
-
 ---
 
-## 4. Bản đồ Sở hữu & Vòng đời `MC2` (Ownership Map — Khớp Lifetime Log `test_lifecycle_mc2`)
+## 4. Bản đồ Sở hữu & Vòng đời `MC2` (Ownership Map - Khớp Lifetime Log `test_lifecycle_mc2`)
 
 ```text
 main() [Composition Root]
@@ -174,7 +172,7 @@ main() [Composition Root]
 
 ---
 
-## 5. Các Quyết định Thiết kế Cạnh tranh (OOP Mục 5.4 — Đủ 5 Yếu tố)
+## 5. Các Quyết định Thiết kế Cạnh tranh (OOP Mục 5.4 - Đủ 5 Yếu tố)
 
 | # | Tác giả | Phương án A (ĐƯỢC CHỌN) | Phương án B (BỊ LOẠI) | Đánh đổi (`Trade-off`) & Điều kiện mất hiệu lực |
 | :-: | :---: | :--- | :--- | :--- |
@@ -183,8 +181,6 @@ main() [Composition Root]
 | **3** | **Hân** | **Composition + Strategy** (`Order::recalculateTotals(promo, shipping)` nhận `IPricingPolicy*`) | Cây kế thừa `VipOrder`, `ExpressVipOrder`, `CappedPromoOrder`... | *Trade-off:* Thêm lớp trừu tượng & virtual call (~1–2 ns) nhưng tránh bùng nổ tổ hợp $O(P \times S)$ class. *Mất hiệu lực:* Khi khuyến mãi cần duyệt chéo từng dòng SKU/voucher chồng nhau (cần context object). |
 | **4** | **Đạt** | `PolicyFactory` dùng **Registry Map** (`unordered_map<string, CreatorFn>` + `registerPolicyType()`) | Chuỗi `if / else if` cứng theo `type` trong `PolicyFactory.cpp` | *Trade-off:* Thêm gián tiếp `std::function` nhẹ đổi lấy OCP, dễ bổ sung chính sách mới mà không sửa code cũ. *Mất hiệu lực:* Hệ thống nhúng cấm heap allocation và cố định 2 loại policy. |
 | **5** | **Long** | `EventDispatcher` giữ **non-owning observer pointers** + `INotifier` DI | `Inventory`/`Order` gọi cứng log/console hoặc dùng `std::shared_ptr` tràn lan | *Trade-off:* Caller phải bảo đảm thứ tự hủy observer sau dispatcher (hoặc `remove*`), đổi lại loại bỏ sở hữu mập mờ & vòng tham chiếu. *Mất hiệu lực:* Khi observer đăng ký động từ nhiều chủ sở hữu có vòng đời không lồng nhau. |
-
-*(Bảng chấm đủ 7 tiêu chí `responsibility`, `cohesion`, `coupling`, `substitutability`, `extensibility`, `complexity`, `lifetime safety` cho từng quyết định xem trong 5 tệp `D3_draft_*.md`).*
 
 ---
 
@@ -206,7 +202,7 @@ main() [Composition Root]
 
 ---
 
-## 7. Bảng So sánh Ngữ nghĩa C++17 ↔ Python 3.12+ (Được — `translation_python/`)
+## 7. Bảng So sánh Ngữ nghĩa C++17 ↔ Python 3.12+ (Được - `translation_python/`)
 
 | Khía cạnh ngữ nghĩa | C++17 (`src/domain/`) | Python 3.12+ (`translation_python/`) | Rủi ro lệch hợp đồng & Cách phòng tránh |
 | :--- | :--- | :--- | :--- |

@@ -1,4 +1,4 @@
-# D1 Cá nhân (DSA) — Bài Đọc-hiểu Đề bài Độc lập
+# D1 Cá nhân (DSA) - Bài Đọc-hiểu Đề bài Độc lập
 
 - **Thành viên:** Hào
 - **Lĩnh vực:** Kho hàng & Xử lý Đơn hàng Thương mại điện tử

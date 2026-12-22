@@ -1,4 +1,4 @@
-# D3_draft_hao — Hồ sơ Thiết kế OOP (Phần của Hào)
+# D3_draft_hao - Hồ sơ Thiết kế OOP (Phần của Hào)
 
 > **Chủ sở hữu:** Hào · **Yêu cầu phụ trách:** `MC2` (Vòng đời đối tượng & sở hữu duy nhất `StockReservation`), `MC1` Máy trạng thái `Order` + Giá tách biệt Khuyến mãi/Vận chuyển, `SR1` (Hoàn tác/Làm lại an toàn qua Command Pattern), và Điều phối `OrderService` theo `P1–P5`.  
 > **Phạm vi mã nguồn:**
@@ -9,13 +9,13 @@
 
 ## 1. Phân tích `P1–P5` & Thẻ CRC
 
-- **P1 (Invariants — Bất biến luôn giữ qua `keepsPromise()`):**
+- **P1 (Invariants - Bất biến luôn giữ qua `keepsPromise()`):**
   - `OrderLine`: `!sku.empty() && quantity > 0 && unitPriceCents >= 0`.
   - `Order`: `!orderId.empty() && !customerId.empty() && priorityScore >= 0`, các dòng hàng không trùng SKU, `0 <= discountCents <= rawSubtotalCents`, `shippingFeeCents >= 0`, `finalTotalCents == (rawSubtotalCents - discountCents) + shippingFeeCents`. Chuyển trạng thái chỉ qua các phương thức mang ý định nghiệp vụ (`markConfirmed()`, `markPacked()`, `markShipped()`, `markDelivered()`, `cancelBeforeShipment()`, `markExpired()`, `markReturnedFromShipping()`).
   - `StockReservation`: chuyển trạng thái đúng 1 chiều duy nhất từ `Active -> {Committed, Released, Expired}`, cấm sao chép và cấm di chuyển (`= delete`) để tuyệt đối không giải phóng tồn kho 2 lần.
-- **P2 (Trách nhiệm đúng chỗ — Chống God Object):** Tách `Order` (luật trạng thái & tính tiền), `StockReservation` (token giữ chỗ & nhật ký vòng đời), `OrderService` (điều phối giao dịch liên đối tượng) và `StockIntakeCommand`/`PriceChangeCommand`/`OrderPriorityChangeCommand` (đóng gói hoàn tác an toàn).
+- **P2 (Trách nhiệm đúng chỗ - Chống God Object):** Tách `Order` (luật trạng thái & tính tiền), `StockReservation` (token giữ chỗ & nhật ký vòng đời), `OrderService` (điều phối giao dịch liên đối tượng) và `StockIntakeCommand`/`PriceChangeCommand`/`OrderPriorityChangeCommand` (đóng gói hoàn tác an toàn).
 - **P3 & P4 (Sở hữu rõ ràng & Rule of Zero):** `OrderService` sở hữu `std::unique_ptr<Order>` và `std::unique_ptr<StockReservation>`; mượn `IInventoryPort` (trên `feat/hao-sr1` gắn thẳng `domain::Inventory`), `IOrderDispatchIndex`, `IClock`, `IAuditLogger`, `IOrderEventListener*` qua Constructor Injection. Tầng `src/domain/` không chứa `new`/`delete` thủ công và tuân thủ Rule of Zero.
-- **P5 (DIP — Nghịch đảo phụ thuộc):** `OrderService` không biết gì về `IndexedHeap`, `DualStack`, `SystemClock`, hay `FileAuditLogger`; mọi liên kết đi qua các Pure Abstract Ports trong `src/domain/ports/`.
+- **P5 (DIP - Nghịch đảo phụ thuộc):** `OrderService` không biết gì về `IndexedHeap`, `DualStack`, `SystemClock`, hay `FileAuditLogger`; mọi liên kết đi qua các Pure Abstract Ports trong `src/domain/ports/`.
 
 | Class / Interface | Trách nhiệm chính | Cộng tác viên (Collaborators) |
 | :--- | :--- | :--- |

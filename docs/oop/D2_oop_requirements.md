@@ -1,8 +1,8 @@
-# D2 — Tài liệu Yêu cầu & Bài toán Hệ thống (OOP)
+# D2 - Tài liệu Yêu cầu & Bài toán Hệ thống (OOP)
 
 > **Học phần:** Lập trình Hướng đối tượng (`OOPR230279`)  
 > **Lĩnh vực:** Kho hàng & Xử lý Đơn hàng Thương mại điện tử *(Đã được giảng viên Bao Vu Dinh phê duyệt)*  
-> **Biên tập chính:** Đặng Thành Được (`itsD4C`) — tổng hợp từ 5 bản D1 cá nhân và thống nhất nhóm (**Hào, Được, Hân, Long, Đạt**).  
+> **Biên tập chính:** Đặng Thành Được (`itsD4C`) - tổng hợp từ 5 bản D1 cá nhân và thống nhất nhóm (**Hào, Được, Hân, Long, Đạt**).  
 > **Lưu ý:** Tài liệu này mô tả thuần túy người dùng, quy trình nghiệp vụ, bất biến và kịch bản sử dụng; chưa đề cập tên lớp, quan hệ thiết kế hay cấu trúc dữ liệu.
 
 ---
@@ -10,7 +10,7 @@
 ## 1. Xác nhận Lĩnh vực & Phạm vi Nghiệp vụ
 
 ### 1.1 Mục tiêu bài toán
-Xây dựng hệ thống lõi quản lý tồn kho sản phẩm và xử lý vòng đời đơn hàng thương mại điện tử, bảo đảm dữ liệu tiền tệ, số lượng tồn kho, giữ chỗ và trạng thái đơn hàng luôn hợp lệ trong mọi tình huống sử dụng — kể cả khi người dùng nhập sai dữ liệu, thao tác sai trình tự, thay đổi chính sách kinh doanh hoặc phát sinh lỗi đọc/ghi tệp.
+Xây dựng hệ thống lõi quản lý tồn kho sản phẩm và xử lý vòng đời đơn hàng thương mại điện tử, bảo đảm dữ liệu tiền tệ, số lượng tồn kho, giữ chỗ và trạng thái đơn hàng luôn hợp lệ trong mọi tình huống sử dụng - kể cả khi người dùng nhập sai dữ liệu, thao tác sai trình tự, thay đổi chính sách kinh doanh hoặc phát sinh lỗi đọc/ghi tệp.
 
 ### 1.2 Giới hạn phạm vi (Ngoài phạm vi)
 - **Không** xây dựng giao diện đồ họa (desktop GUI framework hay ứng dụng web tương tác chính); giao diện dòng lệnh rõ ràng là đủ.
@@ -31,7 +31,7 @@ Xây dựng hệ thống lõi quản lý tồn kho sản phẩm và xử lý vò
 
 ## 3. Các Yêu cầu Bắt buộc Chung (MC1–MC3)
 
-### 3.1 MC1 — Đối tượng luôn hợp lệ (Bất biến nghiệp vụ)
+### 3.1 MC1 - Đối tượng luôn hợp lệ (Bất biến nghiệp vụ)
 1. **Bất biến sản phẩm & tồn kho:**
    - Số lượng tồn kho vật lý và số lượng đang giữ chỗ không bao giờ âm; luôn thỏa: $\text{tồn kho vật lý} \ge \text{lượng giữ chỗ} \ge 0$, và $\text{lượng khả dụng} = \text{tồn kho vật lý} - \text{lượng giữ chỗ}$.
    - Không cho phép giữ chỗ hoặc xuất kho vượt quá lượng khả dụng; không cho phép giải phóng hoặc xác nhận xuất vượt quá lượng đang giữ chỗ.
@@ -44,14 +44,14 @@ Xây dựng hệ thống lõi quản lý tồn kho sản phẩm và xử lý vò
    - Đơn hàng chỉ được đi theo trình tự hợp lệ: `Nháp → Đã xác nhận → Đã đóng gói → Đã gửi hàng → Đã giao` (hoặc chuyển sang `Đã hủy` trước khi đã gửi hàng).
    - Một đơn hàng đã `Đã gửi hàng`, `Đã giao` hoặc `Đã hủy` trở thành bất biến: mọi thao tác thêm/sửa mặt hàng, đổi giá hay đổi trạng thái đều phải bị từ chối an toàn, giữ nguyên trạng thái trước đó.
 
-### 3.2 MC2 — Vòng đời, Sở hữu tường minh & Quản lý Tài nguyên ngoài bộ nhớ
+### 3.2 MC2 - Vòng đời, Sở hữu tường minh & Quản lý Tài nguyên ngoài bộ nhớ
 1. **Vòng đời giữ chỗ tồn kho:**
    - Khi đơn hàng được xác nhận, hệ thống tạo một phiếu giữ chỗ gắn với sản phẩm tương ứng trong kho; nhiều thành phần (đơn hàng, bộ theo dõi hết hạn, nhật ký kiểm toán) cùng tham chiếu tới thông tin giữ chỗ/sản phẩm nhưng quyền kiểm soát duy nhất phải tường minh.
    - Phiếu giữ chỗ có thời hạn hiệu lực (ví dụ 15 phút); nếu đơn hoàn tất xuất kho thì phần giữ chỗ được khấu trừ dứt điểm khỏi tồn kho vật lý; nếu đơn bị hủy hoặc quá hạn theo đồng hồ hệ thống thì lượng giữ chỗ phải được trả về khả dụng và phiếu giữ chỗ bị hủy bỏ sạch sẽ, không để tham chiếu mồ côi.
 2. **Tài nguyên ngoài bộ nhớ:**
    - Các thao tác đọc/ghi tệp dữ liệu kho và ghi tệp nhật ký kiểm toán phải tự động đóng tệp đúng thời điểm khi hoàn tất hoặc khi xảy ra ngoại lệ giữa chừng, không làm rò rỉ tài nguyên hệ điều hành.
 
-### 3.3 MC3 — Hành vi nhiều biến thể dễ mở rộng
+### 3.3 MC3 - Hành vi nhiều biến thể dễ mở rộng
 - Việc tính **giảm giá khuyến mãi** (ví dụ: giảm theo phần trăm đơn hàng, giảm theo bậc số lượng mua, miễn phí vận chuyển theo ngưỡng giá trị hoặc hạng đơn) và **phí vận chuyển** có nhiều quy tắc khác nhau và khách hàng khẳng định sẽ liên tục bổ sung quy tắc mới trong tương lai.
 - Khi bổ sung một quy tắc khuyến mãi hoặc phí vận chuyển mới, quy trình xử lý và tính tổng tiền đơn hàng hiện có **không phải sửa đổi** hay kiểm tra phân loại thủ công từng kiểu quy tắc.
 
@@ -59,12 +59,10 @@ Xây dựng hệ thống lõi quản lý tồn kho sản phẩm và xử lý vò
 
 ## 4. Năm Yêu cầu Tự lựa chọn (`SR1`–`SR5`) & Chủ sở hữu
 
-*(Mở rộng lên 5 yêu cầu tự chọn cho 5 thành viên theo biên bản thống nhất Tuần 3 với giảng viên T-Bao; mỗi thành viên chịu trách nhiệm trọn vẹn từ phân tích đến bảo vệ.)*
-
 | Mã | Chủ sở hữu | Mô tả nghiệp vụ thuần & Lý do người dùng cần | Điểm khác biệt so với MC1–MC3 |
 | :-: | :---: | :--- | :--- |
 | **SR1** | **Hào** | **Hoàn tác (Undo) và làm lại (Redo) thao tác quản trị kho/đơn hàng:** Nhân viên có thể hoàn tác hoặc khôi phục các thao tác điều chỉnh tồn kho, cập nhật giá hoặc cập nhật đơn gần nhất khi thao tác nhầm. Tuy nhiên, hệ thống phải từ chối hoàn tác nếu việc quay lui đó phá vỡ ràng buộc hợp lệ hiện tại (ví dụ: kho hiện tại đã bị đơn khác giữ chỗ nên không thể hoàn tác giảm tồn kho). | Tập trung vào lịch sử thao tác quản trị có thể quay lui an toàn theo trạng thái hiện hành, khác với vòng đời giữ chỗ tự động của MC2. |
-| **SR2** | **Được** | **Chuẩn hóa giá trị nghiệp vụ & đối soát chống trùng lặp lô nhập hàng quy mô lớn (chế độ Không làm sập lô — Skip-and-Report):** Mọi tiền tệ có đơn vị, mã SKU và số lượng đều tuân thủ quy tắc chuẩn hóa và so sánh giá trị nhất quán. Khi nhập một lô hàng nghìn đến hàng trăm nghìn dòng từ đối tác, hệ thống xử lý trọn lô mà không dừng đột ngột ở dòng lỗi đầu tiên: dòng hợp lệ đầu tiên được nạp vào kho, các dòng sai dữ liệu hoặc trùng mã SKU (trùng trong cùng lô hoặc trùng với hàng đã có sẵn trong kho) bị từ chối riêng lẻ, đồng thời trả về báo cáo tổng hợp gồm số dòng nạp thành công, số dòng trùng/lỗi và bảng đếm tần suất các mã SKU xuất hiện nhiều lần để phát hiện bất thường. | Giải quyết bài toán chuẩn hóa giá trị cơ sở và kiểm soát chất lượng nhập liệu theo lô quy mô lớn, tách biệt với máy trạng thái đơn hàng hay chính sách giá. |
+| **SR2** | **Được** | **Chuẩn hóa giá trị nghiệp vụ & đối soát chống trùng lặp lô nhập hàng quy mô lớn (chế độ Không làm sập lô - Skip-and-Report):** Mọi tiền tệ có đơn vị, mã SKU và số lượng đều tuân thủ quy tắc chuẩn hóa và so sánh giá trị nhất quán. Khi nhập một lô hàng nghìn đến hàng trăm nghìn dòng từ đối tác, hệ thống xử lý trọn lô mà không dừng đột ngột ở dòng lỗi đầu tiên: dòng hợp lệ đầu tiên được nạp vào kho, các dòng sai dữ liệu hoặc trùng mã SKU (trùng trong cùng lô hoặc trùng với hàng đã có sẵn trong kho) bị từ chối riêng lẻ, đồng thời trả về báo cáo tổng hợp gồm số dòng nạp thành công, số dòng trùng/lỗi và bảng đếm tần suất các mã SKU xuất hiện nhiều lần để phát hiện bất thường. | Giải quyết bài toán chuẩn hóa giá trị cơ sở và kiểm soát chất lượng nhập liệu theo lô quy mô lớn, tách biệt với máy trạng thái đơn hàng hay chính sách giá. |
 | **SR3** | **Hân** | **Xuất báo cáo vận hành đa định dạng theo khung cố định & truy vấn tổng doanh thu theo khoảng thời gian:** Quản lý có thể xuất báo cáo tồn kho/đơn hàng theo nhiều định dạng khác nhau với cùng quy trình 3 bước bất biến (thu thập dữ liệu → định dạng nội dung → kết xuất đầu ra), đồng thời tra nhanh tổng giá trị các đơn hợp lệ trong bất kỳ khoảng ngày `[t1, t2]` nào. | Tập trung vào tổng hợp và trình bày dữ liệu vận hành theo khung thống nhất, khác với tính giá từng đơn (MC3). |
 | **SR4** | **Long** | **Gợi ý tìm kiếm sản phẩm tức thời theo tiền tố & thông báo tự động khi chạm ngưỡng nghiệp vụ:** Khi nhân viên gõ vài ký tự đầu của tên hoặc mã SKU, hệ thống gợi ý ngay tối đa $K$ sản phẩm khớp theo thứ tự chữ cái; đồng thời tự động phát cảnh báo tới các bộ phận liên quan ngay khi tồn kho khả dụng xuống dưới ngưỡng an toàn hoặc đơn hàng chuyển trạng thái quan trọng. | Xử lý tìm kiếm mờ đầu chuỗi và cơ chế phát sự kiện tách rời giữa kho và bộ phận nhận tin. |
 | **SR5** | **Đạt** | **Theo dõi nhật ký $K$ biến động kho gần nhất có giới hạn dung lượng & nạp chính sách từ cấu hình:** Hệ thống duy trì danh sách tối đa $K$ lượt nhập/xuất kho gần nhất (lượt mới tự động thay thế lượt cũ nhất khi đạt trần $K$) phục vụ kiểm toán nhanh; đồng thời đọc các quy tắc khuyến mãi/phí vận chuyển từ tệp cấu hình để tạo bộ quy tắc tương ứng mà nơi xử lý đơn không cần biết chi tiết khởi tạo. | Cửa sổ lịch sử cố định theo thứ tự thời gian phát sinh và tách rời khâu khởi tạo cấu hình bên ngoài. |
@@ -96,8 +94,8 @@ Xây dựng hệ thống lõi quản lý tồn kho sản phẩm và xử lý vò
 
 ## 7. Xác nhận Thống nhất Nhóm (5 Thành viên)
 
-- [x] **Hào** *(Nhóm trưởng — MC2, SR1)*: Đã đối chiếu D1 cá nhân và xác nhận phạm vi.
-- [x] **Được** *(Biên tập chính D2 — MC1, SR2)*: Đã tổng hợp và kiểm tra không lộ thuật ngữ thiết kế.
+- [x] **Hào** *(Nhóm trưởng - MC2, SR1)*: Đã đối chiếu D1 cá nhân và xác nhận phạm vi.
+- [x] **Được** *(Biên tập chính D2 - MC1, SR2)*: Đã tổng hợp và kiểm tra không lộ thuật ngữ thiết kế.
 - [x] **Hân** *(MC3, SR3)*: Đã đối chiếu phần chính sách đa biến thể, báo cáo và phạm vi dịch Python.
 - [x] **Long** *(SR4)*: Đã đối chiếu phần gợi ý tiền tố, thông báo ngưỡng và bảng edge cases.
 - [x] **Đạt** *(SR5)*: Đã đối chiếu phần nhật ký $K$ lượt gần nhất và các phụ thuộc bên ngoài.

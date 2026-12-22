@@ -1,4 +1,4 @@
-# D1 Cá nhân (OOP) — Bài Diễn giải Đề bài Độc lập
+# D1 Cá nhân (OOP) - Bài Diễn giải Đề bài Độc lập
 
 - **Thành viên:** Hào
 - **Lĩnh vực:** Kho hàng & Xử lý Đơn hàng Thương mại điện tử
@@ -17,11 +17,11 @@
 
 ## 3. Các tình huống biên (Edge cases) & Chuyển giao/Biến thiên
 - **Tình huống biên:**
-  1. *Tranh chấp tồn cuối:* Kho còn 5 món khả dụng, hai đơn liên tiếp đặt 3 món — đơn sau bị từ chối.
-  2. *Thanh toán muộn:* Quá hạn giữ chỗ (15 phút) và đã hoàn kho, khách mới thanh toán — từ chối.
+  1. *Tranh chấp tồn cuối:* Kho còn 5 món khả dụng, hai đơn liên tiếp đặt 3 món - đơn sau bị từ chối.
+  2. *Thanh toán muộn:* Quá hạn giữ chỗ (15 phút) và đã hoàn kho, khách mới thanh toán - từ chối.
   3. *Hủy sai lúc / hủy trùng:* Hủy đơn không tồn tại, hủy khi đã `Đang giao`, hoặc hủy 2 lần (không hoàn kho 2 lần).
   4. *Ưu đãi vượt tiền hàng:* Tiền hàng dừng ở `0đ`, vẫn tính riêng phí vận chuyển `>= 0đ`.
-  5. *Hoàn tác đụng giữ chỗ:* Hoàn tác phiếu nhập 10 món nhưng 6 món đang bị đơn khác giữ chỗ — từ chối.
+  5. *Hoàn tác đụng giữ chỗ:* Hoàn tác phiếu nhập 10 món nhưng 6 món đang bị đơn khác giữ chỗ - từ chối.
   6. *Tắt đột ngột:* Dữ liệu kho, đơn và nhật ký vận hành không bị mất hay lưu sai lệch.
 - **Chuyển giao & biến thiên:** Phiếu giữ chỗ có vòng đời tạm theo đồng hồ thực (tạo khi đặt, chốt khi xuất kho, trả kho khi hết hạn/hủy). Chính sách khuyến mãi tiền hàng và phí vận chuyển (khu vực, khối lượng, ngưỡng miễn phí) đổi liên tục theo mùa, tách khỏi quy trình xử lý đơn.
 
