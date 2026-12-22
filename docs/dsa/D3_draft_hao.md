@@ -1,6 +1,6 @@
 # D3_draft_hao — Hồ sơ Thiết kế DSA (Phần của Hào)
 
-> **Chủ sở hữu:** Hào (Team Lead) · **Phụ trách:** `MC2a` (Điều phối cực trị động + tra cứu/sửa/hủy theo `orderId` — **Cặp Xung đột Hiệu năng Mục 5.4**) và `SR1` (Lịch sử Hoàn tác / Làm lại thao tác quản trị).  
+> **Chủ sở hữu:** Hào · **Phụ trách:** `MC2a` (Điều phối cực trị động + tra cứu/sửa/hủy theo `orderId` — **Cặp Xung đột Hiệu năng Mục 5.4**) và `SR1` (Lịch sử Hoàn tác / Làm lại thao tác quản trị).  
 > **Phạm vi mã nguồn:**
 > - DSA Core: [IndexedHeap.hpp](../../src/dsa/IndexedHeap.hpp), [DualStack.hpp](../../src/dsa/DualStack.hpp)
 > - Adapters: [OrderDispatchHeapAdapter.hpp](../../src/dsa/adapters/OrderDispatchHeapAdapter.hpp), [DualStackCommandHistory.hpp](../../src/dsa/adapters/DualStackCommandHistory.hpp)

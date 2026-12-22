@@ -1,6 +1,6 @@
 # D3_draft_hao — Hồ sơ Thiết kế OOP (Phần của Hào)
 
-> **Chủ sở hữu:** Hào (Team Lead) · **Yêu cầu phụ trách:** `MC2` (Vòng đời đối tượng & sở hữu duy nhất `StockReservation`), `MC1` Máy trạng thái `Order` + Giá tách biệt Khuyến mãi/Vận chuyển, `SR1` (Hoàn tác/Làm lại an toàn qua Command Pattern), và Điều phối `OrderService` theo `P1–P5`.  
+> **Chủ sở hữu:** Hào · **Yêu cầu phụ trách:** `MC2` (Vòng đời đối tượng & sở hữu duy nhất `StockReservation`), `MC1` Máy trạng thái `Order` + Giá tách biệt Khuyến mãi/Vận chuyển, `SR1` (Hoàn tác/Làm lại an toàn qua Command Pattern), và Điều phối `OrderService` theo `P1–P5`.  
 > **Phạm vi mã nguồn:**
 > - Ports (`src/domain/ports/`): [IOrderDispatchIndex.hpp](../../src/domain/ports/IOrderDispatchIndex.hpp), [ICommandHistory.hpp](../../src/domain/ports/ICommandHistory.hpp), [IOrderEventListener.hpp](../../src/domain/ports/IOrderEventListener.hpp)
 > - Domain (`src/domain/`): [Order.hpp](../../src/domain/Order.hpp), [Order.cpp](../../src/domain/Order.cpp), [StockReservation.hpp](../../src/domain/StockReservation.hpp), [StockReservation.cpp](../../src/domain/StockReservation.cpp), [OrderService.hpp](../../src/domain/OrderService.hpp), [OrderService.cpp](../../src/domain/OrderService.cpp), [UndoCommand.hpp](../../src/domain/UndoCommand.hpp), [UndoCommand.cpp](../../src/domain/UndoCommand.cpp)
