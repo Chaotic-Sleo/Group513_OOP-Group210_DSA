@@ -1,6 +1,6 @@
 # AI-Audit Nhóm — Học phần DSA (`DASA230179`)
 
-> **Điều phối:** Được *(tiếp quản từ Hân · khởi tạo ban đầu bởi Hân)* · **Nguồn kiểm chứng:** [D7_Hao.md](D7_Hao.md), [D7_Han.md](D7_Han.md), [D7_Long.md](D7_Long.md), [D7_Dat.md](D7_Dat.md), [D7_Duoc.md](D7_Duoc.md), [D5_draft_duoc_mc1.md](../D5_draft_duoc_mc1.md), `tests/dsa/*`, và `artifacts/benchmarks/*.json`.  
+> **Điều phối:** Được · **Nguồn kiểm chứng:** [D7_Hao.md](D7_Hao.md), [D7_Han.md](D7_Han.md), [D7_Long.md](D7_Long.md), [D7_Dat.md](D7_Dat.md), [D7_Duoc.md](D7_Duoc.md), [D5_draft_duoc_mc1.md](../D5_draft_duoc_mc1.md), `tests/dsa/*`, và `artifacts/benchmarks/*.json`.  
 > **Trạng thái liêm chính:** Đã tổng hợp đầy đủ **5/5** bản nhật ký & phản tư cá nhân của cả nhóm.
 
 ---

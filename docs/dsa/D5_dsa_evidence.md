@@ -1,6 +1,6 @@
 # D5_dsa_evidence — Bằng chứng Kiểm thử Rule of Five, Benchmark 10k vs 100k & Nhật ký Debug DSA
 
-> **Điều phối tổng hợp Nhật ký Debug & Visualization:** Long *(tiếp quản từ Đạt)* · **Quy mô thực nghiệm chuẩn:** `10,000` / `50,000` / `100,000` bản ghi (`seed = 42`, Release `-O2 -DNDEBUG`, tắt Sanitizer).  
+> **Điều phối Nhật ký Debug & Visualization:** Long · **Quy mô thực nghiệm chuẩn:** `10,000` / `50,000` / `100,000` bản ghi (`seed = 42`, Release `-O2 -DNDEBUG`, tắt Sanitizer).  
 > **Trực quan hóa tương tác:** Mở [viz/index.html](../../viz/index.html) (hoạt động 100% offline, nhúng đủ **6 bộ dữ liệu của cả 5/5 thành viên** từ `artifacts/benchmarks/results.json`).
 
 ---
@@ -45,7 +45,7 @@
 
 ---
 
-## 3. Tổng hợp Nhật ký Debug DSA Toàn Nhóm (Long điều phối · tiếp quản từ Đạt)
+## 3. Tổng hợp Nhật ký Debug DSA Toàn Nhóm (Long điều phối)
 
 | ID | Thành viên | CTDL | Triệu chứng / Bẫy thực tế | Nguyên nhân gốc rễ (Root Cause) | Cách khắc phục & Kiểm chứng |
 | :---: | :---: | :---: | :--- | :--- | :--- |

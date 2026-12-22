@@ -2,7 +2,7 @@
 
 Đồ án cuối kỳ hợp nhất **Lập trình Hướng đối tượng (`OOPR230279`)** và **Cấu trúc Dữ liệu & Giải thuật (`DASA230179`)**.
 
-- **Thành viên nhóm (5 người):** **Hào** (Leader) · **Được** · **Hân** · **Long** · **Đạt**
+- **Thành viên nhóm (5 người):** **Hào** · **Được** · **Hân** · **Long** · **Đạt**
 - **Giảng viên:** Bao Vu Dinh (T-Bao)
 - **Tài liệu định hướng:** [Hồ sơ OOP (D1–D9)](docs/oop/README.md) · [Hồ sơ DSA (D1–D9)](docs/dsa/README.md) · [D9 OOP](docs/oop/D9_oop_submission_guide.md) · [D9 DSA](docs/dsa/D9_dsa_submission_guide.md)
 

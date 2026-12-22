@@ -1,6 +1,6 @@
 # D9_oop_submission_guide — Hướng dẫn Chạy, Kiểm chứng & Đóng gói Gói Nộp OOP (`OOPR230279`)
 
-> **Chủ sở hữu đóng gói `D9_OOP`:** Hào (Team Lead) · **Nhóm 5 thành viên:** Hào (Lead), Được, Hân, Long, Đạt  
+> **Đóng gói `D9_OOP`:** Hào · **Nhóm 513:** Hào, Được, Hân, Long, Đạt  
 > **Lĩnh vực:** Kho hàng & Xử lý Đơn hàng Thương mại điện tử *(C++17 + Python 3.12+ — Scope OOP Chương 1–22)*
 
 ---
@@ -13,15 +13,15 @@
 | **D2 (Yêu cầu nghiệp vụ `MC1–MC3`, `SR1–SR5`)** | `docs/oop/D2_oop_requirements.md` (+ `D2_gop_SR*.md`) | Được biên tập, cả 5 đóng góp |
 | **D3 (CRC, Class Diagram, Ownership Map, P1–P5, Competing Decisions, Python Semantics)** | `docs/oop/D3_oop_design_dossier.md` (+ 5 `D3_draft_*.md`) | Hào tổng hợp, 5 phần ký tên |
 | **D4 (Mã nguồn 3 tầng + Python 3.12+)** | `src/domain/`, `src/infrastructure/`, `src/presentation/`, `src/main.cpp`, `translation_python/` | 5 thành viên |
-| **D5 (Unit Test, Fake, `-Werror`, ASan/UBSan, Lifetime Log, Debug Log)** | `docs/oop/D5_oop_evidence.md` (+ `D5_draft_*.md`) | Long điều phối Debug *(tiếp quản từ Đạt)* & ASan, Hào Lifetime Log |
-| **D6 (5 Critique $\le 0.5$ trang & Refactor kiểm chứng)** | `docs/oop/D6_oop_eval_refactor.md` (+ `D6_draft_*.md`) | Vòng tròn review 5 thành viên *(đã lược bỏ CR)* |
-| **D7 (AI-Audit OOP + 5 Nhật ký AI & Phản tư cá nhân)** | `docs/oop/D7_oop_ai_reflection/` | Được điều phối *(tiếp quản từ Hân)* + 5 bản cá nhân |
+| **D5 (Unit Test, Fake, `-Werror`, ASan/UBSan, Lifetime Log, Debug Log)** | `docs/oop/D5_oop_evidence.md` (+ `D5_draft_*.md`) | Long (Debug, ASan), Hào (Lifetime Log) |
+| **D6 (5 Critique $\le 0.5$ trang & Refactor kiểm chứng)** | `docs/oop/D6_oop_eval_refactor.md` (+ `D6_draft_*.md`) | 5 thành viên (vòng review chéo) |
+| **D7 (AI-Audit OOP + 5 Nhật ký AI & Phản tư cá nhân)** | `docs/oop/D7_oop_ai_reflection/` | Được điều phối + 5 bản cá nhân |
 | **D8 (Bảo vệ vấn đáp không AI)** | Trình bày trực tiếp + chạy `ecommerce_app --interactive` & CTest | 5 thành viên độc lập |
-| **D9 (Hướng dẫn tái lập & chạy demo)** | `docs/oop/D9_oop_submission_guide.md` (tệp này) | Hào |
+| **D9 (Hướng dẫn tái lập & chạy demo)** | `docs/oop/D9_oop_submission_guide.md` | Hào |
 
 ---
 
-## 2. Hướng dẫn Tái lập 1-Click: Kiểm tra Ranh giới, Build, Test & Python
+## 2. Hướng dẫn Biên dịch, Kiểm thử và Chạy Demo
 
 ### 2.1 Trên Ubuntu / Linux (Môi trường chấm ASan/UBSan chính thức)
 ```bash
@@ -37,7 +37,7 @@ ctest --preset oop-sanitize --output-on-failure
 ./build/oop-sanitize/ecommerce_app --demo
 ./build/oop-sanitize/ecommerce_app --interactive
 
-# 4. Kiểm chứng bản dịch hợp đồng Python 3.12+ (Được tiếp quản · khởi tạo Hân)
+# 4. Kiểm chứng bản dịch hợp đồng Python 3.12+
 python3 -m unittest discover -s translation_python -v
 pytest translation_python
 mypy --strict translation_python
@@ -84,5 +84,4 @@ python -m unittest discover -s translation_python -v
 - [x] Đã tổng hợp `D3_oop_design_dossier.md`, `D5_oop_evidence.md`, `D6_oop_eval_refactor.md`, `D7_oop_ai_reflection/ai_audit_group.md`, và `D9_oop_submission_guide.md`.
 - [x] **Được** hoàn tất cá nhân: `D6_draft_duoc.md`, `D7_Duoc.md`, và `DBG-OOP-05`.
 - [x] **Đạt** hoàn tất review chéo Hào (Phần 2 `D6_draft_dat.md`, `D6_oop_eval_refactor.md`) và tick xác nhận `[x]` tại `D2_oop_requirements.md`.
-- [x] **CI Ubuntu 14/14:** Đã lưu ảnh chụp GitHub Actions `ubuntu-latest` ASan/UBSan `14/14` + `pytest`/`mypy --strict` xanh (Run #18, `main` `8e023e2`) tại `docs/oop/images/ubuntu_ci_14_of_14.png` và nhúng vào `D5_oop_evidence.md`. *(Change Request đã được lược bỏ khỏi phạm vi bắt buộc.)*
-- [ ] **Được** mở PR xác minh tiếp quản (`translation_python/` + `pytest`/`mypy --strict`) và tiếp quản điều phối `AI-Audit` (`D7`).
+- [x] **CI Ubuntu 14/14:** Đã lưu ảnh chụp GitHub Actions `ubuntu-latest` ASan/UBSan `14/14` + `pytest`/`mypy --strict` xanh (Run #18, `main` `8e023e2`) tại `docs/oop/images/ubuntu_ci_14_of_14.png` và nhúng vào `D5_oop_evidence.md`.

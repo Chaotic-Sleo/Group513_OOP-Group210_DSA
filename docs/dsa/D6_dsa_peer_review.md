@@ -41,6 +41,6 @@
 
 ---
 
-## 3. Đánh giá Khả năng Mở rộng Tầng Truy vấn DSA *(Đã lược bỏ Change Request Tuần 11)*
+## 3. Khả năng Mở rộng Tầng Truy vấn DSA
 
-> **Trạng thái phạm vi:** **Change Request đã được lược bỏ** theo phạm vi chốt mới nhất của nhóm. Kiến trúc Adapter `Domain Ports ↔ src/dsa/` vẫn sẵn sàng thay comparator hoặc thêm index mới mà không sửa `src/domain/` (dùng làm luận điểm bảo vệ `D8`).
+Kiến trúc Adapter tách biệt `src/domain/ports/` và `src/dsa/` cho phép thay đổi comparator trong `IndexedHeap` hoặc bổ sung index mới mà không phải sửa mã nguồn trong `src/domain/`.

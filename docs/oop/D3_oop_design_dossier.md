@@ -1,6 +1,6 @@
 # D3 — Hồ sơ Thiết kế & Biện minh Chính thức (OOP — `OOPR230279`)
 
-> **Chủ trì tổng hợp:** Hào (Team Lead) · **Nguồn ký tên cá nhân:** [D3_draft_duoc.md](D3_draft_duoc.md) · [D3_draft_hao.md](D3_draft_hao.md) · [D3_draft_han.md](D3_draft_han.md) · [D3_draft_long.md](D3_draft_long.md) · [D3_draft_dat.md](D3_draft_dat.md)  
+> **Chủ trì tổng hợp:** Hào · **Nguồn ký tên cá nhân:** [D3_draft_duoc.md](D3_draft_duoc.md) · [D3_draft_hao.md](D3_draft_hao.md) · [D3_draft_han.md](D3_draft_han.md) · [D3_draft_long.md](D3_draft_long.md) · [D3_draft_dat.md](D3_draft_dat.md)  
 > **Lĩnh vực:** Kho hàng & Xử lý Đơn hàng Thương mại điện tử *(C++17 + Python 3.12+)*  
 > **Kiểm tra ranh giới:** `python .agents/hooks/domain_boundary_guard.py --scan-all` $\rightarrow$ **0 violations**.
 
@@ -137,7 +137,7 @@ classDiagram
 | Chủ sở hữu | Lớp / Giao diện | Bất biến cốt lõi (`P1`) | Trách nhiệm (`P2`) | Sở hữu & Vòng đời (`P3–P4`) | Phụ thuộc DI (`P5`) |
 | :---: | :--- | :--- | :--- | :--- | :--- |
 | **Được** (`MC1`, `SR2`) | `Money`, `Sku`, `Quantity` | `amount_ >= 0`, `currency_ ∈ {"VND","USD"}`; `Sku` trimmed uppercase `[A-Z0-9_-]`; `Quantity >= 0` | Value Objects bất biến tự chuẩn hóa & chặn sai đơn vị/tràn số | Rule of Zero, truyền giá trị/`const&` | Không có |
-| **Được** (`MC1`, `SR2`) | `Product`, `Inventory`, `translation_python/` *(tiếp quản từ Hân)* | `physical >= reserved >= 0`; `index_ != nullptr`; cấm xóa khi `reserved > 0`; Python chặn `bool` & bất biến `frozen=True` | Tell-don't-ask tồn kho; `importBatch` Skip-and-Report; duy trì bản dịch hợp đồng Python 3.12+ | `Inventory` sở hữu `unique_ptr<IProductIndex>`; Python `@dataclass(frozen=True, slots=True)` | `IProductIndex`, `ISkuFrequencyCounter` |
+| **Được** (`MC1`, `SR2`) | `Product`, `Inventory`, `translation_python/` | `physical >= reserved >= 0`; `index_ != nullptr`; cấm xóa khi `reserved > 0`; Python chặn `bool` & bất biến `frozen=True` | Tell-don't-ask tồn kho; `importBatch` Skip-and-Report; duy trì bản dịch hợp đồng Python 3.12+ | `Inventory` sở hữu `unique_ptr<IProductIndex>`; Python `@dataclass(frozen=True, slots=True)` | `IProductIndex`, `ISkuFrequencyCounter` |
 | **Hào** (`MC2`, `SR1`) | `Order`, `OrderLine` | FSM 7 trạng thái hợp lệ; `finalTotal = (raw - discount) + shipping`; `0 <= discount <= raw` | Luật trạng thái & tách khuyến mãi khỏi phí ship | Rule of Zero, sở hữu `vector<OrderLine>` | `IPricingPolicy*` (non-owning) |
 | **Hào** (`MC2`, `SR1`) | `StockReservation` | Chuyển 1 chiều `Active -> {Committed, Released, Expired}` | Token giữ chỗ & audit log `CREATE/COMMIT/RELEASE/EXPIRE/DESTROY` | `= delete` copy/move; do `OrderService` sở hữu `unique_ptr` | `IClock&`, `IAuditLogger&` |
 | **Hào** (`MC2`, `SR1`) | `OrderService`, `UndoCommand` | 2-pass atomic hold; `Undo` kiểm tra bất biến sống trước khi mutate | Điều phối liên đối tượng & hoàn tác quản trị an toàn | Rule of Zero; `unique_ptr<Order>` & `unique_ptr<StockReservation>` | `Inventory&`, `IOrderDispatchIndex&`, `IClock&`, `IAuditLogger&`, `IOrderEventListener*` |
@@ -181,7 +181,7 @@ main() [Composition Root]
 | **1** | **Hào** | `OrderService` điều phối giữ chỗ 2 pha nguyên tử; `Order` giữ FSM & tính tiền thuần (`DI` qua constructor) | `Order` tự giữ tham chiếu kho & đồng hồ để tự trừ kho trong `Order::confirm()` | *Trade-off:* Thêm 1 lớp điều phối nhưng đạt atomic rollback đa SKU & test `< 1 ms` bằng `FakeClock`. *Mất hiệu lực:* Nếu hệ thống chỉ còn đơn 1 sản phẩm không giữ chỗ tạm. |
 | **2** | **Được** | `Money`, `Sku`, `Quantity` là **Value Objects bất biến** (chuẩn hóa, so sánh theo giá trị, Rule of Zero) | Mutable Entity / `long long` & `std::string` rời rạc | *Trade-off:* Tốn thêm chi phí tạo bản sao mới khi cộng/trừ nhưng chặn triệt để aliasing bug & sửa nhầm key trong `HashTable`. *Mất hiệu lực:* Hot path hàng chục triệu phép tính/giây cần mã tiền 1 byte cố định. |
 | **3** | **Hân** | **Composition + Strategy** (`Order::recalculateTotals(promo, shipping)` nhận `IPricingPolicy*`) | Cây kế thừa `VipOrder`, `ExpressVipOrder`, `CappedPromoOrder`... | *Trade-off:* Thêm lớp trừu tượng & virtual call (~1–2 ns) nhưng tránh bùng nổ tổ hợp $O(P \times S)$ class. *Mất hiệu lực:* Khi khuyến mãi cần duyệt chéo từng dòng SKU/voucher chồng nhau (cần context object). |
-| **4** | **Đạt** | `PolicyFactory` dùng **Registry Map** (`unordered_map<string, CreatorFn>` + `registerPolicyType()`) | Chuỗi `if / else if` cứng theo `type` trong `PolicyFactory.cpp` | *Trade-off:* Thêm gián tiếp `std::function` nhẹ đổi lấy OCP đón Change Request Tuần 11 không sửa code cũ. *Mất hiệu lực:* Hệ thống nhúng cấm heap allocation và cố định 2 loại policy. |
+| **4** | **Đạt** | `PolicyFactory` dùng **Registry Map** (`unordered_map<string, CreatorFn>` + `registerPolicyType()`) | Chuỗi `if / else if` cứng theo `type` trong `PolicyFactory.cpp` | *Trade-off:* Thêm gián tiếp `std::function` nhẹ đổi lấy OCP, dễ bổ sung chính sách mới mà không sửa code cũ. *Mất hiệu lực:* Hệ thống nhúng cấm heap allocation và cố định 2 loại policy. |
 | **5** | **Long** | `EventDispatcher` giữ **non-owning observer pointers** + `INotifier` DI | `Inventory`/`Order` gọi cứng log/console hoặc dùng `std::shared_ptr` tràn lan | *Trade-off:* Caller phải bảo đảm thứ tự hủy observer sau dispatcher (hoặc `remove*`), đổi lại loại bỏ sở hữu mập mờ & vòng tham chiếu. *Mất hiệu lực:* Khi observer đăng ký động từ nhiều chủ sở hữu có vòng đời không lồng nhau. |
 
 *(Bảng chấm đủ 7 tiêu chí `responsibility`, `cohesion`, `coupling`, `substitutability`, `extensibility`, `complexity`, `lifetime safety` cho từng quyết định xem trong 5 tệp `D3_draft_*.md`).*
@@ -206,7 +206,7 @@ main() [Composition Root]
 
 ---
 
-## 7. Bảng So sánh Ngữ nghĩa C++17 ↔ Python 3.12+ (Được tiếp quản & bảo vệ · khởi tạo bởi Hân — `translation_python/`)
+## 7. Bảng So sánh Ngữ nghĩa C++17 ↔ Python 3.12+ (Được — `translation_python/`)
 
 | Khía cạnh ngữ nghĩa | C++17 (`src/domain/`) | Python 3.12+ (`translation_python/`) | Rủi ro lệch hợp đồng & Cách phòng tránh |
 | :--- | :--- | :--- | :--- |

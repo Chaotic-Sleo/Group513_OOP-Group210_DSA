@@ -41,9 +41,9 @@
 
 ---
 
-## 3. Đánh giá Khả năng Mở rộng DIP/OCP *(Đã lược bỏ Change Request Tuần 11)*
+## 3. Khả năng Mở rộng theo Nguyên lý DIP/OCP
 
-> **Trạng thái phạm vi:** **Change Request đã được lược bỏ** theo phạm vi chốt mới nhất của nhóm (không còn là hạng mục chờ chặn). Khung đánh giá bên dưới được giữ làm bằng chứng khả năng mở rộng DIP/OCP phục vụ vấn đáp `D8`.
+Bảng dưới đây tổng hợp các kịch bản mở rộng thực tế đã được kiểm chứng trong mã nguồn nhờ tách interface và dependency injection:
 
 ### Bảng Kiểm chứng Khả năng Mở rộng DIP/OCP Thực tế của Hệ thống
 

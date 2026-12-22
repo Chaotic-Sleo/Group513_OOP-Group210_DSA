@@ -1,6 +1,6 @@
 # D9_dsa_submission_guide — Hướng dẫn Chạy, Kiểm chứng & Đóng gói Gói Nộp DSA (`DASA230179`)
 
-> **Chủ sở hữu đóng gói `D9_DSA`:** Long *(tiếp quản từ Đạt · khởi tạo bởi Đạt)* · **Nhóm 5 thành viên:** Hào (Lead), Được, Hân, Long, Đạt  
+> **Đóng gói `D9_DSA`:** Long · **Nhóm 210:** Hào, Được, Hân, Long, Đạt  
 > **Lĩnh vực:** Kho hàng & Xử lý Đơn hàng Thương mại điện tử *(C++17 — Scope DSA Chương 1–16)*
 
 ---
@@ -13,15 +13,15 @@
 | **D2 (Đặc tả bài toán & Xung đột)** | `docs/dsa/D2_dsa_requirements.md` (+ `D2_gop_SR*.md`) | Được biên tập, cả 5 đóng góp |
 | **D3 (7 tiêu chí, Q1–Q4 & Giải pháp xung đột)** | `docs/dsa/D3_dsa_design_dossier.md` (+ 5 `D3_draft_*.md`) | Hào tổng hợp, 5 phần ký tên |
 | **D4 (Mã nguồn CTDL tự cài từ đầu)** | `src/dsa/` (`HashTable`, `IndexedHeap`, `DualStack`, `MergeSort`, `BinarySearchRange`, `PrefixSum`, `Trie`, `CircularBuffer`) | 5 thành viên (Rule of Five) |
-| **D5 (Unit Test Ro5, Benchmark 10k/50k/100k & Debug Log)** | `docs/dsa/D5_dsa_evidence.md` + `artifacts/benchmarks/*.json` | Long tổng hợp Debug/Viz *(tiếp quản từ Đạt)* + các chủ sở hữu |
+| **D5 (Unit Test Ro5, Benchmark 10k/50k/100k & Debug Log)** | `docs/dsa/D5_dsa_evidence.md` + `artifacts/benchmarks/*.json` | Long tổng hợp Debug/Viz + các chủ sở hữu |
 | **D6 (5 Peer Technical Reviews $\le 0.5$ trang)** | `docs/dsa/D6_dsa_peer_review.md` (+ `D6_draft_*.md`) | Vòng tròn review 5 thành viên |
-| **D7 (AI-Audit DSA + 5 Nhật ký cá nhân)** | `docs/dsa/D7_dsa_ai_reflection/` | Được điều phối *(tiếp quản từ Hân)* + 5 bản cá nhân |
+| **D7 (AI-Audit DSA + 5 Nhật ký cá nhân)** | `docs/dsa/D7_dsa_ai_reflection/` | Được điều phối + 5 bản cá nhân |
 | **D8 (Bảo vệ vấn đáp không AI)** | Trình bày trực tiếp + mở `viz/index.html` offline | 5 thành viên độc lập |
-| **D9 (Hướng dẫn tái lập & chạy demo)** | `docs/dsa/D9_dsa_submission_guide.md` (tệp này) | Long *(tiếp quản từ Đạt)* |
+| **D9 (Hướng dẫn tái lập & chạy demo)** | `docs/dsa/D9_dsa_submission_guide.md` | Long |
 
 ---
 
-## 2. Hướng dẫn Tái lập 1-Click: Biên dịch, Unit Test ASan/UBSan & Đủ 5 Benchmark
+## 2. Hướng dẫn Biên dịch, Kiểm thử và Chạy 5 Benchmark
 
 ### 2.1 Trên Ubuntu / Linux (Khuyến nghị chấm điểm chính thức)
 ```bash
@@ -102,5 +102,4 @@ cmake --build --preset win-benchmark
 - [x] **Được** hoàn tất cá nhân: `D6_draft_duoc.md` & `D7_Duoc.md`.
 - [x] **Đạt** hoàn tất review chéo Hào (Phần 2 `D6_draft_dat.md`, `D6_dsa_peer_review.md`) và tick xác nhận `[x]` tại `D2_dsa_requirements.md`.
 - [x] **CI Ubuntu 14/14:** Đã lưu ảnh chụp GitHub Actions `ubuntu-latest` ASan/UBSan `14/14` + Release Benchmark Build xanh (Run #18, `main` `8e023e2`) tại `docs/dsa/images/ubuntu_ci_14_of_14.png` và nhúng vào `D5_dsa_evidence.md`.
-- [x] Đã chốt cả **3 mốc benchmark `10k / 50k / 100k`**. *(Change Request đã được lược bỏ khỏi phạm vi bắt buộc.)*
-- [ ] **Long** mở PR xác minh tiếp quản `benchmarks/DataGenerator.*` & `viz/index.html` (tiếp quản từ Đạt).
+- [x] Đã chốt cả **3 mốc benchmark `10k / 50k / 100k`** với checksum khớp 100%.
