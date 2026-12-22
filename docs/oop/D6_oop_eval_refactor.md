@@ -45,11 +45,12 @@
 
 > **Trạng thái phạm vi:** **Change Request đã được lược bỏ** theo phạm vi chốt mới nhất của nhóm (không còn là hạng mục chờ chặn). Khung đánh giá bên dưới được giữ làm bằng chứng khả năng mở rộng DIP/OCP phục vụ vấn đáp `D8`.
 
-### Khung bảng dự báo & tác động sẵn sàng cập nhật ở Tuần 11
+### Bảng Kiểm chứng Khả năng Mở rộng DIP/OCP Thực tế của Hệ thống
 
-| Hạng mục | Nội dung cần ghi nhận ngay khi nhận đề Tuần 11 |
-| :--- | :--- |
-| **Mô tả Change Request** | *(Trích nguyên văn ngôn ngữ khách hàng từ giảng viên)* |
-| **File / Class PHẢI sửa** | *(Liệt kê chính xác kèm lý do)* |
-| **File / Class GIỮ NGUYÊN (không sửa)** | *(Chứng minh lợi ích của Strategy / Registry Factory / DIP Ports)* |
-| **Điểm yếu thiết kế lộ ra (nếu phải sửa nhiều chỗ)** | *(Phân tích nguyên nhân & refactor khắc phục + test hồi quy)* |
+| Kịch bản mở rộng giả định | Thành phần thêm mới / cập nhật | Thành phần lõi GIỮ NGUYÊN (0 dòng sửa) | Cơ chế OOP & Bằng chứng kiểm chứng |
+| :--- | :--- | :--- | :--- |
+| **1. Thêm khuyến mãi hoặc phí giao hàng mới (`MC3`)** | Thêm 1 lớp cài đặt `IPromotionPolicy` hoặc `IShippingFeePolicy` + đăng ký qua `PolicyFactory::registerPolicyType()` | `Order`, `OrderService`, `Product`, `Inventory` | **Strategy + Registry Factory** (`test_mc3_policies` **77/77 PASS**, `translation_python/` `_WeekendFlashPromo`) |
+| **2. Thêm định dạng xuất báo cáo mới (`SR3`)** | Thêm 1 lớp con kế thừa `ReportExporter` (ghi đè hook định dạng/phong bì) | `ReportExporter::exportReport()`, `OrderService`, `Inventory` | **Template Method non-virtual** khóa trình tự 3 bước (`test_mc3_policies` **77/77 PASS**) |
+| **3. Thêm kênh cảnh báo tồn kho/đơn hàng mới (`SR4`)** | Thêm 1 lớp cài đặt `INotifier` hoặc `IInventoryObserver` / `IOrderEventListener` rồi gắn vào `EventDispatcher` | `Order`, `OrderService`, `Product`, `Inventory` | **Observer + DI** non-owning pointers (`test_observers` **64/64 PASS**) |
+| **4. Thêm thao tác quản trị có thể hoàn tác (`SR1`)** | Thêm 1 lớp cài đặt `ports::IAdminCommand` | `DualStack`, `DualStackCommandHistory`, `OrderService` | **Command Pattern + Adapter** (`test_dual_stack_ro5` **38/38 PASS**, `test_lifecycle_mc2` **64/64 PASS**) |
+| **5. Thay đổi đồng hồ / lưu trữ / nhật ký khi kiểm thử** | Truyền `FakeClock`, `InMemoryStorage`, `SpyLogger` qua constructor | Toàn bộ `src/domain/` (`0` `#include <fstream|chrono|random>`) | **Dependency Inversion + Fakes thật** (`test_reservation_expiry_fake` **42/42 PASS**) |
