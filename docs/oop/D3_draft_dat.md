@@ -168,7 +168,7 @@ classDiagram
 - 5 lớp Policy cụ thể (`PercentageDiscountPolicy`, `FixedAmountDiscountPolicy`, `BulkTierDiscountPolicy`, `FlatShippingPolicy`, `FreeShippingThresholdPolicy`) gắn `final` (cây kế thừa phẳng đúng 1 tầng từ interface thuần `IPricingPolicy`).
 
 ### P5 — Biến thiên & Phụ thuộc
-- **Điều biến thiên:** Nguồn thời gian (hệ thống vs giả lập), nơi lưu dữ liệu (CSV vs RAM vs JSON), nơi ghi log (tệp vs SpyLogger), và tập các loại chính sách khuyến mãi/ship mới khi nhận Change Request Tuần 11.
+- **Điều biến thiên:** Nguồn thời gian (hệ thống vs giả lập), nơi lưu dữ liệu (CSV vs RAM vs JSON), nơi ghi log (tệp vs SpyLogger), và tập các loại chính sách khuyến mãi/ship mới phát sinh trong thực tế.
 - **Điều đứng yên:** Domain Core và các ca kiểm thử tự động phụ thuộc thuần vào `src/domain/ports/`.
 
 ---
@@ -183,7 +183,7 @@ classDiagram
 | **2. Cohesion** | Cao: logic tạo từng loại được cô lập gọn trong từng lambda/creator. | Thấp dần mỗi khi thêm chính sách mới. |
 | **3. Coupling** | Rất thấp: cho phép đăng ký policy mới từ `main.cpp` (Composition Root) qua `registerPolicyType()`. | Chặt: mọi policy mới đều buộc sửa trực tiếp mã nguồn `PolicyFactory.cpp`. |
 | **4. Substitutability** | Đều trả về `std::unique_ptr<ports::IPricingPolicy>`. | Đều trả về `std::unique_ptr<ports::IPricingPolicy>`. |
-| **5. Extensibility** | **Xuất sắc (OCP):** Đón CR Tuần 11 bằng 1 lệnh `registerPolicyType(...)`, không đụng code cũ. | Kém: phải sửa nhánh `if/else` cũ mỗi khi có loại quy tắc mới. |
+| **5. Extensibility** | **Xuất sắc (OCP):** Bổ sung loại chính sách mới bằng 1 lệnh `registerPolicyType(...)`, không đụng code cũ. | Kém: phải sửa nhánh `if/else` cũ mỗi khi có loại quy tắc mới. |
 | **6. Complexity** | Nhỉnh hơn một chút do dùng `std::unordered_map` & `std::function`. | Đơn giản nhất khi chỉ có 2–3 loại cố định. |
 | **7. Lifetime Safety** | An toàn tuyệt đối với `std::unique_ptr` (Rule of Zero, 0 leak). | An toàn tương đương nếu dùng `std::unique_ptr`. |
 

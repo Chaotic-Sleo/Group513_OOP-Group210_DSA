@@ -85,5 +85,5 @@ classDiagram
   - *Đánh đổi:* Thêm một lớp trừu tượng và lời gọi hàm ảo (chi phí ~1–2 ns, không đáng kể so với nghiệp vụ đơn hàng).
   - *Điều kiện quyết định sai đi:* Khi quy tắc khuyến mãi không còn chỉ phụ thuộc `(subtotal, itemCount)` mà cần duyệt phức tạp theo từng dòng SKU/voucher chồng nhau - khi đó cần nâng cấp chữ ký context object thay vì hai tham số nguyên thủy.
 - **Phương án B (Loại):** Tạo cây kế thừa `VipOrder : Order`, `ExpressVipOrder : VipOrder`, `CappedPromoOrder : Order`...
-  - *Lý do loại:* Gây **bùng nổ tổ hợp lớp** ($O(P \times S)$), khóa cứng chính sách ngay lúc tạo đối tượng, vi phạm nghiêm trọng OCP mỗi khi Change Request thêm biến thể mới.
+  - *Lý do loại:* Gây **bùng nổ tổ hợp lớp** ($O(P \times S)$), khóa cứng chính sách ngay lúc tạo đối tượng, vi phạm nghiêm trọng OCP mỗi khi cần thêm biến thể chính sách mới.
 

@@ -4,7 +4,7 @@
 
 ### 1.1 Điểm yếu thiết kế ban đầu & Động lực Refactor
 - **Vấn đề 1 (Đảm bảo RAII có thể kiểm chứng định lượng ở `CsvStorage`):** Nếu hàm `loadProducts()` / `saveProducts()` mở trực tiếp `std::ifstream` / `std::ofstream`, tuy C++ đã tự đóng khi thoát scope nhưng ca kiểm thử khó chứng minh định lượng rằng **0 file handle còn mở** ngay thời điểm ngoại lệ bị bắt.
-- **Vấn đề 2 (Tránh phụ thuộc `<sstream>` và loại bỏ chuỗi `if/else` ở `PolicyFactory`):** Cách parse ban đầu dễ dùng `std::istringstream` (vi phạm ranh giới cấm `<sstream>` trong `src/domain/`) và rẽ nhánh `if (type == ...)` khiến mỗi chính sách mới ở Change Request Tuần 11 phải sửa code cũ.
+- **Vấn đề 2 (Tránh phụ thuộc `<sstream>` và loại bỏ chuỗi `if/else` ở `PolicyFactory`):** Cách parse ban đầu dễ dùng `std::istringstream` (vi phạm ranh giới cấm `<sstream>` trong `src/domain/`) và rẽ nhánh `if (type == ...)` khiến mỗi khi thêm chính sách mới đều phải sửa code cũ.
 
 ### 1.2 Thay đổi đã thực hiện (Giữ nguyên 100% hành vi hợp lệ)
 1. Bọc toàn bộ thao tác tệp trong `ScopedInputFile` và `ScopedOutputFile` (RAII non-copyable, tự `flush()` + `close()` trong destructor) kết hợp bộ đếm nguyên tử `CsvStorage::activeOpenHandles()`.

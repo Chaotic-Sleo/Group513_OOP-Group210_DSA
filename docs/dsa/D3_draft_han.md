@@ -19,8 +19,8 @@
 3. **Q3 — Giải thuật Bulk Load (Chương 6.3) & Chi phí hoàn vốn (Amortization):**
    - Thay vì chèn dần từng phần tử vào cây cân bằng hoặc quét tuyến tính $O(N)$ mỗi lần hỏi, ta **bulk load 1 lần** bằng `dsa::mergeSort` ($O(N \log N)$) rồi phục vụ hàng nghìn truy vấn bằng `BinarySearchRange` ($O(\log N)$) và `PrefixSum` ($O(1)$ theo chỉ số / $O(\log K)$ theo mốc ngày).
    - Ở `N = 100,000`, `bulkSort` chỉ mất **`16.72 ms`**, trong khi `1,000` lượt Linear Scan mất **`436.08 ms`** — hoàn vốn chỉ sau vài chục truy vấn!
-4. **Q4 — Bảo chứng phòng thủ Change Request (Tuần 11):**
-   - `Domain Core` chỉ gọi qua `IProductPriceRangeIndex`, `IOrderTimeRangeIndex`, `IRevenueRangeQuery`. Nếu CR yêu cầu lọc thêm theo tồn kho hoặc trọng lượng đơn, chỉ cần thêm một adapter dùng lại template `dsa::mergeSort` + `dsa::queryClosedRange` với `KeyExtractor` mới, không chạm code nghiệp vụ.
+4. **Q4 - Khả năng mở rộng truy vấn và tách biệt tầng Domain:**
+   - `Domain Core` chỉ gọi qua `IProductPriceRangeIndex`, `IOrderTimeRangeIndex`, `IRevenueRangeQuery`. Khi cần mở rộng lọc thêm theo tồn kho hoặc trọng lượng đơn, chỉ cần thêm một adapter dùng lại template `dsa::mergeSort` + `dsa::queryClosedRange` với `KeyExtractor` mới, không chạm code nghiệp vụ.
 
 ---
 

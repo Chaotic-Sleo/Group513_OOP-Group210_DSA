@@ -10,7 +10,7 @@
    - Mở rộng lên **5 yêu cầu tự lựa chọn (`SR1`–`SR5`)** để mỗi thành viên làm chủ trọn vẹn 1 yêu cầu từ D2 → D3 → Code → Test → Bảo vệ D8.
    - Cho phép `new`/`delete` thủ công và `template<typename K, typename V>` tại `src/dsa/` với điều kiện cài đủ **Rule of Five** + bộ unit test vòng đời riêng chạy sạch **ASan/UBSan**; `src/domain/` giữ Rule of Zero và class cụ thể.
    - Nộp **2 bộ báo cáo riêng biệt** (`docs/oop/` và `docs/dsa/`) trỏ chung một repository mã nguồn.
-   - Thiết kế biên `Domain ↔ DSA` bằng Pure Abstract Interfaces để sẵn sàng đón Change Request Tuần 11 ở cả tầng OOP lẫn truy vấn DSA.
+   - Thiết kế biên `Domain ↔ DSA` bằng Pure Abstract Interfaces để dễ mở rộng ở cả tầng OOP lẫn truy vấn DSA.
 2. **Thống nhất phân công & lịch trình 15 tuần:** Khóa theo [TEAM_PLAN.md](../../TEAM_PLAN.md), đặt mục tiêu đóng băng lõi sớm ở Tuần 10.
 3. **Thống nhất nhịp Git & Review chéo:**
    - Nhánh cá nhân: `feat/<ten>-*`. Mở PR trước **22:00 Thứ 6**, review vòng tròn (`Hào → Được → Hân → Long → Đạt → Hào`) vào **Thứ 7**, merge `main` trước **20:00 Chủ nhật**.

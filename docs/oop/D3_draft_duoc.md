@@ -44,7 +44,7 @@
 - **P2 - Trách nhiệm:** `Inventory` quản lý tập sản phẩm và điều phối đối soát lô; việc lưu trữ/băm/dò tìm đặt sau `IProductIndex`, việc đếm tần suất đặt sau `ISkuFrequencyCounter`.
 - **P3 - Vòng đời & Chống Dangling Pointer (liên kết MC2):** `Inventory` giữ quyền sở hữu duy nhất `std::unique_ptr<ports::IProductIndex> index_` (Constructor Injection, Rule of Zero). Các module bên ngoài (`Order`, `StockReservation`) tham chiếu sản phẩm bằng `Sku` (Value Object) và gọi qua `Inventory` - tuyệt đối không giữ con trỏ `Product*` thô lâu dài vì `HashTable` khi `rehash()` sẽ cấp phát mảng mới và di chuyển vùng nhớ các `Slot`.
 - **P4 - Quan hệ:** `Inventory` ủy thác qua giao diện trừu tượng `IProductIndex` và `ISkuFrequencyCounter` (mối quan hệ sử dụng/ủy thác).
-- **P5 - Biến thiên & Sẵn sàng cho CR Tuần 11:** Nhờ `IProductIndex`, unit test OOP dùng `FakeProductIndex` và `FakeSkuFrequencyCounter` chạy độc lập không cần `src/dsa/`; khi chạy thật, `main.cpp` bơm `ProductHashIndex` và `HashSkuFrequencyCounter` vào; nếu CR Tuần 11 cần đổi cấu trúc lưu trữ hoặc thêm chỉ mục phụ, `Inventory` không phải viết lại thuật toán.
+- **P5 - Biến thiên & Khả năng mở rộng:** Nhờ `IProductIndex`, unit test OOP dùng `FakeProductIndex` và `FakeSkuFrequencyCounter` chạy độc lập không cần `src/dsa/`; khi chạy thật, `main.cpp` bơm `ProductHashIndex` và `HashSkuFrequencyCounter` vào; khi cần đổi cấu trúc lưu trữ hoặc thêm chỉ mục phụ, `Inventory` không phải viết lại thuật toán.
 
 ---
 

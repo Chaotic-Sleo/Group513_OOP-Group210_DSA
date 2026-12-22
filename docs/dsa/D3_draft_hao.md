@@ -19,8 +19,8 @@
    - Nếu chỉ dùng Binary Heap thường: rút max $O(\log N)$, nhưng tìm `orderId` để hủy/nâng hạng mất $O(N)$.
    - Nếu chỉ dùng Hash Table / Sorted Array: tìm `orderId` $O(1)$ nhưng rút max mất $O(N)$ hoặc chèn/xóa giữa mảng mất $O(N)$.
    - **LRU Cache** chỉ theo dõi thứ tự *thời gian chạm gần nhất* với dung lượng cố định; còn **IndexedHeap** duy trì **thứ tự ưu tiên tùy biến động** trên kích thước tăng trưởng tự do kèm truy cập ngẫu nhiên theo khóa định danh.
-4. **Q4 - Bảo chứng phòng thủ Change Request (CR Tuần 11):**
-   - Toàn bộ so sánh thứ tự được tham số hóa qua template `HigherPriorityComp` và bọc sau `IOrderDispatchIndex` via `OrderDispatchHeapAdapter`. Nếu thầy yêu cầu đổi tiêu chí ưu tiên (ví dụ cộng thêm tổng tiền đơn hoặc vùng giao hàng), chỉ cần thay `DispatchTicketHigher` mà không chạm bất biến mảng/bảng băm của `IndexedHeap` hay code `OrderService`.
+4. **Q4 - Tách biệt tiêu chí ưu tiên và khả năng mở rộng:**
+   - Toàn bộ so sánh thứ tự được tham số hóa qua template `HigherPriorityComp` và bọc sau `IOrderDispatchIndex` via `OrderDispatchHeapAdapter`. Khi cần điều chỉnh tiêu chí ưu tiên (ví dụ cộng thêm tổng tiền đơn hoặc vùng giao hàng), chỉ cần thay `DispatchTicketHigher` mà không chạm bất biến mảng/bảng băm của `IndexedHeap` hay code `OrderService`.
 
 ---
 
